@@ -68,6 +68,10 @@ async function run(name,fn){
  if(process.env.RUN_SCOPE==='town'&&!(profile.name.startsWith('tablet')&&mode==='town'))continue;
  await run(`${profile.name}/${mode}`,async()=>{
   const {name,...config}=profile;const context=await browser.newContext(config),page=await context.newPage(),errors=[];
+  await page.addInitScript(()=>{
+   const original=console.error.bind(console);
+   console.error=(...args)=>original(...args.map(value=>value?.stack||value));
+  });
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{

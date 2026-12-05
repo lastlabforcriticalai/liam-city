@@ -3,6 +3,7 @@ const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/
 const version=require('../package.json').version;
 const hash=require('node:crypto').createHash('sha256');
 for(const f of ['index.html','pwa.js','pwa.css','manifest.webmanifest','icon-192.png','icon-512.png']){hash.update(f+'\0');hash.update(fs.readFileSync(f));}
+hash.update('sw.js\0');hash.update(fs.readFileSync('sw.js','utf8').replace(/const REVISION = '[^']+';/,"const REVISION = '';"));
 assert(fs.readFileSync('sw.js','utf8').includes("const REVISION = '"+hash.digest('hex').slice(0,20)+"';"),'Bundle changed: run npm run release -- '+version);
 const html=fs.readFileSync('index.html','utf8');
 let n=0;
