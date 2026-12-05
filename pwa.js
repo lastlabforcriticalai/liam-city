@@ -36,6 +36,16 @@
     return;
   }
   function showUpdate() {update.hidden = !registration?.waiting;}
+  async function confirmOfflineReady() {
+    const current = await navigator.serviceWorker.ready;
+    const worker = current.active;
+    if (worker && worker.state !== 'activated') await new Promise(resolve => {
+      worker.addEventListener('statechange', function changed() {
+        if (worker.state === 'activated') {worker.removeEventListener('statechange', changed); resolve();}
+      });
+    });
+    ready = true; refresh();
+  }
   update.addEventListener('click', () => {
     if (!registration?.waiting) return;
     if (!confirm('La nueva versión está lista. Se reiniciará esta pestaña de Liam City. Guardá o exportá tu ciudad antes de continuar. ¿Actualizar ahora?')) return;
@@ -45,7 +55,7 @@
   });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (restarting) location.reload();
-    else {ready = true; refresh();}
+    else confirmOfflineReady().catch(() => {});
   });
   async function register() {
     try {
@@ -55,8 +65,7 @@
         const worker = registration.installing;
         worker?.addEventListener('statechange', () => {if (worker.state === 'installed') showUpdate();});
       });
-      await navigator.serviceWorker.ready;
-      ready = true; refresh();
+      await confirmOfflineReady();
       if (navigator.onLine) registration.update().catch(() => {});
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && navigator.onLine) registration.update().catch(() => {});

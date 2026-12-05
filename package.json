@@ -5,7 +5,10 @@
   "description": "Liam City · LAST Lab · verificación de la PWA",
   "scripts": {
     "test": "node tests/acceptance.cjs",
-    "check": "node scripts/check-release.cjs"
+    "check": "node scripts/check-release.cjs",
+    "release": "node scripts/release-version.cjs"
   },
-  "devDependencies": { "playwright": "1.62.1" }
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
 }

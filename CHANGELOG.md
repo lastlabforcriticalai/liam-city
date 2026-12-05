@@ -1,0 +1,19 @@
+# Historial
+
+## 1.0.0-rc.22.1 — preparación de publicación
+
+- Importación íntegra del paquete RC22. Respaldo de origen en `backup/rc22-original`.
+- Conservación de modalidades, gráficos, simulación, controles y almacenamiento de partidas.
+- Sincronización de las etiquetas de versión que todavía indicaban RC1, RC6 y RC21.
+- Preparación completa del paquete offline antes de activar una actualización.
+- Aviso para aplicar versiones nuevas desde la portada; sin reinicio forzado durante el juego.
+- Cachés aisladas por la ruta del repositorio; no se borran datos de otros sitios de LAST Lab.
+- Botón de instalación integrado en la portada, sin superposición sobre el mapa.
+- Indicación de preparación offline y orientación para instalar en iOS/iPadOS.
+- Pruebas funcionales de construcción, cámara, reloj, guardado, carga, gestos, uso offline y actualizaciones.
+
+## RC22 original
+
+Paquete `LIAM_CITY_RC22_PWA_GITHUB.zip`, 647 973 bytes.
+SHA-256: `1e1b61b427cd7f8d4129afeb937e11803988552955249d500115ee4da9b5730a`.
+Contenido: index.html, manifest.webmanifest, sw.js, iconos de 192 y 512 píxeles, README y .nojekyll.

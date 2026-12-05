@@ -1,8 +1,9 @@
 /* Liam City: this identifier changes with EVERY published application bundle. */
 const VERSION = '1.0.0-rc.22.1';
+const REVISION = '3a4f2cce6857932f6dc6';
 const PREFIX = 'liam-city:' + new URL(self.registration.scope).pathname + ':';
-const CACHE = PREFIX + VERSION;
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png',
+const CACHE = PREFIX + VERSION + ':' + REVISION;
+const FILES = ['./index.html', './manifest.webmanifest', './icon-192.png',
   './icon-512.png', './pwa.js', './pwa.css'];
 const absolute = path => new URL(path, self.registration.scope).href;
 self.addEventListener('install', event => {
@@ -11,7 +12,11 @@ self.addEventListener('install', event => {
     const responses = await Promise.all(FILES.map(async path => {
       const response = await fetch(new Request(absolute(path), {cache:'reload'}));
       if (!response.ok) throw new Error('Offline preparation failed: ' + path);
-      return [absolute(path), response];
+      // Consume each body immediately. Leaving several streaming responses unread
+      // can stall the next fetch on browsers with a small connection pool.
+      const body = await response.arrayBuffer();
+      return [absolute(path), new Response(body, {status:response.status,
+        headers:{'Content-Type':response.headers.get('Content-Type') || 'application/octet-stream'}})];
     }));
     const cache = await caches.open(CACHE);
     try {for (const [url, response] of responses) await cache.put(url, response);}

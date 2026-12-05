@@ -2,6 +2,7 @@
 const fs=require('node:fs'), path=require('node:path'), http=require('node:http');
 const assert=require('node:assert/strict');
 const pw=require('playwright');
+const releaseVersion=require('../package.json').version, trialVersion=releaseVersion+'-qa-next';
 const root=path.resolve(__dirname,'..'), output=path.join(root,'test-results');
 fs.mkdirSync(output,{recursive:true});
 const browserName=process.env.BROWSER||'chromium';
@@ -15,7 +16,7 @@ const server=http.createServer((req,res)=>{
  if(file.includes('..')){res.writeHead(400).end();return;}
  try{
   let body=fs.readFileSync(path.join(root,file));
-  if(nextVersion&&['sw.js','pwa.js','index.html'].includes(file))body=Buffer.from(body.toString().replaceAll('1.0.0-rc.22.1','1.0.0-rc.22.2'));
+  if(nextVersion&&['sw.js','pwa.js','index.html'].includes(file))body=Buffer.from(body.toString().replaceAll(releaseVersion,trialVersion));
   if(nextVersion&&failUpdate&&file==='pwa.css'){res.writeHead(503).end();return;}
   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(body);
  }catch{res.writeHead(404).end();}
@@ -145,10 +146,11 @@ async function run(name,fn){
    await page.waitForFunction(()=>!document.querySelector('#pwaUpdate').hidden);
    page.once('dialog',d=>d.accept());
    await page.locator('#pwaUpdate').click();
-   await page.waitForFunction(()=>window.__liamPWA?.version==='1.0.0-rc.22.2',{timeout:30000});
+   await page.waitForFunction(v=>window.__liamPWA?.version===v,trialVersion,{timeout:30000});
+   await page.waitForFunction(()=>window.__liamPWA?.getState().ready);
    assert.equal(await page.evaluate(()=>localStorage.getItem('liam-qa-update-sentinel')),'preserve-me');
    await context.setOffline(true);await page.reload();
-   await page.waitForFunction(()=>window.__liamPWA?.version==='1.0.0-rc.22.2');
+   await page.waitForFunction(v=>window.__liamPWA?.version===v,trialVersion);
    return{brokenUpdateRejected:true,updatedOffline:true,savesPreserved:true};
   }catch(error){await diagnostics(page);throw error;}finally{nextVersion=false;failUpdate=false;await context.close();}
  });
