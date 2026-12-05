@@ -1,0 +1,154 @@
+'use strict';
+const assert=require('node:assert/strict');
+const path=require('node:path');
+
+async function fixture(page,kind){
+ await page.evaluate(kind=>{
+  const b=window.__liam31Bridge,s=b.exportSource().value,template=s.vehicles.find(t=>t.type==='roca_csr')||s.vehicles[0];
+  const world=new Map(),crossings=[],overpasses=[],route=z=>Array.from({length:45},(_,i)=>[497+i,z]);
+  for(const z of [501,504])for(const [x] of route(z))world.set(x+','+z,'rail');
+  for(let x=496;x<=525;x++)world.set(x+',499','road');
+  for(let z=496;z<=506;z++){
+   const k='518,'+z;
+   if(world.has(k)&&world.get(k)==='rail'){crossings.push(k);overpasses.push([k,'road']);}
+   else world.set(k,'road');
+  }
+  world.set('500,498','fire');world.set('519,502','house');world.set('527,508','house');
+  const train=(id,z,progress,status)=>({...template,id,cars:2,type:'roca_csr',model:'Roca',route:route(z),
+    origin:'497,'+z,destination:'541,'+z,at:'497,'+z,progress,status,speed:.0012,railCurrentSpeed:.0012,
+    autoService:true,manualSpeed:.0013,manualDirection:1,cruiseMode:false,terminalReached:false,yardBound:false,
+    loopService:false,localShuttle:false,intermediateStops:[],nextStopIndex:0});
+  const cars=kind==='emergency'?[train(2,501,21,'paused'),train(3,504,21,'crashed')]:
+   kind==='yard'?[train(2,501,7,'running')]:[train(2,501,13,'blockedWreck'),train(7,504,13,'running'),train(3,kind==='parallel'?504:501,22,kind==='encounter'?'paused':'crashed')];
+  if(kind==='parallel')cars[1].progress=35;
+  if(kind==='yard'){cars[0].route.reverse();cars[0].origin='541,501';cars[0].destination='497,501';cars[0].progress=37;}
+  if(kind==='damage'){
+   const wreck=cars[2];wreck.wreckMotionElapsed=0;wreck.wreckOffsets=[{side:1.25,along:0,yaw:.28},{side:0,along:0,yaw:0},{side:0,along:0,yaw:0}];
+   wreck.crashSeverity='grave';wreck.wreckHitCar=0;
+  }
+  const wreck=cars.find(t=>t.status==='crashed');
+  const incidents=wreck?[{id:1,kind:'train',x:kind==='emergency'?518.5:519.5,z:kind==='emergency'?503.5:wreck.route[0][1]+.5,
+   trainIds:[wreck.id],stage:'burning',elapsed:0,fireEmit:0,label:'Accidente',severity:'grave',derailed:true,fireActive:true}]:[];
+  if(kind==='reverse'){cars[2].progress=5;incidents[0].x=502.5;}
+  Object.assign(s,{vehicles:cars,nextTrainId:20,selectedFleetId:2,incidents,nextIncidentId:2,damagedSites:[],world:[...world],
+    groundCrossings:crossings,overpasses,plots:[],elev:[],railSwitches:[],stationTrackTiles:[],busLines:[],metroLines:[],
+    tx:kind==='yard'?504:513,tz:501,distance:22,yaw:.45,pitch:.8,liam26AccidentsEnabled:true});
+  b.importPayload(s);
+  document.querySelector('#autoTrains').checked=false;
+  window.__liamQA.forceDraw();
+ },kind);
+}
+async function pick(page,id){
+ const p=await page.evaluate(id=>{
+  const qa=window.__liamQA;qa.forceDraw();
+  return qa.scene23().picks.find(p=>p.id===id&&p.hit===id&&document.elementFromPoint(p.x,p.y)?.id==='scene');
+ },id);
+ assert(p,'A visible carriage must be selectable on the map for #'+id);
+ await page.mouse.click(p.x,p.y);
+ await page.locator('#trainActions').waitFor({state:'visible',timeout:4500});
+ assert.equal(await page.locator('#trainActionId').innerText(),'#'+id);
+}
+async function sim(page,n){return page.evaluate(n=>{window.__liamQA.simulate(n);return window.__liamQA.scene23();},n);}
+const byId=(s,id)=>s.trains.find(t=>t.id===id);
+
+module.exports=async function controls({browser,browserName,begin,run,output}){
+ async function scene(name,fn,config={viewport:{width:1200,height:800}}){
+  await run(name,async()=>{
+   const context=await browser.newContext(config),page=await context.newPage(),errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+   try{
+    await begin(page,'railplay');
+    await page.locator('#timeToggle').click();
+    const result=await fn(page,context);
+    assert.deepEqual(errors,[]);return result;
+   }catch(e){await page.screenshot({path:path.join(output,browserName+'-'+name.replaceAll('/','-')+'-failed.png')}).catch(()=>{});throw e;}
+   finally{await context.close();}
+  });
+ }
+ await scene('map/contrast-mouse-trackpad',async page=>{
+  const bad=await page.locator('select option').evaluateAll(opts=>opts.filter(o=>!o.disabled).filter(o=>{
+   const st=getComputedStyle(o);return st.color!=='rgb(20, 47, 55)'||st.backgroundColor!=='rgb(243, 247, 245)';
+  }).map(o=>o.textContent));assert.deepEqual(bad,[]);
+  const terrain=page.locator('#startTerrain');await terrain.selectOption({index:1});assert.equal(await terrain.evaluate(e=>e.selectedIndex),1);
+  const camera=()=>page.evaluate(()=>window.__liamQA.step23Touch());
+  const x=590,y=400,a=await camera();
+  await page.mouse.move(x,y);await page.mouse.down({button:'right'});await page.mouse.move(x+70,y+18,{steps:5});await page.mouse.up({button:'right'});
+  const b=await camera();assert(Math.hypot(b.tx-a.tx,b.tz-a.tz)>.1,'right drag should pan');
+  await page.mouse.down({button:'middle'});await page.mouse.move(x+140,y+26,{steps:5});await page.mouse.up({button:'middle'});
+  const c=await camera();assert(Math.abs(c.yaw-b.yaw)>.05,'middle drag should orbit');
+  await page.keyboard.down('Alt');await page.mouse.down();await page.mouse.move(x+80,y,{steps:5});await page.mouse.up();await page.keyboard.up('Alt');
+  const d=await camera();assert(Math.hypot(d.tx-c.tx,d.tz-c.tz)>.1,'Alt-drag should pan');
+  await page.mouse.wheel(0,-145);await page.waitForFunction(v=>window.__liamQA.step23Touch().distance<v,d.distance);
+  return {options:await page.locator('select option').count(),rightPan:true,middleOrbit:true,altDrag:true,wheelZoom:true};
+ });
+ await scene('rail/manual-clear-track-and-reimpact',async page=>{
+  await fixture(page,'parallel');const clear=await sim(page,50);
+  assert(byId(clear,2).progress>14,'an unrelated wreck on the parallel track stopped the automatic');
+  await fixture(page,'forward');await pick(page,2);
+  await page.getByRole('button',{name:'Conducir tren',exact:true}).click();
+  await page.locator('#hudTake').waitFor({state:'visible'});
+  const impact=await sim(page,230);
+  assert.equal(byId(impact,2).status,'crashed');assert.equal(byId(impact,3).status,'crashed');
+  assert.notEqual(byId(impact,7).status,'crashed');
+  assert(impact.incidents.some(a=>a.ids.includes(2)&&a.ids.includes(3)));
+  return {clearProgress:byId(clear,2).progress,impactIds:impact.incidents[0].ids};
+ });
+ await scene('rail/reverse-impact',async page=>{
+  await fixture(page,'reverse');await pick(page,2);await page.locator('#quickTrainDrive').click();
+  await page.getByRole('button',{name:/Invertir marcha/}).filter({visible:true}).first().click();
+  const end=await sim(page,230);assert.equal(byId(end,2).status,'crashed');assert.equal(byId(end,3).status,'crashed');
+  return {ids:end.incidents[0].ids};
+ });
+ await scene('rail/context-encounter-and-yard',async page=>{
+  await fixture(page,'encounter');await pick(page,2);await page.screenshot({path:path.join(output,browserName+'-train-actions.png')});
+  const before=await page.evaluate(()=>window.__liamQA.scene23());
+  await page.locator('#quickTrainCrash').click();
+  const taking=await sim(page,12);assert.equal(byId(taking,2).demo,3);assert(byId(taking,2).progress>byId(before,2).progress);
+  assert.equal(byId(taking,3).progress,byId(before,3).progress);
+  const hit=await sim(page,300);assert.equal(byId(hit,2).status,'crashed');assert.equal(byId(hit,3).status,'crashed');
+  await fixture(page,'yard');await pick(page,2);await page.locator('#quickTrainYard').click();
+  const first=await sim(page,8);assert.equal(byId(first,2).status,'running');assert(byId(first,2).progress>37);
+  const end=await sim(page,520);assert.equal(byId(end,2).status,'depot');
+  return {collision:hit.incidents[0].ids,yard:byId(end,2).status};
+ });
+ await scene('rail/property-impact-and-fire',async page=>{
+  await fixture(page,'damage');
+  const inspect=()=>page.evaluate(()=>[window.__liamQA.inspect(519,502).cell,window.__liamQA.inspect(527,508).cell]);
+  assert.deepEqual(await inspect(),['house','house']);
+  const settled=await sim(page,95);assert.deepEqual(settled.incidents[0].damage,[[519,502]]);
+  const cells=await inspect();assert(!cells[0]);assert.equal(cells[1],'house');assert(settled.incidents[0].fire);
+  return {damage:settled.incidents[0].damage,other:cells[1]};
+ });
+ await scene('emergency/two-trucks-occupied-crossing-hoses',async page=>{
+  await fixture(page,'emergency');await page.locator('#rapidEmergency').click();
+  const result=await page.evaluate(()=>{
+   const qa=window.__liamQA,seen=new Set();let minTrains=Infinity,minTrucks=Infinity,end;
+   for(let i=0;i<900;i++){
+    qa.simulate(1);const s=qa.scene23(),a=s.incidents[0];seen.add(a.stage);
+    for(const v of a.trucks)for(const t of s.trains)for(const p of t.cars)minTrains=Math.min(minTrains,Math.hypot(v.x-p.x,v.z-p.z));
+    if(a.trucks.length===2)minTrucks=Math.min(minTrucks,Math.hypot(a.trucks[0].x-a.trucks[1].x,a.trucks[0].z-a.trucks[1].z));
+    if(a.stage==='extinguish'){end=a;qa.forceDraw();break;}
+   }
+   return {stages:[...seen],minTrains,minTrucks,end};
+  });
+  assert(result.end,'engines must reach the fire');assert.equal(result.end.trucks.length,2);assert.equal(result.end.crews.length,2);
+  assert(result.minTrains>.57,'truck entered train');assert(result.minTrucks>1,'fire engines overlapped');
+  assert(result.end.trucks.every(v=>!(Math.floor(v.x)===518&&[501,504].includes(Math.floor(v.z)))),'parked on rails');
+  await page.screenshot({path:path.join(output,browserName+'-fire-response.png')});
+  return {stages:result.stages,engines:result.end.trucks.map(p=>[p.x,p.z]),lines:result.end.crews.length,minTrainDistance:result.minTrains};
+ });
+ if(browserName==='chromium')await scene('tablet/touch-pan-pinch-rotate',async(page,context)=>{
+  const cdp=await context.newCDPSession(page),cam=()=>page.evaluate(()=>window.__liamQA.step23Touch());
+  const gesture=async(points,dest)=>{
+   const touches=q=>q.map(([x,y],i)=>({id:i+1,x,y}));
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:touches(points)});
+   for(let f=1;f<=8;f++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:touches(points.map(([x,y],i)=>[x+(dest[i][0]-x)*f/8,y+(dest[i][1]-y)*f/8]))});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  };
+  const start=await cam();await gesture([[400,420]],[[460,420]]);const p=await cam();assert(Math.hypot(p.tx-start.tx,p.tz-start.tz)>.1);
+  await gesture([[340,420],[460,420]],[[300,420],[500,420]]);const zoom=await cam();assert(zoom.distance<p.distance*.92);
+  await gesture([[340,420],[460,420]],[[354,380],[446,460]]);const orbit=await cam();assert(Math.abs(orbit.yaw-zoom.yaw)>.12);
+  assert.equal(orbit.pointers,0);return {pan:true,zoom:true,rotate:true};
+ },{viewport:{width:820,height:1024},hasTouch:true});
+};

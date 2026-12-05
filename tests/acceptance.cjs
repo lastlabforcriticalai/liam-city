@@ -65,7 +65,7 @@ async function run(name,fn){
  if(browserName==='chromium')options.args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'];
  if(process.env.BROWSER_EXECUTABLE)options.executablePath=process.env.BROWSER_EXECUTABLE;
  browser=await pw[browserName].launch(options);
- if(process.env.RUN_SCOPE!=='pwa')for(const profile of profiles)for(const mode of modes){
+ if(!['pwa','controls'].includes(process.env.RUN_SCOPE))for(const profile of profiles)for(const mode of modes){
  if(process.env.RUN_SCOPE==='town'&&!(profile.name.startsWith('tablet')&&mode==='town'))continue;
  await run(`${profile.name}/${mode}`,async()=>{
   const {name,...config}=profile;const context=await browser.newContext(config),page=await context.newPage(),errors=[];
@@ -108,6 +108,8 @@ async function run(name,fn){
    await page.locator('#timeToggle').click();
    for(const rate of ['2','4','8','1'])await page.locator(`[data-time-rate="${rate}"]`).click();
    await page.locator('#timeToggle').click();
+   const views=page.getByRole('button',{name:'Vistas',exact:true});
+   if(await views.isVisible()&&!(await page.locator('#rc17Top').isVisible()))await views.click();
    await page.locator('#rc17Top').click();await page.locator('#rc17Iso').click();
    const touch=await page.evaluate(()=>window.__liamQA.step25Gesture('smart',0,0,0,1.3));
    assert.notEqual(touch.before.distance,touch.after.distance,'two-finger zoom has no effect');
@@ -133,6 +135,8 @@ async function run(name,fn){
   }catch(e){console.log('PAGE_ERRORS',JSON.stringify(errors));await diagnostics(page);await page.screenshot({path:path.join(output,`${browserName}-${name}-${mode}-failed.png`)}).catch(()=>{});throw e;}
   finally{await context.close();}
  });}
+ if(!process.env.RUN_SCOPE||process.env.RUN_SCOPE==='controls')await require('./controls.cjs')({browser,browserName,begin,run,output});
+ if(process.env.RUN_SCOPE==='controls')return;
  await run('PWA/offline/cold-reopen',async()=>{
   const context=await browser.newContext(),page=await context.newPage();
   page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('PAGE_CONSOLE',m.text());});

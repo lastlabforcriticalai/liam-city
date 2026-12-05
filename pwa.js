@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const version = '1.0.0-rc.22.2';
+  const version = '1.0.0-rc.23';
   const panel = document.createElement('div');
   panel.className = 'pwa-tools';
   panel.innerHTML = '<span id="pwaStatus" role="status">Preparando juego sin conexión…</span>' +
@@ -15,9 +15,10 @@
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const buildLabel = version.replace(/^.*-rc\./, 'RC');
   function refresh() {
-    status.textContent = ready ? 'RC22 · ' + (navigator.onLine ? 'Lista para jugar sin conexión' : 'Jugando sin conexión') :
-      'RC22 · Preparando juego sin conexión…';
+    status.textContent = ready ? buildLabel + ' · ' + (navigator.onLine ? 'Lista para jugar sin conexión' : 'Jugando sin conexión') :
+      buildLabel + ' · Preparando juego sin conexión…';
     if (ios && !standalone()) status.textContent += ' · Para instalar: Compartir → Añadir a pantalla de inicio.';
   }
   window.addEventListener('beforeinstallprompt', event => {
@@ -71,7 +72,7 @@
         if (!document.hidden && navigator.onLine) registration.update().catch(() => {});
       });
     } catch (error) {
-      status.textContent = 'RC22 · El juego está disponible; no se pudo preparar el uso sin conexión. Volvé a abrirlo con conexión.';
+      status.textContent = buildLabel + ' · El juego está disponible; no se pudo preparar el uso sin conexión. Volvé a abrirlo con conexión.';
       console.warn('Liam City PWA:', error);
     }
   }
