@@ -29,7 +29,7 @@ async function play(page){
   const response=await fetch(base,{cache:'no-store'});
   if(response.ok&&/text\/html/.test(response.headers.get('content-type')||'')){
    const hash=crypto.createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
-   if(hash===expectedHash){report.https=base.startsWith('https://');report.contentType=response.headers.get('content-type');report.sha256=hash;ready=true;break;}
+   if(hash===expectedHash){report.https=base.startsWith('https://');report.finalUrl=response.url;report.contentType=response.headers.get('content-type');report.sha256=hash;ready=true;break;}
   }
   await new Promise(resolve=>setTimeout(resolve,10000));
  }
@@ -41,7 +41,14 @@ async function play(page){
  const pageCDP=await context.newCDPSession(page);await pageCDP.send('Page.enable');
  report.installability=await pageCDP.send('Page.getInstallabilityErrors');
  assert.equal(report.installability.installabilityErrors.length,0);
- await cdp.send('PWA.install',{manifestId:base,installUrlOrBundleUrl:base});
+ // Use the already loaded manifest in its associated WebContents.
+ // Chrome DevTools' own client retries the transient fetch-info failure once.
+ try {await pageCDP.send('PWA.install',{manifestId:base});}
+ catch(error){
+  if(!error.message.includes("Couldn't fetch install info"))throw error;
+  await pageCDP.send('PWA.install',{manifestId:base});
+ }
+ report.installMethod='current-page';
  report.installed=true;report.osState=await cdp.send('PWA.getOsAppState',{manifestId:base});
  const online=await launch(cdp);report.online=await play(online.page);
  await online.page.waitForFunction(()=>window.__liamPWA?.getState().ready);
