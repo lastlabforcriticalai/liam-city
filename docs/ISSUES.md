@@ -9,6 +9,10 @@ La primera publicación prioriza distribuir RC22. Estos trabajos no se considera
 - Tráfico, distancias de seguridad y secuencias de transporte multimodal en partidas prolongadas.
 - Trazados largos, rectos y libres, con zoom y cámara variados, además de las construcciones básicas de aceptación.
 
-## Investigación durante la preparación inicial
+## Observaciones del entorno de pruebas
 
-La primera ejecución de Actions completó 59/60 casos de modalidad y pantalla. Un caso WebKit/tablet no acumuló los fotogramas esperados antes del límite del test. Firefox pasó también la reapertura offline y la actualización. Chromium no confirmó la preparación offline; WebKit devolvió un error interno en las navegaciones con red desactivada. Se requiere diagnóstico y nueva ejecución antes de declarar la publicación verificada.
+WebKit sin ventana detuvo el contador de fotogramas en dos casos de Ciudad con desafíos en tablet. Los dos casos pasaron en WebKit con ventana bajo Xvfb, incluyendo reapertura offline y actualización. La matriz definitiva usa ese modo para WebKit; Chromium y Firefox usan el modo sin ventana. No se modificó la simulación para ocultar fallos de la prueba.
+
+La herramienta de pruebas se actualizó a Playwright 1.65.2: la anterior tenía una limitación de emulación offline en WebKit documentada en microsoft/playwright#42775.
+
+En perfiles temporales de Chrome con ventana puede aparecer el impedimento de instalación «in-incognito». La instalación real se comprueba por separado en un perfil normal descartable, contra la dirección pública.

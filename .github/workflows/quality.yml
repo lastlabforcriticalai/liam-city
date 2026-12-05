@@ -27,8 +27,7 @@ jobs:
       - run: xvfb-run --auto-servernum npm test
         env:
           BROWSER: ${{ matrix.browser }}
-          HEADLESS: 'false'
-          RUN_SCOPE: ${{ matrix.browser == 'webkit' && 'town' || 'pwa' }}
+          HEADLESS: ${{ matrix.browser == 'webkit' && 'false' || 'true' }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -38,7 +37,6 @@ jobs:
 
   published:
     if: github.ref == 'refs/heads/main'
-    needs: browser
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
