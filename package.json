@@ -9,6 +9,6 @@
     "release": "node scripts/release-version.cjs"
   },
   "devDependencies": {
-    "playwright": "1.62.1"
+    "playwright": "1.65.2"
   }
 }

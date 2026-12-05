@@ -54,7 +54,7 @@
     registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});
   });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (restarting) location.reload();
+    if (restarting) confirmOfflineReady().then(() => location.reload()).catch(() => {});
     else confirmOfflineReady().catch(() => {});
   });
   async function register() {

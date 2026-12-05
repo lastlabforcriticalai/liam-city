@@ -30,6 +30,9 @@ const profiles=[
 ];
 const modes=['railplay','town','rail','empty'];
 let browser,base;
+async function disconnect(context){
+ await context.setOffline(true);
+}
 async function diagnostics(page){
  try{console.log('PWA_DIAGNOSTIC',JSON.stringify(await page.evaluate(async()=>({
    readyState:document.readyState,secure:isSecureContext,pwa:window.__liamPWA?.getState(),
@@ -39,7 +42,8 @@ async function diagnostics(page){
  }))));}catch(error){console.log('PWA_DIAGNOSTIC_ERROR',error.message);}
 }
 async function begin(page,mode){
- await page.goto(base+'?liam_qa=1',{waitUntil:'load',timeout:60000});
+ const response=await page.goto(base+'?liam_qa=1',{waitUntil:'load',timeout:60000});
+ assert.equal(response.status(),200);assert.match(response.headers()['content-type']||'',/text\/html/);
  await page.waitForFunction(()=>!!window.__liamQA,{timeout:30000});
  await page.locator('#startHeroContinue').click();
  await page.locator(`[data-start-mode="${mode}"]`).click();
@@ -100,7 +104,7 @@ async function run(name,fn){
    await page.screenshot({path:path.join(output,`${browserName}-${name}-${mode}.png`)});
    assert.equal(errors.length,0,errors.join('; '));
    return{renderer:before.perf.renderer,initialTiles:before.snapshot.world.length,trains:before.snapshot.trainCount,layout,construction:true,saveLoad:true,touchZoom:true};
-  }catch(e){await page.screenshot({path:path.join(output,`${browserName}-${name}-${mode}-failed.png`)}).catch(()=>{});throw e;}
+  }catch(e){console.log('PAGE_ERRORS',JSON.stringify(errors));await diagnostics(page);await page.screenshot({path:path.join(output,`${browserName}-${name}-${mode}-failed.png`)}).catch(()=>{});throw e;}
   finally{await context.close();}
  });
  await run('PWA/offline/cold-reopen',async()=>{
@@ -119,7 +123,7 @@ async function run(name,fn){
     assert.equal(installability.installabilityErrors.length,0,JSON.stringify(installability));
    }
    assert(await page.evaluate(()=>window.__liamQA.save()));
-   await context.setOffline(true);await page.close();
+   await disconnect(context);await page.close();
    const reopened=await context.newPage();await reopened.goto(base+'?liam_qa=1');
    await reopened.waitForFunction(()=>!!window.__liamQA);
    await reopened.locator('#startHeroToSaves').click();
@@ -127,7 +131,7 @@ async function run(name,fn){
    await reopened.waitForFunction(()=>document.querySelector('#startScreen').hidden);
    const state=await reopened.evaluate(()=>window.__liamQA.snapshot());assert(state.trainCount>0);
    await reopened.screenshot({path:path.join(output,`${browserName}-offline.png`)});
-   return{pwa,installability,trains:state.trainCount,coldReopen:true};
+   return{pwa,installability,trains:state.trainCount,coldReopen:true,outage:'browser-offline'};
   }catch(error){await diagnostics(page);throw error;}finally{await context.close();}
  });
  if(!process.env.BASE_URL)await run('PWA/update/reject-broken-bundle/activate',async()=>{
@@ -149,7 +153,7 @@ async function run(name,fn){
    await page.waitForFunction(v=>window.__liamPWA?.version===v,trialVersion,{timeout:30000});
    await page.waitForFunction(()=>window.__liamPWA?.getState().ready);
    assert.equal(await page.evaluate(()=>localStorage.getItem('liam-qa-update-sentinel')),'preserve-me');
-   await context.setOffline(true);await page.reload();
+   await disconnect(context);await page.reload();
    await page.waitForFunction(v=>window.__liamPWA?.version===v,trialVersion);
    return{brokenUpdateRejected:true,updatedOffline:true,savesPreserved:true};
   }catch(error){await diagnostics(page);throw error;}finally{nextVersion=false;failUpdate=false;await context.close();}
