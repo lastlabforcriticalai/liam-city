@@ -36,7 +36,8 @@ async function disconnect(context){
 async function diagnostics(page){
  try{console.log('PWA_DIAGNOSTIC',JSON.stringify(await page.evaluate(async()=>({
    readyState:document.readyState,secure:isSecureContext,pwa:window.__liamPWA?.getState(),
-   status:document.querySelector('#pwaStatus')?.textContent,hidden:document.hidden,startHidden:document.querySelector('#startScreen')?.hidden,
+   status:document.querySelector('#pwaStatus')?.textContent,message:document.querySelector('#message')?.textContent,
+   hidden:document.hidden,startHidden:document.querySelector('#startScreen')?.hidden,
    registrations:await navigator.serviceWorker.getRegistrations().then(rs=>rs.map(r=>({scope:r.scope,installing:r.installing?.state,waiting:r.waiting?.state,active:r.active?.state}))),
    caches:await caches.keys(),perf:window.__liamQA?.performance()
  }))));}catch(error){console.log('PWA_DIAGNOSTIC_ERROR',error.message);}
@@ -68,6 +69,7 @@ async function run(name,fn){
  await run(`${profile.name}/${mode}`,async()=>{
   const {name,...config}=profile;const context=await browser.newContext(config),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
    await begin(page,mode);
    await page.evaluate(()=>window.__liamQA.forceDraw());
@@ -103,6 +105,7 @@ async function run(name,fn){
    assert(!layout.overflow,'horizontal page overflow');
    for(const b of layout.buttons.filter(x=>x.visible))assert(b.onScreen,`${b.id} outside viewport`);
    await page.bringToFront();
+   assert.equal(errors.length,0,errors.join('; '));
    await page.waitForFunction(()=>window.__liamQA.performance().realFrames>2);
    await page.screenshot({path:path.join(output,`${browserName}-${name}-${mode}.png`)});
    assert.equal(errors.length,0,errors.join('; '));
