@@ -1,8 +1,20 @@
 # Liam City
 
-Simulación ferroviaria y urbana de **LAST Lab**. La publicación inicial conserva el juego RC22 recibido y corrige un bloqueo de los colectivos automáticos. Incluye distribución web, actualizaciones y pruebas de navegador.
+Simulación ferroviaria y urbana de **LAST Lab**. La versión RC23 incorpora navegación por panel táctil, acciones junto a cada tren, playones construibles, fachadas orientadas hacia la calle y una revisión del operativo de bomberos.
 
 Jugar: **https://lastlabforcriticalai.github.io/liam-city/**. El estado verificado de publicación se documenta en [docs/QA.md](docs/QA.md).
+
+## Controles
+
+| Acción | Mouse | Pad de laptop | Pantalla táctil |
+| --- | --- | --- | --- |
+| Mover el mapa | Arrastrar con el botón derecho | Deslizar dos dedos | Arrastrar con un dedo en navegación |
+| Girar la cámara | Arrastrar con el botón central o con Mayús y el izquierdo | Mayús y dos dedos, o Mayús y arrastre | Girar dos dedos |
+| Acercar o alejar | Rueda | Pellizcar | Pellizcar |
+
+Al hacer clic o tocar un vagón aparecen los mandos para conducir, preparar un choque o ir a un playón conectado. El ajuste **Mouse y panel táctil** permite fijar el comportamiento de la rueda en equipos que envían ambos dispositivos de la misma manera.
+
+La fachada de cada edificio nuevo mira hacia la calle que ya bordea su parcela. En una esquina se elige el lado con mayor frente a la calle. Al construir una casa primero, conserva su orientación inicial aunque después se agreguen calles.
 
 ## Jugar e instalar
 

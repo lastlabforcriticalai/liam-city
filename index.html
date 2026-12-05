@@ -1238,11 +1238,14 @@ select option:disabled{color:#54696d!important}
 #trainDriveHUD[data-driving=true] #hudTake{display:none!important}
 #trainDriveHUD .hud-state{color:#d1e4df}
 #trainDriveHUD .hud-rail-signal{line-height:1.4}
-@media(min-width:901px) and (min-height:560px){body #trainDriveHUD{width:300px!important;padding:11px!important}#trainDriveHUD .hud-controls button{min-height:33px!important}}
+@media(min-width:901px) and (min-height:560px) and (pointer:fine){body #trainDriveHUD{width:300px!important;padding:11px!important}#trainDriveHUD .hud-controls button{min-height:33px!important}}
 #trainActions{border-radius:11px;background:#112e37}
 #trainActions #quickTrainDrive{background:#236551}
 #trainActions #quickTrainCrash{background:#593d35}
 #trainActions #quickTrainYard{background:#325266}
+#yardActionHint{display:inline-flex;border-radius:8px}
+#yardActionHint:focus-visible{outline:2px solid #fad781}
+#quickTrainYard:disabled{pointer-events:none}
 #trainActions button{position:relative}
 #trainActionTip{position:fixed;pointer-events:none;z-index:76;max-width:min(260px,90vw);padding:5px 8px;border-radius:6px;background:#0e252d;color:#fff;font:600 12px/1.3 system-ui;box-shadow:0 2px 6px #0004}
 #trainActionTip[hidden]{display:none}
@@ -1377,7 +1380,7 @@ select option:disabled{color:#54696d!important}
  <strong id="trainActionId"></strong>
  <button id="quickTrainDrive" type="button" title="Conducir tren" aria-label="Conducir tren">🎮</button>
  <button id="quickTrainCrash" type="button" title="Accidentar tren" aria-label="Accidentar tren">💥</button>
- <button id="quickTrainYard" type="button" title="Enviar a playón" aria-label="Enviar a playón">↩</button>
+ <span id="yardActionHint"><button id="quickTrainYard" type="button" title="Enviar a playón" aria-label="Enviar a playón">↩</button></span>
  <button class="close-action" id="quickTrainClose" type="button" title="Cerrar" aria-label="Cerrar acciones del tren">×</button>
 </div>
 <div id="trainActionTip" role="tooltip" hidden></div>
@@ -3750,7 +3753,16 @@ function fireCrewPositions(a){
 function fireHoseSegments(truck,crew){
  // Hose runs along the ground from the engine to the firefighter's hands.
  const sx=truck.x-truck.ux*.24,sz=truck.z-truck.uz*.24,ex=crew.x,ez=crew.z;
- if(crew.path?.points.length>2)return [{x:sx,z:sz},...crew.path.points];
+ if(crew.path?.points.length>2){
+  const source=[{x:sx,z:sz},...crew.path.points],curve=[source[0]];
+  const lerp=(a,b,f)=>({x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f});
+  for(let i=1;i<source.length-1;i++){
+   const p=source[i],a=source[i-1],b=source[i+1];
+   const near=q=>lerp(p,q,Math.min(.32,.13/Math.max(.001,Math.hypot(p.x-q.x,p.z-q.z))));
+   const enter=near(a),exit=near(b);curve.push(enter,lerp(lerp(enter,p,.5),lerp(p,exit,.5),.5),exit);
+  }
+  curve.push(source.at(-1));return curve;
+ }
  const d=Math.hypot(ex-sx,ez-sz), n=Math.max(6,Math.min(18,Math.ceil(d*2.1)));
  const pts=[];
  for(let i=0;i<=n;i++){
@@ -9276,6 +9288,8 @@ function selectTrainInScene(t,anchor){
  const out=t.status==='crashed'||t.status==='rescueReturn'||t.revisionPending||Boolean(t.yardEntry);
  $('quickTrainDrive').disabled=out;$('quickTrainCrash').disabled=out;
  yardButton($('quickTrainYard'),t);
+ const yardHint=$('yardActionHint'),yard=$('quickTrainYard');
+ yardHint.tabIndex=yard.disabled?0:-1;yardHint.dataset.tip=yard.title;yardHint.setAttribute('aria-label',yard.title);
  const at=anchor||{x:innerWidth/2,y:innerHeight/2};
  let nearest=Infinity;actionCar=0;actionUpdateAt=performance.now()+850;
  for(const hit of trainHitFrame.filter(h=>h.id===t.id)){const center=hitCenterCSS(hit),d=Math.hypot(at.x-center.x,at.y-center.y);if(d<nearest){nearest=d;actionCar=hit.idx;}}

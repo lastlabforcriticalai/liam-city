@@ -21,7 +21,7 @@ async function fixture(page,kind){
   const cars=['emergency','moving-crossing'].includes(kind)?[train(2,501,21,'paused'),train(3,504,21,'crashed')]:
    kind==='yard'?[train(2,501,7,'running')]:[train(2,501,13,'blockedWreck'),train(7,504,13,'running'),train(3,kind==='parallel'?504:501,22,kind==='encounter'?'paused':'crashed')];
   if(kind==='parallel')cars[1].progress=35;
-  if(kind==='moving-crossing'){cars[0].status='running';cars[0].progress=2;cars[0].speed=.00155;}
+  if(kind==='moving-crossing'){cars[0].status='running';cars[0].progress=9;cars[0].speed=.00155;}
   if(kind==='yard'){world.set('498,501','yard');cars[0].route.reverse();cars[0].origin='541,501';cars[0].destination='497,501';cars[0].progress=37;}
   if(kind==='damage'){
    const wreck=cars[2];wreck.wreckMotionElapsed=0;wreck.wreckOffsets=[{side:1.25,along:0,yaw:.28},{side:0,along:0,yaw:0},{side:0,along:0,yaw:0}];
@@ -108,7 +108,8 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   const later=await sim(page,40);assert(Math.abs(byId(later,2).progress-byId(held,2).progress)<.02,'automatic should wait only for the occupied block');
   await fixture(page,'forward');await pick(page,2);
   await page.getByRole('button',{name:'Conducir tren',exact:true}).click();
-  await page.locator('#hudTake').waitFor({state:'visible'});
+  await page.locator('#trainDriveHUD').waitFor({state:'visible'});
+  await page.screenshot({path:path.join(output,browserName+'-driving.png')});
   const impact=await sim(page,230);
   assert.equal(byId(impact,2).status,'crashed');assert.equal(byId(impact,3).status,'crashed');
   assert.notEqual(byId(impact,7).status,'crashed');
@@ -171,15 +172,20 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
  await scene('emergency/moving-train-crossing',async page=>{
   await fixture(page,'moving-crossing');await page.locator('#rapidEmergency').click();
   const r=await page.evaluate(()=>{
-   const qa=window.__liamQA;let closest=Infinity,arrived=false,trainTravel=0;
+   const qa=window.__liamQA;let closest=Infinity,arrived=false,trainTravel=0,occupiedFrames=0,yieldFrames=0,last=null;
    for(let i=0;i<1200;i++){
     qa.simulate(1);const s=qa.scene23(),incident=s.incidents[0],running=s.trains.find(t=>t.id===2);
     for(const engine of incident.trucks)for(const p of running.cars)closest=Math.min(closest,Math.hypot(engine.x-p.x,engine.z-p.z));
-    trainTravel=running.progress;
+    const leading=incident.trucks[0],occupies=running.cars.some(p=>Math.abs(p.x-518.5)<.72&&Math.abs(p.z-501.5)<.5);
+    if(occupies&&incident.stage==='enroute'){
+     occupiedFrames++;
+     if(last&&leading&&Math.hypot(leading.x-last.x,leading.z-last.z)<.00001)yieldFrames++;
+    }
+    last=leading;trainTravel=running.progress;
     if(incident.stage==='assessing'){arrived=true;break;}
    }
-   return {closest,arrived,trainTravel};
-  });assert(r.arrived,'fire engines did not clear the crossing');assert(r.closest>.63,'train and engine overlapped');assert(r.trainTravel>2);return r;
+   return {closest,arrived,trainTravel,occupiedFrames,yieldFrames};
+  });assert(r.arrived,'fire engines did not clear the crossing');assert(r.closest>.63,'train and engine overlapped');assert(r.occupiedFrames>0,'a moving train must actually occupy the crossing during the response');assert(r.yieldFrames>0,'engines must wait for the moving train');return r;
  });
  for(const mode of ['railplay','town','rail','empty'])await scene('city/'+mode+'/frontages-and-train-actions',async page=>{
   const result=await page.evaluate(()=>{
@@ -203,6 +209,7 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   await page.locator('#quickTrainDrive').hover();assert(await page.locator('#trainActionTip').isVisible());
   await page.locator('#quickTrainClose').click();
   await page.evaluate(()=>window.__liamQA.build('yard',540,520));await pick(page,2);assert(await page.locator('#quickTrainYard').isDisabled());
+  await page.locator('#yardActionHint').focus();assert.match(await page.locator('#trainActionTip').innerText(),/playón libre conectado/);
   await page.locator('#quickTrainClose').click();await page.evaluate(()=>{window.__liamQA.build('yard',513,502);window.__liamQA.build('yard',513,503);});
   await pick(page,2);assert(await page.locator('#quickTrainYard').isEnabled());await page.locator('#quickTrainYard').click();
   const end=await sim(page,470),parked=byId(end,2);assert.equal(parked.parkedAtYard,'513,502');

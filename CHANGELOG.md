@@ -1,5 +1,14 @@
 # Historial
 
+## 1.0.0-rc.23
+
+- La cámara admite arrastre con el botón derecho, giro con el central o Mayús y arrastre, desplazamiento de dos dedos en el pad y zoom por pellizco. La preferencia de rueda o panel táctil se guarda por navegador.
+- Seleccionar un vagón muestra una barra de acciones junto al tren. Incluye Conducir tren, Accidentar tren y Enviar a playón. El destino requiere un playón construido, libre y conectado. La formación recorre la vía hasta estacionar.
+- La conducción manual permite avanzar o retroceder hasta un impacto. Cada automático evalúa su propio recorrido. Los vagones descarrilados pueden dañar e incendiar los edificios que alcanzan.
+- Las autobombas buscan calzadas accesibles y lugares separados para estacionar. Las dotaciones completan el tramo a pie. Las mangueras conectan la bomba con la lanza y el agua se ve como un chorro continuo.
+- Las construcciones nuevas orientan la fachada hacia la calle contigua al colocarlas. La orientación se guarda y admite deshacer y reconstruir.
+- Los desplegables tienen opciones oscuras sobre fondo claro. Los indicadores, los mandos y los botones de cámara ocupan menos espacio.
+
 ## 1.0.0-rc.22.2 — identidad de instalación
 
 - Identificador PWA fijado en `/liam-city/`; `./` se resolvía contra el origen y compartía identidad con la raíz del dominio.
