@@ -2,13 +2,21 @@ name: Calidad RC22
 on:
   push:
     branches: [main, rc22-publication]
+    paths-ignore: ["docs/**", "**/*.md"]
   pull_request:
     branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
   workflow_dispatch:
+    inputs:
+      full_matrix:
+        description: Repetir toda la matriz en main
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   browser:
+    if: github.ref != 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.full_matrix)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -34,7 +42,6 @@ jobs:
           name: qa-${{ matrix.browser }}
           path: test-results/
           retention-days: 30
-
   published:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

@@ -56,6 +56,6 @@ async function play(page){
  await offline.page.screenshot({path:path.join(output,'published-installed-offline.png')});
  report.passed=true;console.log('PASS published HTTPS, exact release bytes, PWA installation, standalone launch and offline relaunch with saved city');
 })().catch(error=>{report.error=error.stack;console.error(error.stack);process.exitCode=1;}).finally(async()=>{
- report.finished=new Date().toISOString();fs.writeFileSync(path.join(output,'published-report.json'),JSON.stringify(report,null,2));
+ report.finished=new Date().toISOString();console.log('PUBLISHED_REPORT_JSON '+JSON.stringify(report));fs.writeFileSync(path.join(output,'published-report.json'),JSON.stringify(report,null,2));
  if(context)await context.close();
 });

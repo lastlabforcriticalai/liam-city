@@ -35,3 +35,5 @@ Para retirar una publicación defectuosa, crear un commit que recupere el juego 
 Las pruebas usan puentes de diagnóstico del juego además de la interfaz visible. Comprueban construcción y continuidad del render, guardado y carga, reloj y cámaras, gestos, límites de pantalla, reapertura offline y un cambio de versión simulado con descarga fallida previa. Las capturas se revisan visualmente; no son una auditoría arquitectónica de todos los monumentos.
 
 Chromium comprueba además los criterios de instalación que expone el navegador. La instalación real desde la interfaz del sistema operativo y el rendimiento en Android/iOS físicos necesitan comprobación adicional.
+
+La matriz completa se ejecuta en la rama de preparación y en pull requests. En main se verifica la publicación e instalación real en un perfil de prueba. Para repetir explícitamente la matriz en main, ejecutar el workflow con `full_matrix` activado; los cambios exclusivamente de documentación no vuelven a ejecutar las pruebas del juego.

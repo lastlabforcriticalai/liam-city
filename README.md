@@ -1,8 +1,8 @@
 # Liam City
 
-Simulación ferroviaria y urbana de **LAST Lab**. La publicación inicial conserva el juego RC22 recibido; sus cambios se limitan a la distribución web, las actualizaciones y la verificación.
+Simulación ferroviaria y urbana de **LAST Lab**. La publicación inicial conserva el juego RC22 recibido y corrige un bloqueo de los colectivos automáticos. Incluye distribución web, actualizaciones y pruebas de navegador.
 
-Dirección prevista: **https://lastlabforcriticalai.github.io/liam-city/**. El estado verificado de publicación se documenta en [docs/QA.md](docs/QA.md).
+Jugar: **https://lastlabforcriticalai.github.io/liam-city/**. El estado verificado de publicación se documenta en [docs/QA.md](docs/QA.md).
 
 ## Jugar e instalar
 

@@ -1,6 +1,6 @@
 # Historial
 
-## 1.0.0-rc.22.1 — preparación de publicación
+## 1.0.0-rc.22.1 — publicación inicial
 
 - Importación íntegra del paquete RC22. Respaldo de origen en `backup/rc22-original`.
 - Conservación de modalidades, gráficos, controles y almacenamiento de partidas.

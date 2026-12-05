@@ -2,6 +2,18 @@
 
 Versión de distribución: **1.0.0-rc.22.1**. Base: paquete RC22 original, conservado en `backup/rc22-original`.
 
+## Resultado de preparación
+
+**66/66 casos aprobados**, sin errores de JavaScript o del motor capturados por la prueba. Ejecución [Calidad RC22 #11](https://github.com/lastlabforcriticalai/liam-city/actions/runs/47472406126), commit `108d07315885811a80fe34eb1984e32c22c3fa4c`.
+
+| Motor | Casos aprobados |
+| --- | --- |
+| Chromium | 22/22 |
+| Firefox | 22/22 |
+| WebKit | 22/22 |
+
+Registro durable: [qa/rc22.1-summary.json](qa/rc22.1-summary.json). La comprobación de instalación de la dirección pública se registra por separado en el workflow de main.
+
 ## Código conservado
 
 Se compararon los cinco scripts internos del juego con los recibidos. Se conservaron modalidades, modelos, herramientas, emergencias y guardado. Las modificaciones del juego son las referencias de versión y la corrección de las posiciones iniciales de los colectivos automáticos, incluida la recuperación de posiciones inválidas en partidas anteriores. La instalación PWA se trasladó a archivos separados. No se reconstruyó el juego.
