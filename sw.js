@@ -1,1 +1,44 @@
-const CACHE='liam-city-rc22-v1';const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('liam-city-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!r.url.startsWith(self.registration.scope))return;if(r.mode==='navigate'){e.respondWith(fetch(r).then(async res=>{if(res.ok){const c=await caches.open(CACHE);await c.put('./index.html',res.clone())}return res}).catch(()=>caches.match('./index.html',{cacheName:CACHE})));return;}e.respondWith(caches.match(r,{cacheName:CACHE}).then(res=>res||fetch(r)));});
+/* Liam City: this identifier changes with EVERY published application bundle. */
+const VERSION = '1.0.0-rc.22.1';
+const PREFIX = 'liam-city:' + new URL(self.registration.scope).pathname + ':';
+const CACHE = PREFIX + VERSION;
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png',
+  './icon-512.png', './pwa.js', './pwa.css'];
+const absolute = path => new URL(path, self.registration.scope).href;
+self.addEventListener('install', event => {
+  // Download the complete bundle before replacing any working version.
+  event.waitUntil((async () => {
+    const responses = await Promise.all(FILES.map(async path => {
+      const response = await fetch(new Request(absolute(path), {cache:'reload'}));
+      if (!response.ok) throw new Error('Offline preparation failed: ' + path);
+      return [absolute(path), response];
+    }));
+    const cache = await caches.open(CACHE);
+    try {for (const [url, response] of responses) await cache.put(url, response);}
+    catch (error) {await caches.delete(CACHE); throw error;}
+  })());
+  // Updates wait for consent, or until every older game tab is closed.
+});
+self.addEventListener('activate', event => {
+  // Only this game's caches in this repository path are managed here.
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
+});
+self.addEventListener('message', event => {
+  if (event.data?.type === 'ACTIVATE_UPDATE') self.skipWaiting();
+  if (event.data?.type === 'VERSION') event.ports[0]?.postMessage({version:VERSION});
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  const url = new URL(request.url), root = new URL(self.registration.scope).pathname;
+  const isGame = request.mode === 'navigate' &&
+    (url.pathname === root || url.pathname === root + 'index.html');
+  // One complete release stays active. Never mix old HTML with new assets.
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(isGame ? absolute('./index.html') : request);
+    return cached || fetch(request);
+  })());
+});

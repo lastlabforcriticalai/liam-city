@@ -1,0 +1,72 @@
+(() => {
+  'use strict';
+  const version = '1.0.0-rc.22.1';
+  const panel = document.createElement('div');
+  panel.className = 'pwa-tools';
+  panel.innerHTML = '<span id="pwaStatus" role="status">Preparando juego sin conexión…</span>' +
+    '<button type="button" id="pwaInstall" hidden>Instalar Liam City</button>' +
+    '<button type="button" id="pwaUpdate" hidden>Actualizar y reiniciar</button>';
+  const footer = document.querySelector('#startScreen .liam-brand-credit');
+  (footer?.parentNode || document.body).append(panel);
+  const status = panel.querySelector('#pwaStatus');
+  const install = panel.querySelector('#pwaInstall');
+  const update = panel.querySelector('#pwaUpdate');
+  let prompt = null, registration = null, ready = false, restarting = false;
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function refresh() {
+    status.textContent = ready ? 'RC22 · ' + (navigator.onLine ? 'Lista para jugar sin conexión' : 'Jugando sin conexión') :
+      'RC22 · Preparando juego sin conexión…';
+    if (ios && !standalone()) status.textContent += ' · Para instalar: Compartir → Añadir a pantalla de inicio.';
+  }
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault(); prompt = event; install.hidden = standalone();
+  });
+  install.addEventListener('click', async () => {
+    if (!prompt) return;
+    const current = prompt; prompt = null; install.hidden = true;
+    await current.prompt(); await current.userChoice;
+  });
+  window.addEventListener('appinstalled', () => {prompt = null; install.hidden = true;});
+  window.addEventListener('online', refresh);
+  window.addEventListener('offline', refresh);
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) {
+    status.textContent = 'Para instalar y jugar sin conexión, abrí Liam City desde su dirección web HTTPS.';
+    return;
+  }
+  function showUpdate() {update.hidden = !registration?.waiting;}
+  update.addEventListener('click', () => {
+    if (!registration?.waiting) return;
+    if (!confirm('La nueva versión está lista. Se reiniciará esta pestaña de Liam City. Guardá o exportá tu ciudad antes de continuar. ¿Actualizar ahora?')) return;
+    // This control is on the start screen. Existing game saves remain untouched.
+    restarting = true;
+    registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (restarting) location.reload();
+    else {ready = true; refresh();}
+  });
+  async function register() {
+    try {
+      registration = await navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'});
+      showUpdate();
+      registration.addEventListener('updatefound', () => {
+        const worker = registration.installing;
+        worker?.addEventListener('statechange', () => {if (worker.state === 'installed') showUpdate();});
+      });
+      await navigator.serviceWorker.ready;
+      ready = true; refresh();
+      if (navigator.onLine) registration.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && navigator.onLine) registration.update().catch(() => {});
+      });
+    } catch (error) {
+      status.textContent = 'RC22 · El juego está disponible; no se pudo preparar el uso sin conexión. Volvé a abrirlo con conexión.';
+      console.warn('Liam City PWA:', error);
+    }
+  }
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, {once:true});
+  window.__liamPWA = Object.freeze({version, getState:() => ({version,ready,waiting:!!registration?.waiting,standalone:standalone()})});
+})();

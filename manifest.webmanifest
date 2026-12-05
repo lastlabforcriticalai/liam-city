@@ -21,5 +21,11 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "description": "Diorama ferroviario y simulación urbana de LAST Lab. Cuatro modalidades, construcción y conducción de trenes.",
+  "orientation": "any",
+  "categories": [
+    "games",
+    "simulation"
   ]
 }

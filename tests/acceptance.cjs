@@ -1,0 +1,148 @@
+'use strict';
+const fs=require('node:fs'), path=require('node:path'), http=require('node:http');
+const assert=require('node:assert/strict');
+const pw=require('playwright');
+const root=path.resolve(__dirname,'..'), output=path.join(root,'test-results');
+fs.mkdirSync(output,{recursive:true});
+const browserName=process.env.BROWSER||'chromium';
+const report={browser:browserName,started:new Date().toISOString(),cases:[],failures:[]};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json'};
+let nextVersion=false, failUpdate=false;
+const server=http.createServer((req,res)=>{
+ const u=new URL(req.url,'http://localhost');
+ if(!u.pathname.startsWith('/liam-city/')){res.writeHead(404).end();return;}
+ let file=decodeURIComponent(u.pathname.slice('/liam-city/'.length))||'index.html';
+ if(file.includes('..')){res.writeHead(400).end();return;}
+ try{
+  let body=fs.readFileSync(path.join(root,file));
+  if(nextVersion&&['sw.js','pwa.js','index.html'].includes(file))body=Buffer.from(body.toString().replaceAll('1.0.0-rc.22.1','1.0.0-rc.22.2'));
+  if(nextVersion&&failUpdate&&file==='pwa.css'){res.writeHead(503).end();return;}
+  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(body);
+ }catch{res.writeHead(404).end();}
+});
+const profiles=[
+ {name:'desktop',viewport:{width:1366,height:900}},
+ {name:'phone-portrait',viewport:{width:390,height:844},hasTouch:true},
+ {name:'phone-landscape',viewport:{width:844,height:390},hasTouch:true},
+ {name:'tablet-portrait',viewport:{width:768,height:1024},hasTouch:true},
+ {name:'tablet-landscape',viewport:{width:1024,height:768},hasTouch:true}
+];
+const modes=['railplay','town','rail','empty'];
+let browser,base;
+async function begin(page,mode){
+ await page.goto(base+'?liam_qa=1',{waitUntil:'load',timeout:60000});
+ await page.waitForFunction(()=>!!window.__liamQA,{timeout:30000});
+ await page.locator('#startHeroContinue').click();
+ await page.locator(`[data-start-mode="${mode}"]`).click();
+ await page.locator('#startModeContinue').click();
+ await page.locator('#startTerrain').selectOption('flat');
+ await page.locator('#startNewGame').click();
+ await page.waitForFunction(()=>document.querySelector('#startScreen').hidden,{timeout:30000});
+}
+async function run(name,fn){
+ try{const details=await fn();report.cases.push({name,pass:true,details});console.log('PASS',name);}
+ catch(e){report.failures.push({name,error:e.stack});console.error('FAIL',name,e.message);}
+}
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ base=process.env.BASE_URL||`http://127.0.0.1:${server.address().port}/liam-city/`;
+ const options={headless:true};
+ if(browserName==='chromium')options.args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'];
+ if(process.env.BROWSER_EXECUTABLE)options.executablePath=process.env.BROWSER_EXECUTABLE;
+ browser=await pw[browserName].launch(options);
+ for(const profile of profiles)for(const mode of modes)await run(`${profile.name}/${mode}`,async()=>{
+  const {name,...config}=profile;const context=await browser.newContext(config),page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await begin(page,mode);
+   await page.evaluate(()=>window.__liamQA.forceDraw());
+   const before=await page.evaluate(()=>({snapshot:window.__liamQA.snapshot(),camera:window.__liamQA.step23Touch(),perf:window.__liamQA.performance()}));
+   if(mode!=='empty')assert(before.snapshot.world.length>0);
+   if(mode==='railplay')assert(before.snapshot.trainCount>0);
+   const built=await page.evaluate(()=>{
+    const q=window.__liamQA;const before=q.step23Touch();
+    const road=q.build('road',550,530),rail=q.build('rail',550,535);q.forceDraw();
+    return{road,rail,roadCell:q.inspect(550,530).cell,railCell:q.inspect(550,535).cell,before,after:q.step23Touch()};
+   });
+   assert.equal(built.roadCell,'road');assert.equal(built.railCell,'rail');assert.equal(built.before.pitch,built.after.pitch,'construction changed camera pitch');
+   assert(await page.evaluate(()=>window.__liamQA.save()),'save failed');
+   const saved=await page.evaluate(()=>window.__liam31UI.exportJson());assert(saved.length>100);
+   assert(await page.evaluate(()=>window.__liamQA.load()),'load failed');
+   await page.locator('#timeToggle').click();
+   for(const rate of ['2','4','8','1'])await page.locator(`[data-time-rate="${rate}"]`).click();
+   await page.locator('#timeToggle').click();
+   await page.locator('#rc17Top').click();await page.locator('#rc17Iso').click();
+   const touch=await page.evaluate(()=>window.__liamQA.step25Gesture('smart',0,0,0,1.3));
+   assert.notEqual(touch.before.distance,touch.after.distance,'two-finger zoom has no effect');
+   if(profile.hasTouch&&browserName==='chromium'){
+    const cdp=await context.newCDPSession(page);const box=await page.locator('#scene').boundingBox();
+    const y=Math.min(profile.viewport.height-70,box.y+box.height*.65),x=box.x+box.width*.5;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x-30,y},{x:x+30,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-55,y},{x:x+55,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   }
+   const layout=await page.evaluate(()=>{
+    const ids=['timeToggle','rc17Iso','rc17Top','mobileZoomIn','mobileZoomOut'];
+    return {overflow:document.documentElement.scrollWidth>innerWidth+2,buttons:ids.map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return{id,x:r.x,y:r.y,w:r.width,h:r.height,visible:r.width>0&&r.height>0,onScreen:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1};})};
+   });
+   assert(!layout.overflow,'horizontal page overflow');
+   for(const b of layout.buttons.filter(x=>x.visible))assert(b.onScreen,`${b.id} outside viewport`);
+   await page.waitForFunction(()=>window.__liamQA.performance().realFrames>2);
+   await page.screenshot({path:path.join(output,`${browserName}-${name}-${mode}.png`)});
+   assert.equal(errors.length,0,errors.join('; '));
+   return{renderer:before.perf.renderer,initialTiles:before.snapshot.world.length,trains:before.snapshot.trainCount,layout,construction:true,saveLoad:true,touchZoom:true};
+  }catch(e){await page.screenshot({path:path.join(output,`${browserName}-${name}-${mode}-failed.png`)}).catch(()=>{});throw e;}
+  finally{await context.close();}
+ });
+ await run('PWA/offline/cold-reopen',async()=>{
+  const context=await browser.newContext(),page=await context.newPage();
+  try{
+   await begin(page,'railplay');
+   await page.waitForFunction(()=>window.__liamPWA?.getState().ready,{timeout:30000});
+   await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+   const pwa=await page.evaluate(()=>window.__liamPWA.getState());
+   let installability=null;
+   if(browserName==='chromium'){
+    const cdp=await context.newCDPSession(page);await cdp.send('Page.enable');
+    installability=await cdp.send('Page.getInstallabilityErrors');
+    assert.equal(installability.installabilityErrors.length,0,JSON.stringify(installability));
+   }
+   assert(await page.evaluate(()=>window.__liamQA.save()));
+   await context.setOffline(true);await page.close();
+   const reopened=await context.newPage();await reopened.goto(base+'?liam_qa=1');
+   await reopened.waitForFunction(()=>!!window.__liamQA);
+   await reopened.locator('#startHeroToSaves').click();
+   await reopened.locator('#continueSaved').click();
+   await reopened.waitForFunction(()=>document.querySelector('#startScreen').hidden);
+   const state=await reopened.evaluate(()=>window.__liamQA.snapshot());assert(state.trainCount>0);
+   await reopened.screenshot({path:path.join(output,`${browserName}-offline.png`)});
+   return{pwa,installability,trains:state.trainCount,coldReopen:true};
+  }finally{await context.close();}
+ });
+ if(!process.env.BASE_URL)await run('PWA/update/reject-broken-bundle/activate',async()=>{
+  const context=await browser.newContext(),page=await context.newPage();
+  try{
+   await page.goto(base+'?liam_qa=1');await page.waitForFunction(()=>window.__liamPWA?.getState().ready);
+   await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+   await page.evaluate(()=>localStorage.setItem('liam-qa-update-sentinel','preserve-me'));
+   nextVersion=true;failUpdate=true;
+   await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+   await page.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing;});
+   assert.equal(await page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),false,'broken update became installable');
+   failUpdate=false;
+   await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+   await page.waitForFunction(()=>!document.querySelector('#pwaUpdate').hidden);
+   page.once('dialog',d=>d.accept());
+   await page.locator('#pwaUpdate').click();
+   await page.waitForFunction(()=>window.__liamPWA?.version==='1.0.0-rc.22.2',{timeout:30000});
+   assert.equal(await page.evaluate(()=>localStorage.getItem('liam-qa-update-sentinel')),'preserve-me');
+   await context.setOffline(true);await page.reload();
+   await page.waitForFunction(()=>window.__liamPWA?.version==='1.0.0-rc.22.2');
+   return{brokenUpdateRejected:true,updatedOffline:true,savesPreserved:true};
+  }finally{nextVersion=false;failUpdate=false;await context.close();}
+ });
+})().catch(e=>{report.failures.push({name:'runner',error:e.stack});console.error(e.message);}).finally(async()=>{
+ report.finished=new Date().toISOString();fs.writeFileSync(path.join(output,`${browserName}-report.json`),JSON.stringify(report,null,2));
+ if(browser)await browser.close();server.close();
+ if(report.failures.length)process.exitCode=1;
+});
