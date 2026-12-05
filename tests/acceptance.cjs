@@ -36,7 +36,7 @@ async function disconnect(context){
 async function diagnostics(page){
  try{console.log('PWA_DIAGNOSTIC',JSON.stringify(await page.evaluate(async()=>({
    readyState:document.readyState,secure:isSecureContext,pwa:window.__liamPWA?.getState(),
-   status:document.querySelector('#pwaStatus')?.textContent,
+   status:document.querySelector('#pwaStatus')?.textContent,hidden:document.hidden,startHidden:document.querySelector('#startScreen')?.hidden,
    registrations:await navigator.serviceWorker.getRegistrations().then(rs=>rs.map(r=>({scope:r.scope,installing:r.installing?.state,waiting:r.waiting?.state,active:r.active?.state}))),
    caches:await caches.keys(),perf:window.__liamQA?.performance()
  }))));}catch(error){console.log('PWA_DIAGNOSTIC_ERROR',error.message);}
@@ -59,11 +59,13 @@ async function run(name,fn){
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  base=process.env.BASE_URL||`http://127.0.0.1:${server.address().port}/liam-city/`;
- const options={headless:true};
+ const options={headless:process.env.HEADLESS!=='false'};
  if(browserName==='chromium')options.args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'];
  if(process.env.BROWSER_EXECUTABLE)options.executablePath=process.env.BROWSER_EXECUTABLE;
  browser=await pw[browserName].launch(options);
- if(process.env.RUN_SCOPE!=='pwa')for(const profile of profiles)for(const mode of modes)await run(`${profile.name}/${mode}`,async()=>{
+ if(process.env.RUN_SCOPE!=='pwa')for(const profile of profiles)for(const mode of modes){
+ if(process.env.RUN_SCOPE==='town'&&!(profile.name.startsWith('tablet')&&mode==='town'))continue;
+ await run(`${profile.name}/${mode}`,async()=>{
   const {name,...config}=profile;const context=await browser.newContext(config),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   try{
@@ -100,13 +102,14 @@ async function run(name,fn){
    });
    assert(!layout.overflow,'horizontal page overflow');
    for(const b of layout.buttons.filter(x=>x.visible))assert(b.onScreen,`${b.id} outside viewport`);
+   await page.bringToFront();
    await page.waitForFunction(()=>window.__liamQA.performance().realFrames>2);
    await page.screenshot({path:path.join(output,`${browserName}-${name}-${mode}.png`)});
    assert.equal(errors.length,0,errors.join('; '));
    return{renderer:before.perf.renderer,initialTiles:before.snapshot.world.length,trains:before.snapshot.trainCount,layout,construction:true,saveLoad:true,touchZoom:true};
   }catch(e){console.log('PAGE_ERRORS',JSON.stringify(errors));await diagnostics(page);await page.screenshot({path:path.join(output,`${browserName}-${name}-${mode}-failed.png`)}).catch(()=>{});throw e;}
   finally{await context.close();}
- });
+ });}
  await run('PWA/offline/cold-reopen',async()=>{
   const context=await browser.newContext(),page=await context.newPage();
   page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('PAGE_CONSOLE',m.text());});
