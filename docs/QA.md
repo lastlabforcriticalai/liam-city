@@ -1,10 +1,10 @@
 # Verificación de publicación RC22
 
-Versión de distribución: **1.0.0-rc.22.1**. Base: paquete RC22 original, conservado en `backup/rc22-original`.
+Versión de distribución: **1.0.0-rc.22.2**. Base: paquete RC22 original, conservado en `backup/rc22-original`.
 
 ## Resultado de preparación
 
-**66/66 casos aprobados**, sin errores de JavaScript o del motor capturados por la prueba. Ejecución [Calidad RC22 #11](https://github.com/lastlabforcriticalai/liam-city/actions/runs/47472406126), commit `108d07315885811a80fe34eb1984e32c22c3fa4c`.
+**66/66 casos aprobados**, sin errores de JavaScript o del motor capturados por la prueba. Ejecución [Calidad RC22 #15](https://github.com/lastlabforcriticalai/liam-city/actions/runs/47489107318), commit `4da29a348d7d30c96aa1d10f327a9cd34a08f20b`.
 
 | Motor | Casos aprobados |
 | --- | --- |
@@ -12,7 +12,21 @@ Versión de distribución: **1.0.0-rc.22.1**. Base: paquete RC22 original, conse
 | Firefox | 22/22 |
 | WebKit | 22/22 |
 
-Registro durable: [qa/rc22.1-summary.json](qa/rc22.1-summary.json). La comprobación de instalación de la dirección pública se registra por separado en el workflow de main.
+Registro durable: [qa/rc22.2-summary.json](qa/rc22.2-summary.json). La comprobación de instalación de la dirección pública también fue aprobada; se detalla a continuación.
+
+## Dirección pública e instalación verificadas
+
+Dirección: **https://lastlabforcriticalai.github.io/liam-city/**. GitHub Pages publica `main`, carpeta raíz, con HTTPS.
+
+Ejecución [Calidad RC22 #16](https://github.com/lastlabforcriticalai/liam-city/actions/runs/47490493442), finalizada el 2026-12-05T06:45:15.649Z.
+
+- Respuesta HTTPS, tipo `text/html; charset=utf-8` y SHA-256 idéntico al archivo probado: `05c5f92e61887a73e16c8185e5f4b8e452bc6e9e5293217e83be01f760a577c1`.
+- Identidad, dirección de inicio y ámbito de la PWA: `https://lastlabforcriticalai.github.io/liam-city/`.
+- Chrome no informó errores de instalación. Se instaló la PWA mediante el protocolo del navegador en un perfil normal descartable, con ventana bajo Xvfb.
+- La aplicación abrió en modo independiente con WebGL y ocho trenes. Se guardó la ciudad, se desactivó la red, se cerró esa ventana y se volvió a lanzar la aplicación instalada: cargó la ciudad con los ocho trenes, `navigator.onLine=false` y `display-mode: standalone`.
+- Registro durable: [qa/rc22.2-published.json](qa/rc22.2-published.json). Las capturas e informes completos están en los artefactos de ambas ejecuciones durante 30 días.
+
+Esta prueba verifica una instalación real automatizada en Chromium para Linux. No equivale a aprobar manualmente el diálogo del sistema ni a probar un teléfono físico.
 
 ## Código conservado
 
@@ -36,12 +50,13 @@ Se comprueban las cuatro modalidades en cada tamaño y en Chromium, Firefox y We
 
 Se comprueba la primera preparación del paquete, cierre y reapertura con red desactivada, carga de una ciudad guardada y una actualización simulada. La prueba de actualización intenta primero descargar un paquete incompleto: debe conservarse la versión anterior. Luego activa un paquete completo y verifica que sigue abriendo sin conexión y conserva el almacenamiento local.
 
-El workflow incluye una comprobación adicional de la dirección pública: HTTPS, tipo HTML y huella SHA-256 idéntica al archivo probado. En un perfil descartable de Chrome normal se intenta instalar la PWA, lanzarla en modo independiente y volver a abrir la ciudad guardada sin conexión. El resultado exacto queda en `published-report.json`.
+El workflow incluye una comprobación adicional de la dirección pública: HTTPS, tipo HTML y huella SHA-256 idéntica al archivo probado. En un perfil descartable de Chrome normal se instaló la PWA, se lanzó en modo independiente y se volvió a abrir la ciudad guardada sin conexión. El resultado exacto se conserva en el registro durable enlazado arriba.
 
 ## Correcciones aplicadas
 
 - Corregido un divisor inexistente al crear colectivos automáticos: producía NaN y podía detener la simulación. Los guardados antiguos con posiciones inválidas se recuperan conservando las posiciones válidas.
-- Etiquetas RC1, RC6 y RC21 sincronizadas con la distribución RC22.1.
+- Etiquetas RC1, RC6 y RC21 sincronizadas con la distribución RC22.2.
+- Identidad del manifest fijada en `/liam-city/`: el valor `./` se resolvía contra la raíz del dominio, por lo que no identificaba exclusivamente este juego. La prueba ahora valida el manifest procesado por Chrome.
 - Descarga completa de cada recurso antes de guardar la versión offline; se evita dejar respuestas grandes sin consumir.
 - Se espera a la activación del worker antes de anunciar disponibilidad offline o reiniciar por actualización.
 - Las versiones nuevas esperan en segundo plano; la portada ofrece aplicarlas.

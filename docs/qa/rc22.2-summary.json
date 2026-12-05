@@ -1,0 +1,123 @@
+{
+  "version": "1.0.0-rc.22.2",
+  "source_commit": "4da29a348d7d30c96aa1d10f327a9cd34a08f20b",
+  "workflow_run": 47489107318,
+  "workflow_url": "https://github.com/lastlabforcriticalai/liam-city/actions/runs/47489107318",
+  "total_passed": 66,
+  "total_failed": 0,
+  "engines": [
+    {
+      "browser": "browser (chromium)",
+      "passed": 22,
+      "failed": 0,
+      "cases": [
+        "desktop/railplay",
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/town",
+        "tablet-landscape/rail",
+        "tablet-landscape/empty",
+        "PWA/offline/cold-reopen",
+        "PWA/update/reject-broken-bundle/activate"
+      ],
+      "job_id": 145577526685
+    },
+    {
+      "browser": "browser (firefox)",
+      "passed": 22,
+      "failed": 0,
+      "cases": [
+        "desktop/railplay",
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/town",
+        "tablet-landscape/rail",
+        "tablet-landscape/empty",
+        "PWA/offline/cold-reopen",
+        "PWA/update/reject-broken-bundle/activate"
+      ],
+      "job_id": 145577526529
+    },
+    {
+      "browser": "browser (webkit)",
+      "passed": 22,
+      "failed": 0,
+      "cases": [
+        "desktop/railplay",
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/town",
+        "tablet-landscape/rail",
+        "tablet-landscape/empty",
+        "PWA/offline/cold-reopen",
+        "PWA/update/reject-broken-bundle/activate"
+      ],
+      "job_id": 145577526997
+    }
+  ],
+  "runtime_bundle_revision": "949b3c86ba1a4f8e425a",
+  "index_sha256": "05c5f92e61887a73e16c8185e5f4b8e452bc6e9e5293217e83be01f760a577c1",
+  "physical_devices_verified": false,
+  "artifacts": [
+    {
+      "id": 15919323017,
+      "name": "qa-chromium",
+      "digest": "sha256:3dae70608eb590050d64263aae8903dcfdc6d88c932df44752dc66e4bbb464e4",
+      "expires_at": "2027-01-04T06:32:46Z"
+    },
+    {
+      "id": 15919318791,
+      "name": "qa-webkit",
+      "digest": "sha256:4f692c1c74d35d40b0ab55799aa6905e95f77a2248fa9c84439b05b20f69fc20",
+      "expires_at": "2027-01-04T06:38:42Z"
+    },
+    {
+      "id": 15918994925,
+      "name": "qa-firefox",
+      "digest": "sha256:f8d8c7f8b4329dd8deff280e10a835781637701e1c2fb024646b34e8619353b3",
+      "expires_at": "2027-01-04T06:30:29Z"
+    }
+  ]
+}

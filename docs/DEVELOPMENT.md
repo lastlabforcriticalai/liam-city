@@ -24,6 +24,10 @@ La caché lleva la ruta de la aplicación en su nombre. Solo se retiran cachés 
 6. Verificar HTTPS, tipo `text/html`, versión servida, arranque del juego y archivos PWA en la dirección pública.
 7. Actualizar QA.md con la ejecución y el commit comprobados.
 
+## Respaldo verificado
+
+La rama `backup/rc22-2-stable` conserva el código cuya matriz de 66 casos y publicación instalada fueron aprobadas. Los resultados durables están en `docs/qa/rc22.2-summary.json` y `docs/qa/rc22.2-published.json`.
+
 ## Recuperación
 
 Las ciudades permanecen en localStorage, con guardado rápido, espacios independientes y respaldos automáticos del juego. Exportar archivos de ciudad constituye el respaldo transportable. La caché de la PWA no contiene las partidas y no las sustituye.
@@ -34,6 +38,8 @@ Para retirar una publicación defectuosa, crear un commit que recupere el juego 
 
 Las pruebas usan puentes de diagnóstico del juego además de la interfaz visible. Comprueban construcción y continuidad del render, guardado y carga, reloj y cámaras, gestos, límites de pantalla, reapertura offline y un cambio de versión simulado con descarga fallida previa. Las capturas se revisan visualmente; no son una auditoría arquitectónica de todos los monumentos.
 
-Chromium comprueba además los criterios de instalación que expone el navegador. La instalación real desde la interfaz del sistema operativo y el rendimiento en Android/iOS físicos necesitan comprobación adicional.
+Chromium comprueba además el manifest procesado y los criterios de instalación que expone el navegador. La dirección pública se instala mediante el protocolo de Chrome en un perfil normal descartable; se lanza en modo independiente, se guarda una ciudad y se vuelve a abrir la aplicación sin red. La aceptación manual del diálogo del sistema y el rendimiento en Android/iOS físicos necesitan comprobación adicional.
+
+El identificador del manifest es `/liam-city/`, independiente de la versión. No sustituirlo por `./`: a diferencia de `start_url` y `scope`, el identificador se resuelve contra el origen y quedaría asociado a la raíz del dominio. Mantener la identidad del juego entre actualizaciones.
 
 La matriz completa se ejecuta en la rama de preparación y en pull requests. En main se verifica la publicación e instalación real en un perfil de prueba. Para repetir explícitamente la matriz en main, ejecutar el workflow con `full_matrix` activado; los cambios exclusivamente de documentación no vuelven a ejecutar las pruebas del juego.
