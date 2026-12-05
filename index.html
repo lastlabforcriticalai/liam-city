@@ -686,7 +686,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #step29BuildingChoices{display:grid;grid-template-columns:1fr;gap:5px}
 .step29-building{font:inherit;text-align:left;border:1px solid rgba(155,210,192,.34);border-radius:9px;background:rgba(69,120,109,.22);color:#edf8f1;padding:9px;min-height:36px;cursor:pointer}
 .step29-building:disabled{opacity:.45;cursor:default}
-</style><meta name="liam-city-build" content="1.0.0-rc.22.1" />
+</style><meta name="liam-city-build" content="1.0.0-rc.22.2" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rapidEmergency{position:absolute;z-index:26;top:184px;left:14px;max-width:180px;
@@ -1565,7 +1565,7 @@ body.liam30-reduce-motion .start-wizard .start-step{animation:none!important}
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.22.1';
+const GAME_BUILD='1.0.0-rc.22.2';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);

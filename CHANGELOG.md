@@ -1,5 +1,12 @@
 # Historial
 
+## 1.0.0-rc.22.2 — identidad de instalación
+
+- Identificador PWA fijado en `/liam-city/`; `./` se resolvía contra el origen y compartía identidad con la raíz del dominio.
+- Verificación del identificador calculado por Chrome, además de sus criterios de instalación.
+- Prueba de instalación con apertura explícita en modo independiente y reapertura offline de una ciudad guardada.
+- Sin cambios de simulación o interfaz del juego respecto de RC22.1.
+
 ## 1.0.0-rc.22.1 — publicación inicial
 
 - Importación íntegra del paquete RC22. Respaldo de origen en `backup/rc22-original`.

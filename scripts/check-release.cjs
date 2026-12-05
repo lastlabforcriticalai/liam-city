@@ -16,6 +16,7 @@ for(const path of ['sw.js','pwa.js']){
 }
 assert(html.includes(`const GAME_BUILD='${version}'`));
 const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+assert.equal(manifest.id,'/liam-city/');
 assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');assert.equal(manifest.display,'standalone');
 for(const icon of manifest.icons){
  const b=fs.readFileSync(icon.src);assert.equal(b.toString('hex',0,8),'89504e470d0a1a0a');

@@ -39,6 +39,8 @@ async function play(page){
  const page=await context.newPage();await page.goto(base+'?liam_qa=1');
  await page.waitForFunction(()=>window.__liamPWA?.getState().ready,{timeout:60000});
  const pageCDP=await context.newCDPSession(page);await pageCDP.send('Page.enable');
+ report.appIdentity=await pageCDP.send('Page.getAppId');
+ assert.equal(report.appIdentity.appId,base,'Public PWA identity is not Liam City');
  report.installability=await pageCDP.send('Page.getInstallabilityErrors');
  assert.equal(report.installability.installabilityErrors.length,0);
  // Use the already loaded manifest in its associated WebContents.
@@ -49,6 +51,7 @@ async function play(page){
   await pageCDP.send('PWA.install',{manifestId:base});
  }
  report.installMethod='current-page';
+ await cdp.send('PWA.changeAppUserSettings',{manifestId:base,displayMode:'standalone'});
  report.installed=true;report.osState=await cdp.send('PWA.getOsAppState',{manifestId:base});
  const online=await launch(cdp);report.online=await play(online.page);
  await online.page.waitForFunction(()=>window.__liamPWA?.getState().ready);

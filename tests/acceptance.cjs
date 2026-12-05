@@ -147,6 +147,7 @@ async function run(name,fn){
     const cdp=await context.newCDPSession(page);await cdp.send('Page.enable');
     installability=await cdp.send('Page.getInstallabilityErrors');
     assert.equal(installability.installabilityErrors.length,0,JSON.stringify(installability));
+    const app=await cdp.send('Page.getAppId');assert.equal(app.appId,base,'App identity must be scoped to Liam City');
    }
    assert(await page.evaluate(()=>window.__liamQA.save()));
    await disconnect(context);await page.close();
