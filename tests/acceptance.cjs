@@ -43,13 +43,14 @@ async function diagnostics(page){
    caches:await caches.keys(),perf:window.__liamQA?.performance()
  }))));}catch(error){console.log('PWA_DIAGNOSTIC_ERROR',error.message);}
 }
-async function begin(page,mode){
+async function begin(page,mode,inspectTerrain){
  const response=await page.goto(base+'?liam_qa=1',{waitUntil:'load',timeout:60000});
  assert.equal(response.status(),200);assert.match(response.headers()['content-type']||'',/text\/html/);
  await page.waitForFunction(()=>!!window.__liamQA,{timeout:30000});
  await page.locator('#startHeroContinue').click();
  await page.locator(`[data-start-mode="${mode}"]`).click();
  await page.locator('#startModeContinue').click();
+ if(inspectTerrain)await inspectTerrain(page);
  await page.locator('#startTerrain').selectOption('flat');
  await page.locator('#startNewGame').click();
  await page.waitForFunction(()=>document.querySelector('#startScreen').hidden,{timeout:30000});

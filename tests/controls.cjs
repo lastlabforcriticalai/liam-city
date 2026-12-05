@@ -4,7 +4,7 @@ const path=require('node:path');
 
 async function fixture(page,kind){
  await page.evaluate(kind=>{
-  const b=window.__liam31Bridge,s=b.exportSource().value,template=s.vehicles.find(t=>t.type==='roca_csr')||s.vehicles[0];
+  const b=window.__liam31Bridge,s=b.exportSource().value,template=s.vehicles.find(t=>t.type==='roca_csr')||s.vehicles[0]||{onboardPassengers:0,roundtrips:0};
   const world=new Map(),crossings=[],overpasses=[],route=z=>Array.from({length:45},(_,i)=>[497+i,z]);
   for(const z of [501,504])for(const [x] of route(z))world.set(x+','+z,'rail');
   for(let x=496;x<=525;x++)world.set(x+',499','road');
@@ -22,7 +22,7 @@ async function fixture(page,kind){
    kind==='yard'?[train(2,501,7,'running')]:[train(2,501,13,'blockedWreck'),train(7,504,13,'running'),train(3,kind==='parallel'?504:501,22,kind==='encounter'?'paused':'crashed')];
   if(kind==='parallel')cars[1].progress=35;
   if(kind==='moving-crossing'){cars[0].status='running';cars[0].progress=2;cars[0].speed=.00155;}
-  if(kind==='yard'){cars[0].route.reverse();cars[0].origin='541,501';cars[0].destination='497,501';cars[0].progress=37;}
+  if(kind==='yard'){world.set('498,501','yard');cars[0].route.reverse();cars[0].origin='541,501';cars[0].destination='497,501';cars[0].progress=37;}
   if(kind==='damage'){
    const wreck=cars[2];wreck.wreckMotionElapsed=0;wreck.wreckOffsets=[{side:1.25,along:0,yaw:.28},{side:0,along:0,yaw:0},{side:0,along:0,yaw:0}];
    wreck.crashSeverity='grave';wreck.wreckHitCar=0;
@@ -53,14 +53,21 @@ async function sim(page,n){return page.evaluate(n=>{window.__liamQA.simulate(n);
 const byId=(s,id)=>s.trains.find(t=>t.id===id);
 
 module.exports=async function controls({browser,browserName,begin,run,output,base}){
- async function scene(name,fn,config={viewport:{width:1200,height:800}}){
+ async function inspectTerrain(page){
+  const menu=page.locator('#startTerrain');await menu.selectOption('flat');await menu.click();
+  await page.screenshot({path:path.join(output,'terrain-options-'+process.platform+'-'+browserName+'.png')});
+  await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
+  assert.notEqual(await menu.inputValue(),'flat','landscape must be selectable with the keyboard');
+ }
+ async function scene(name,fn,config={viewport:{width:1200,height:800}},mode='railplay'){
   if(process.env.RUN_SCOPE==='desktop'&&name!=='map/contrast-mouse-trackpad')return;
   await run(name,async()=>{
    const context=await browser.newContext(config),page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
+   page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
    page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
    try{
-    await begin(page,'railplay');
+    await begin(page,mode,name==='map/contrast-mouse-trackpad'?inspectTerrain:null);
     await page.locator('#timeToggle').click();
     const result=await fn(page,context);
     assert.deepEqual(errors,[]);return result;
@@ -69,14 +76,6 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   });
  }
  await scene('map/contrast-mouse-trackpad',async (page,context)=>{
-  const chooser=await context.newPage();await chooser.goto(base);
-  await chooser.locator('#startHeroContinue').click();
-  await chooser.locator('[data-start-mode="railplay"]').click();await chooser.locator('#startModeContinue').click();
-  const menu=chooser.locator('#startTerrain');await menu.selectOption('flat');await menu.click();
-  await chooser.screenshot({path:path.join(output,'terrain-options-'+process.platform+'-'+browserName+'.png')});
-  await chooser.keyboard.press('Home');await chooser.keyboard.press('ArrowDown');await chooser.keyboard.press('Enter');
-  assert.notEqual(await menu.inputValue(),'flat','landscape must be selectable with the keyboard');
-  await chooser.close();await page.bringToFront();
   const samples=await page.locator('select option').evaluateAll(opts=>opts.map(o=>{
    const st=getComputedStyle(o);
    const luminance=color=>color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255)
@@ -92,8 +91,14 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   const c=await camera();assert(Math.abs(c.yaw-b.yaw)>.05,'middle drag should orbit');
   await page.keyboard.down('Alt');await page.mouse.down();await page.mouse.move(x+80,y,{steps:5});await page.mouse.up();await page.keyboard.up('Alt');
   const d=await camera();assert(Math.hypot(d.tx-c.tx,d.tz-c.tz)>.1,'Alt-drag should pan');
-  await page.mouse.wheel(0,-145);await page.waitForFunction(v=>window.__liamQA.step23Touch().distance<v,d.distance);
-  return {platform:process.platform,version:browser.version(),minimumContrast:Math.min(...samples.map(o=>o.ratio)),options:await page.locator('select option').count(),rightPan:true,middleOrbit:true,altDrag:true,wheelZoom:true};
+  const panStart=await camera();await page.mouse.wheel(9,18);
+  await page.waitForFunction(o=>Math.hypot(window.__liamQA.step23Touch().tx-o.tx,window.__liamQA.step23Touch().tz-o.tz)>.01,panStart);
+  const padPan=await camera();assert.equal(padPan.distance,panStart.distance);
+  await page.keyboard.down('Shift');await page.mouse.wheel(12,14);await page.keyboard.up('Shift');
+  await page.waitForFunction(o=>Math.abs(window.__liamQA.step23Touch().yaw-o.yaw)>.01,padPan);
+  await page.locator('#wheelCamera').evaluate(e=>{e.value='wheel';e.dispatchEvent(new Event('change'));});
+  await page.mouse.wheel(0,-120);await page.waitForFunction(v=>window.__liamQA.step23Touch().distance<v,d.distance);
+  return {platform:process.platform,version:browser.version(),minimumContrast:Math.min(...samples.map(o=>o.ratio)),options:await page.locator('select option').count(),rightPan:true,middleOrbit:true,altDrag:true,twoFingerScrollPan:true,shiftScrollOrbit:true,wheelZoom:true};
  });
  await scene('rail/manual-clear-track-and-reimpact',async page=>{
   await fixture(page,'parallel');const clear=await sim(page,50);
@@ -125,7 +130,7 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   const hit=await sim(page,300);assert.equal(byId(hit,2).status,'crashed');assert.equal(byId(hit,3).status,'crashed');
   await fixture(page,'yard');await pick(page,2);await page.locator('#quickTrainYard').click();
   const first=await sim(page,8);assert.equal(byId(first,2).status,'running');assert(byId(first,2).progress>37);
-  const end=await sim(page,520);assert.equal(byId(end,2).status,'depot');
+  const end=await sim(page,520);assert.equal(byId(end,2).status,'parked');assert.equal(byId(end,2).parkedAtYard,'498,501');
   return {collision:hit.incidents[0].ids,yard:byId(end,2).status};
  });
  await scene('rail/property-impact-and-fire',async page=>{
@@ -176,6 +181,34 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
    return {closest,arrived,trainTravel};
   });assert(r.arrived,'fire engines did not clear the crossing');assert(r.closest>.63,'train and engine overlapped');assert(r.trainTravel>2);return r;
  });
+ for(const mode of ['railplay','town','rail','empty'])await scene('city/'+mode+'/frontages-and-train-actions',async page=>{
+  const result=await page.evaluate(()=>{
+   const q=window.__liamQA,bridge=window.__liam31Bridge,faces=[];
+   for(const [i,dx,dz] of [[0,0,1],[1,-1,0],[2,0,-1],[3,1,0]]){
+    const x=552+i*4,z=530;q.build('road',x+dx,z+dz);q.build('house',x,z);faces.push(q.frontage23(x,z));
+   }
+   q.build('house',573,530);q.build('road',573,529);const late=q.frontage23(573,530);
+   const saved=bridge.exportSource().value;saved.tx=560;saved.tz=530;saved.distance=18;bridge.importPayload(saved);q.forceDraw();
+   return {faces,late,loaded:q.frontage23(564,530)};
+  });
+  assert.deepEqual(result.faces.map(f=>[f.type,f.turn]),[['house',0],['house',1],['house',2],['house',3]]);
+  assert.equal(result.late.turn,0);assert.equal(result.loaded.turn,3);
+  await page.screenshot({path:path.join(output,browserName+'-frontages-'+mode+'.png')});
+  await fixture(page,'encounter');await pick(page,2);
+  assert(await page.locator('#quickTrainYard').isDisabled(),'without a yard the action must be dimmed');
+  assert.equal(await page.locator('#quickTrainDrive').getAttribute('aria-label'),'Conducir tren');
+  assert.equal(await page.locator('#quickTrainCrash').getAttribute('aria-label'),'Accidentar tren');
+  assert.equal(await page.locator('#quickTrainYard').getAttribute('aria-label'),'Enviar a playón');
+  assert(!(await page.locator('#trainDriveHUD').isVisible()),'picking a train should only open quick actions');
+  await page.locator('#quickTrainDrive').hover();assert(await page.locator('#trainActionTip').isVisible());
+  await page.locator('#quickTrainClose').click();
+  await page.evaluate(()=>window.__liamQA.build('yard',540,520));await pick(page,2);assert(await page.locator('#quickTrainYard').isDisabled());
+  await page.locator('#quickTrainClose').click();await page.evaluate(()=>{window.__liamQA.build('yard',513,502);window.__liamQA.build('yard',513,503);});
+  await pick(page,2);assert(await page.locator('#quickTrainYard').isEnabled());await page.locator('#quickTrainYard').click();
+  const end=await sim(page,470),parked=byId(end,2);assert.equal(parked.parkedAtYard,'513,502');
+  assert(Math.hypot(parked.cars[0].x-513.5,parked.cars[0].z-502.5)<.02);
+  return {fronts:result.faces.map(f=>f.turn),roadAddedLater:result.late.turn,siding:parked.parkedAtYard};
+ },undefined,mode);
  if(browserName==='chromium')await scene('tablet/touch-pan-pinch-rotate',async(page,context)=>{
   const cdp=await context.newCDPSession(page),cam=()=>page.evaluate(()=>window.__liamQA.step23Touch());
   const gesture=async(points,dest)=>{
