@@ -27,6 +27,7 @@ jobs:
       - run: npm test
         env:
           BROWSER: ${{ matrix.browser }}
+          RUN_SCOPE: pwa
       - uses: actions/upload-artifact@v6
         if: always()
         with:

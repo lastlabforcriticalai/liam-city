@@ -29,6 +29,14 @@ const profiles=[
 ];
 const modes=['railplay','town','rail','empty'];
 let browser,base;
+async function diagnostics(page){
+ try{console.log('PWA_DIAGNOSTIC',JSON.stringify(await page.evaluate(async()=>({
+   readyState:document.readyState,secure:isSecureContext,pwa:window.__liamPWA?.getState(),
+   status:document.querySelector('#pwaStatus')?.textContent,
+   registrations:await navigator.serviceWorker.getRegistrations().then(rs=>rs.map(r=>({scope:r.scope,installing:r.installing?.state,waiting:r.waiting?.state,active:r.active?.state}))),
+   caches:await caches.keys(),perf:window.__liamQA?.performance()
+ }))));}catch(error){console.log('PWA_DIAGNOSTIC_ERROR',error.message);}
+}
 async function begin(page,mode){
  await page.goto(base+'?liam_qa=1',{waitUntil:'load',timeout:60000});
  await page.waitForFunction(()=>!!window.__liamQA,{timeout:30000});
@@ -50,7 +58,7 @@ async function run(name,fn){
  if(browserName==='chromium')options.args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'];
  if(process.env.BROWSER_EXECUTABLE)options.executablePath=process.env.BROWSER_EXECUTABLE;
  browser=await pw[browserName].launch(options);
- for(const profile of profiles)for(const mode of modes)await run(`${profile.name}/${mode}`,async()=>{
+ if(process.env.RUN_SCOPE!=='pwa')for(const profile of profiles)for(const mode of modes)await run(`${profile.name}/${mode}`,async()=>{
   const {name,...config}=profile;const context=await browser.newContext(config),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   try{
@@ -96,6 +104,8 @@ async function run(name,fn){
  });
  await run('PWA/offline/cold-reopen',async()=>{
   const context=await browser.newContext(),page=await context.newPage();
+  page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('PAGE_CONSOLE',m.text());});
+  page.on('pageerror',e=>console.log('PAGE_ERROR',e.message));
   try{
    await begin(page,'railplay');
    await page.waitForFunction(()=>window.__liamPWA?.getState().ready,{timeout:30000});
@@ -117,10 +127,11 @@ async function run(name,fn){
    const state=await reopened.evaluate(()=>window.__liamQA.snapshot());assert(state.trainCount>0);
    await reopened.screenshot({path:path.join(output,`${browserName}-offline.png`)});
    return{pwa,installability,trains:state.trainCount,coldReopen:true};
-  }finally{await context.close();}
+  }catch(error){await diagnostics(page);throw error;}finally{await context.close();}
  });
  if(!process.env.BASE_URL)await run('PWA/update/reject-broken-bundle/activate',async()=>{
   const context=await browser.newContext(),page=await context.newPage();
+  page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('PAGE_CONSOLE',m.text());});
   try{
    await page.goto(base+'?liam_qa=1');await page.waitForFunction(()=>window.__liamPWA?.getState().ready);
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
@@ -139,7 +150,7 @@ async function run(name,fn){
    await context.setOffline(true);await page.reload();
    await page.waitForFunction(()=>window.__liamPWA?.version==='1.0.0-rc.22.2');
    return{brokenUpdateRejected:true,updatedOffline:true,savesPreserved:true};
-  }finally{nextVersion=false;failUpdate=false;await context.close();}
+  }catch(error){await diagnostics(page);throw error;}finally{nextVersion=false;failUpdate=false;await context.close();}
  });
 })().catch(e=>{report.failures.push({name:'runner',error:e.stack});console.error(e.message);}).finally(async()=>{
  report.finished=new Date().toISOString();fs.writeFileSync(path.join(output,`${browserName}-report.json`),JSON.stringify(report,null,2));
