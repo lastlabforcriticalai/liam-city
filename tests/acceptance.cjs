@@ -63,9 +63,10 @@ async function run(name,fn){
  base=process.env.BASE_URL||`http://127.0.0.1:${server.address().port}/liam-city/`;
  const options={headless:process.env.HEADLESS!=='false'};
  if(browserName==='chromium')options.args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'];
+ if(process.env.BROWSER_CHANNEL)options.channel=process.env.BROWSER_CHANNEL;
  if(process.env.BROWSER_EXECUTABLE)options.executablePath=process.env.BROWSER_EXECUTABLE;
  browser=await pw[browserName].launch(options);
- if(!['pwa','controls'].includes(process.env.RUN_SCOPE))for(const profile of profiles)for(const mode of modes){
+ if(!['pwa','controls','desktop'].includes(process.env.RUN_SCOPE))for(const profile of profiles)for(const mode of modes){
  if(process.env.RUN_SCOPE==='town'&&!(profile.name.startsWith('tablet')&&mode==='town'))continue;
  await run(`${profile.name}/${mode}`,async()=>{
   const {name,...config}=profile;const context=await browser.newContext(config),page=await context.newPage(),errors=[];
@@ -135,8 +136,8 @@ async function run(name,fn){
   }catch(e){console.log('PAGE_ERRORS',JSON.stringify(errors));await diagnostics(page);await page.screenshot({path:path.join(output,`${browserName}-${name}-${mode}-failed.png`)}).catch(()=>{});throw e;}
   finally{await context.close();}
  });}
- if(!process.env.RUN_SCOPE||process.env.RUN_SCOPE==='controls')await require('./controls.cjs')({browser,browserName,begin,run,output});
- if(process.env.RUN_SCOPE==='controls')return;
+ if(!process.env.RUN_SCOPE||['controls','desktop'].includes(process.env.RUN_SCOPE))await require('./controls.cjs')({browser,browserName,begin,run,output,base});
+ if(['controls','desktop'].includes(process.env.RUN_SCOPE))return;
  await run('PWA/offline/cold-reopen',async()=>{
   const context=await browser.newContext(),page=await context.newPage();
   page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('PAGE_CONSOLE',m.text());});

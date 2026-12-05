@@ -1233,6 +1233,7 @@ select option:disabled{color:#54696d!important}
 #rc13Header .time-topbar{flex:0 1 auto;gap:8px;justify-content:flex-start}
 #rc13Header .time-readout{flex:0 1 auto!important}
 #rc13Header .rc23-views{display:none}
+@media(min-width:1450px){#rc13Header{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}}
 @media(pointer:coarse){#trainActions button{min-width:44px;height:44px}#rc13Header .mobile-topbar button{height:44px!important;min-height:44px!important;min-width:44px!important}}
 @media(max-width:900px),(max-height:550px){
  #rc13Header .rc23-views{display:inline-flex;align-items:center;justify-content:center}
@@ -3327,7 +3328,8 @@ function city25InitUI(){
 function refreshQuickHUD(data){
  if(!$('cityQuickHUD'))return;
  const n=v=>Math.round(v).toLocaleString('es'),balance=data.b.net;
- $('qhMoney').textContent='$'+n(money);
+ const raw=n(money),value=Math.abs(money)>=1e6?(money/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M':raw;
+ $('qhMoney').textContent='$'+value;$('qhMoney').parentElement.title='Dinero municipal · $'+raw;
  $('qhPop').textContent=n(data.population)+' hab.';
  $('qhJobs').textContent=n(data.employment)+' empleos';
  $('qhLevel').textContent='Nivel '+data.lv;
@@ -3571,16 +3573,34 @@ function emergencyVehiclePositions(a,elapsed=a.elapsed){
 function emergencyCanAdvance(a,dt){
  if(!['enroute','returning','craneEnroute','craneReturning'].includes(a.stage))return true;
  const crane=a.stage.startsWith('crane'),traffic=fireTraffic();
- const steps=Math.max(1,Math.ceil(dt/100));
+ const poses=time=>crane?[emergencyRoadPose(a,0,true,time)].filter(Boolean):emergencyVehiclePositions(a,time);
+ const onRail=p=>roadCrossesRail(Math.floor(p.x),Math.floor(p.z));
+ const starts=poses(a.elapsed),steps=Math.max(1,Math.ceil(dt/100));
  for(let i=1;i<=steps;i++){
-  const time=a.elapsed+dt*i/steps;
-  const vehicles=crane?[emergencyRoadPose(a,0,true,time)].filter(Boolean):emergencyVehiclePositions(a,time);
-  for(const p of vehicles){
-   const x=Math.floor(p.x),z=Math.floor(p.z);
-   if(!fireRoadAt(x,z)||!truckFits(p,traffic))return false;
-   if(roadCrossesRail(x,z)){
-    // Leave a clear crossing for a consist already approaching from either side.
-    if(traffic.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<2.35))return false;
+  for(const p of poses(a.elapsed+dt*i/steps)){
+   if(!fireRoadAt(Math.floor(p.x),Math.floor(p.z))||!truckFits(p,traffic))return false;
+  }
+ }
+ // Check the whole convoy before entering a crossing. Once the lead engine enters,
+ // clear it rather than braking on the rails as a moving train approaches.
+ const duration=crane?a.craneTravelTime:a.travelTime;
+ const tileTime=(duration||14000)/Math.max(1,a.routePoints.length-1);
+ for(const p of poses(a.elapsed+dt+.85*tileTime)){
+  if(!onRail(p)||starts.some(s=>s.index===p.index&&onRail(s)))continue;
+  const x=Math.floor(p.x)+.5,z=Math.floor(p.z)+.5;
+  if(traffic.some(q=>Math.hypot(q.x-x,q.z-z)<1.25))return false;
+  for(const t of trainList){
+   if(t.status!=='running'||!t.route?.length)continue;
+   const dir=manualDrive?.id===t.id?t.manualDirection:t.cruiseMode?t.cruiseDirection:1;
+   const v=manualDrive?.id===t.id?t.manualSpeed:t.cruiseMode?t.cruiseSpeed:t.railCurrentSpeed;
+   const delta=(dir===-1?-1:1)*Math.max(v||0,.00022)*tileTime*2.75;
+   for(let j=0;j<=t.cars;j++){
+    const from=carPoint(t,j);
+    if(Math.hypot(from.x-x,from.z-z)>Math.abs(delta)+2)continue;
+    for(const f of [.25,.5,.75,1]){
+     const next=projectedCarPoint(t,j,clamp(t.progress+delta*f,0,t.route.length-1));
+     if(bodiesMeet({...p,x,z},.62,.35,next,.76,.28))return false;
+    }
    }
   }
  }
@@ -3604,10 +3624,58 @@ function accidentWagonTargets(a){
  cars.sort((p,q)=>(x1-x0>z1-z0?p.x-q.x:p.z-q.z));
  return cars;
 }
+const crewRoutes=new WeakMap();
+function crewApproach(a,truck,crewIndex,goal,traffic){
+ let cache=crewRoutes.get(a);
+ if(!cache){cache=new Map();crewRoutes.set(a,cache);}
+ const old=cache.get(crewIndex);
+ if(old&&Math.abs(sim-old.time)<1200&&Math.hypot(old.goal.x-goal.x,old.goal.z-goal.z)<.28&&
+    Math.hypot(old.start.x-truck.x,old.start.z-truck.z)<.15)return old;
+ const start={x:truck.x,z:truck.z},length=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
+ const clear=p=>{
+  const type=read(Math.floor(p.x),Math.floor(p.z));
+  if(type&&type!=='beach'&&!INFRASTRUCTURE_TYPES.has(type))return false;
+  return !traffic.some(q=>Math.abs(p.x-q.x)<1&&Math.abs(p.z-q.z)<1&&bodiesMeet(p,.08,.08,q,.71,.26));
+ };
+ const segment=(p,q)=>{
+  const n=Math.max(1,Math.ceil(length(p,q)/.28));
+  for(let i=1;i<=n;i++)if(!clear({x:p.x+(q.x-p.x)*i/n,z:p.z+(q.z-p.z)*i/n}))return false;
+  return true;
+ };
+ let points=[start,goal];
+ if(!segment(start,goal)){
+  const queue=[start],prior=new Map([[key(start.x,start.z),null]]);
+  let best=start,distance=length(start,goal),finish=false;
+  for(let i=0;i<queue.length&&i<1300;i++){
+   const p=queue[i],dist=length(p,goal);
+   if(dist<distance){best=p;distance=dist;}
+   if(dist<2&&segment(p,goal)){best=p;finish=true;break;}
+   for(const [dx,dz] of CARDINAL){
+    const q={x:p.x+dx,z:p.z+dz},k=key(q.x,q.z);
+    if(prior.has(k)||!segment(p,q))continue;
+    prior.set(k,p);queue.push(q);
+   }
+  }
+  points=finish?[goal]:[];
+  for(let p=best;p;p=prior.get(key(p.x,p.z)))points.push(p);
+  points.reverse();
+ }
+ const total=points.slice(1).reduce((n,p,i)=>n+length(points[i],p),0);
+ const result={start,goal,points,total,time:sim};cache.set(crewIndex,result);return result;
+}
+function positionOnCrewPath(path,progress){
+ let remaining=path.total*progress;
+ for(let i=1;i<path.points.length;i++){
+  const p=path.points[i-1],q=path.points[i],d=Math.hypot(q.x-p.x,q.z-p.z);
+  if(remaining<=d){const f=remaining/(d||1);return{x:p.x+(q.x-p.x)*f,z:p.z+(q.z-p.z)*f};}
+  remaining-=d;
+ }
+ return path.points.at(-1);
+}
 function fireCrewPositions(a){
  // Six members per truck, grouped into two-person units. Each truck has an
  // operator/command pair, an attack pair and a rescue/backup pair.
- const trucks=emergencyVehiclePositions(a),rail=a.kind==='train';
+ const trucks=emergencyVehiclePositions(a),rail=a.kind==='train',traffic=fireTraffic();
  const total=trucks.length*6,targets=rail?accidentWagonTargets(a):[{x:a.x,z:a.z,angle:0}];
  const deploying=a.stage==='deploying',regroup=a.stage==='regroup';
  const walk=deploying?Math.min(1,a.elapsed/Math.max(6200,3000+(a.footDistance||0)*500)):regroup?Math.max(0,1-a.elapsed/6200):1;
@@ -3623,6 +3691,10 @@ function fireCrewPositions(a){
    const stagger=(truckIndex===0?targetRatio:1-targetRatio);
    const ti=Math.min(targets.length-1,Math.round(stagger*(targets.length-1)));
    target=targets[ti];
+   if(truckIndex>0&&pair===1&&a.fireActive&&a.damageTiles?.length){
+    const site=a.damageTiles[(truckIndex-1)%a.damageTiles.length];
+    target={x:site[0]+.5,z:site[1]+.5,angle:0};
+   }
    const normX=-Math.sin(target.angle||0),normZ=Math.cos(target.angle||0);
    const sign=truckIndex===0?1:-1;
    if(pair===0){tx=truck.x+truck.vx*(buddy?-.26:.26)+truck.ux*.18;
@@ -3639,12 +3711,16 @@ function fireCrewPositions(a){
   }
   const sx=truck.x+truck.vx*((buddy?1:-1)*.16)+truck.ux*.10;
   const sz=truck.z+truck.vz*((buddy?1:-1)*.16)+truck.uz*.10;
-  return{x:sx+(tx-sx)*walk,z:sz+(tz-sz)*walk,truckIndex,target,group:truckIndex*3+pair,pair,index:idx,walk};
+  const path=pair?crewApproach(a,{x:sx,z:sz},idx,{x:tx,z:tz},traffic):null;
+  const pt=path?positionOnCrewPath(path,walk):{x:sx+(tx-sx)*walk,z:sz+(tz-sz)*walk};
+  return{...pt,truckIndex,target,group:truckIndex*3+pair,pair,index:idx,walk,path,
+   inReach:Math.hypot(pt.x-tx,pt.z-tz)<.45};
  });
 }
 function fireHoseSegments(truck,crew){
  // Hose runs along the ground from the engine to the firefighter's hands.
  const sx=truck.x-truck.ux*.24,sz=truck.z-truck.uz*.24,ex=crew.x,ez=crew.z;
+ if(crew.path?.points.length>2)return [{x:sx,z:sz},...crew.path.points];
  const d=Math.hypot(ex-sx,ez-sz), n=Math.max(6,Math.min(18,Math.ceil(d*2.1)));
  const pts=[];
  for(let i=0;i<=n;i++){
@@ -3806,7 +3882,7 @@ function renderEmergencyMeshes(arr){
        const hosePoint=(h,k)=>[h.x,ground(h)+(k===0?.21:k===hose.length-1?.26:.085),h.z];
        for(let j=1;j<hose.length;j++)
         limbBetween(arr,hosePoint(hose[j-1],j-1),hosePoint(hose[j],j),.086,'#f1b447');
-       if(crew.walk>.94){
+       if(crew.walk>.94&&crew.inReach){
         const nozzle=crew.target,waterPoint=f=>[crew.x+(nozzle.x-crew.x)*f,
          ground(crew)*(1-f)+ground(nozzle)*f+.27+.32*Math.sin(f*Math.PI),crew.z+(nozzle.z-crew.z)*f];
         for(let j=1;j<=8;j++)limbBetween(arr,waterPoint((j-1)/8),waterPoint(j/8),.060,'#a4e7ff');
@@ -3828,7 +3904,7 @@ function drawEmergencies2D(c,at,sc){for(const a of incidents){if(a.stage==='reso
        const hose=fireHoseSegments(truck,crew);
        c.strokeStyle='#47341e';c.lineWidth=Math.max(3,sc*.110);
        c.beginPath();hose.forEach((pt,i)=>{const xy=at(pt.x,pt.z);if(i===0)c.moveTo(xy.x,xy.y);else c.lineTo(xy.x,xy.y)});c.stroke();c.strokeStyle='#f1b447';c.lineWidth=Math.max(1.8,sc*.072);c.stroke();
-       if(crew.index%2===0&&crew.walk>.94){
+       if(crew.index%2===0&&crew.walk>.94&&crew.inReach){
          const fp=at(crew.x,crew.z),target=at(crew.target.x,crew.target.z);
          c.strokeStyle='#8adcf5';c.lineWidth=Math.max(1.5,sc*.045);c.beginPath();c.moveTo(fp.x,fp.y-sc*.16);c.quadraticCurveTo((fp.x+target.x)/2,(fp.y+target.y)/2-sc*.25,target.x,target.y);c.stroke();
        }
@@ -3887,7 +3963,7 @@ function crashDamageEnvironment(tList,incident){
  if(!incident?.derailed)return [];
  const hits=[];const checked=new Set();
  for(const t of tList){
-  for(let car=0;car<=Math.min(t.cars,10);car++){
+  for(let car=0;car<=t.cars;car++){
    const q=derailedCarPose(t,car);
    const x0=Math.floor(q.x-1.5),x1=Math.floor(q.x+1.5);
    const z0=Math.floor(q.z-1.5),z1=Math.floor(q.z+1.5);
@@ -3931,12 +4007,12 @@ function drawCrashDebris2D(c,at,sc){
 function collisionPoint(a,b,contact){return contact?{x:contact.x,z:contact.z}:
  {x:(headPoint(a).x+headPoint(b).x)/2,z:(headPoint(a).z+headPoint(b).z)/2};}
 function impactSpeedKmh(train,oldPoints,dt){
- const p=carPoint(train,0),q=oldPoints?.[0]||p;
+ const p=operatingCar(train,0),q=oldPoints?.[0]||p;
  // One tile ~= 25m in Liam City. Speed is an indicative game approximation.
  return{vx:(p.x-q.x)*1000/Math.max(1,dt),vz:(p.z-q.z)*1000/Math.max(1,dt)};
 }
 function classifyImpact(a,b,contact,previous,dt){
- const pa=carPoint(a,contact.ia),pb=carPoint(b,contact.ib);
+ const pa=operatingCar(a,contact.ia),pb=operatingCar(b,contact.ib);
  const va=impactSpeedKmh(a,previous?.get(a.id),dt),vb=impactSpeedKmh(b,previous?.get(b.id),dt);
  const relative=Math.hypot(va.vx-vb.vx,va.vz-vb.vz)*25*3.6;
  const orient=Math.cos(pa.angle-pb.angle);
@@ -8811,12 +8887,12 @@ function refreshTrainHUD(){
    selector.disabled=!trainList.length;
  }
  const pending=!!t&&pendingManualTrainId===t.id;
- $('hudTrain').textContent=isManual&&controlled?`Conduciendo #${t.id} · Vel. ${Math.round((controlled.manualSpeed||0)*100000)} · ${controlled.manualDirection===-1?'Marcha atrás':'Marcha adelante'}`:t?(pending?`🚦 Tren #${t.id}: preparando la vía de salida…`:`Tren #${t.id} · ${trainStatusShort(t)}. Tocá «Conducir» para tomar el mando.`):'No hay trenes. Elegí Ciudad ferroviaria o creá un servicio.';
+ $('hudTrain').textContent=isManual&&controlled?`Conduciendo #${t.id} · ${controlled.manualDirection===-1?'Marcha atrás':'Marcha adelante'}`:t?(pending?`🚦 Tren #${t.id}: preparando la vía de salida…`:`Tren #${t.id} · ${trainStatusShort(t)}. Tocá «Conducir» para tomar el mando.`):'No hay trenes. Elegí Ciudad ferroviaria o creá un servicio.';
  const signal=$('hudRailSignal');
  if(signal){
   const aspect=t?.railSignal||'verde',head=t?.railHeadway;
   const dot=aspect==='rojo'?'🔴':aspect==='amarillo'?'🟡':'🟢';
-  const kmh=Math.round((isManual?(t.manualSpeed||0):t?.railCurrentSpeed??t?.speed??0)*90000);
+  const kmh=t?.status==='running'?Math.round((t.railCurrentSpeed??0)*90000):0;
   signal.textContent=t?`${dot} Señal ${aspect} · Vel. aprox. ${kmh} km/h${head!==null&&head!==undefined?' · Ocupación a '+head+' casillas':''}${isManual||t?.cruiseMode?' · ⚠️ Sin frenado automático':''} · 👥 ${t.onboardPassengers||0}/${(t.cars||2)*64+54}`:'🚦 Protección automática y señales de circulación';
  }
  $('hudMode').textContent=isManual?'Manual':pending?'Preparando':(t?.cruiseMode?'Automático personalizado':'Automático');
@@ -9265,6 +9341,7 @@ function startService(){
 }
 
 function trainStatusShort(t){
+ if(t.yardEntry)return 'entrando al playón';
  const labels={depot:'en depósito',staging:'preparándose',ready:'listo para salir',running:'circulando',paused:'detenido',dwell:'en parada',terminalWait:'en terminal',parked:'estacionado',blockedWreck:'vía bloqueada',crashed:'accidentado',rescueReturn:'siendo remolcado'};
  return labels[t.status]||t.status;
 }
@@ -9599,14 +9676,14 @@ function derailOnMisalignedSwitch(t,crossing,speed){
 }
 
 function updateTrain(dt){
+ const physicalBefore=new Map();
+ for(const t of trainList)if(['running','paused','dwell','terminalWait','parked','blockedWreck','crashed'].includes(t.status)){
+  physicalBefore.set(t.id,Array.from({length:t.cars+1},(_,i)=>operatingCar(t,i)));
+ }
  // Keep visible impact frames even at accelerated simulation rates; pause freezes them.
  for(const t of trainList)if(t.status==='crashed'&&Number.isFinite(t.wreckMotionElapsed)&&t.wreckMotionElapsed<4000){
   t.wreckMotionElapsed=Math.min(4000,t.wreckMotionElapsed+Math.min(dt,50));
   crashDamageEnvironment([t],incidents.find(a=>a.trainIds?.includes(t.id)&&a.stage!=='resolved'));
- }
- const physicalBefore=new Map();
- for(const t of trainList)if(['running','paused','dwell','terminalWait','parked','blockedWreck'].includes(t.status)){
-  physicalBefore.set(t.id,Array.from({length:t.cars+1},(_,i)=>carPoint(t,i)));
  }
  processPendingManualTrain();
   railFrameOccupants=railPhysicalOccupants();
@@ -9737,6 +9814,7 @@ function updateTrain(dt){
    t.railCurrentSpeed=0;t.railSignal='rojo';continue;
   }
   t.progress=candidate;
+  if(controlled||cruise)t.railCurrentSpeed=Math.abs(candidate-previous)/Math.max(1,dt);
   if((controlled||cruise)&&direction===-1&&t.progress<=0){t.progress=0;t.status='paused';t.manualSpeed=0;changed=true;msg(`🚦 Tren #${t.id} llegó al extremo de la vía en marcha atrás. Invertí el sentido para volver a circular.`);continue;}
   const upcoming=(t.intermediateStops||[])[t.nextStopIndex||0];
   if(!controlled && !t.demoTarget && direction>0 && upcoming && previous<upcoming.index && t.progress>=upcoming.index){

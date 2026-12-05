@@ -23,6 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
+        scope: [matrix, controls]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -35,11 +36,43 @@ jobs:
       - run: xvfb-run --auto-servernum npm test
         env:
           BROWSER: ${{ matrix.browser }}
+          RUN_SCOPE: ${{ matrix.scope }}
           HEADLESS: ${{ matrix.browser == 'webkit' && 'false' || 'true' }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: qa-${{ matrix.browser }}
+          name: qa-${{ matrix.browser }}-${{ matrix.scope }}
+          path: test-results/
+          retention-days: 30
+  desktop:
+    if: github.ref != 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.full_matrix)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            channel: msedge
+          - os: macos-15
+            channel: chrome
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+        env:
+          BROWSER: chromium
+          BROWSER_CHANNEL: ${{ matrix.channel }}
+          RUN_SCOPE: desktop
+          HEADLESS: 'false'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: native-${{ matrix.channel }}
           path: test-results/
           retention-days: 30
   published:
