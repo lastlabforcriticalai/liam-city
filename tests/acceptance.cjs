@@ -38,6 +38,7 @@ async function diagnostics(page){
    readyState:document.readyState,secure:isSecureContext,pwa:window.__liamPWA?.getState(),
    status:document.querySelector('#pwaStatus')?.textContent,message:document.querySelector('#message')?.textContent,
    hidden:document.hidden,startHidden:document.querySelector('#startScreen')?.hidden,
+   buses:window.__liam31Bridge?.exportSource()?.value?.busLines,
    registrations:await navigator.serviceWorker.getRegistrations().then(rs=>rs.map(r=>({scope:r.scope,installing:r.installing?.state,waiting:r.waiting?.state,active:r.active?.state}))),
    caches:await caches.keys(),perf:window.__liamQA?.performance()
  }))));}catch(error){console.log('PWA_DIAGNOSTIC_ERROR',error.message);}
