@@ -3,7 +3,8 @@
 ## 1.0.0-rc.22.1 — preparación de publicación
 
 - Importación íntegra del paquete RC22. Respaldo de origen en `backup/rc22-original`.
-- Conservación de modalidades, gráficos, simulación, controles y almacenamiento de partidas.
+- Conservación de modalidades, gráficos, controles y almacenamiento de partidas.
+- Corrección de las posiciones de colectivos automáticos que producían NaN y podían bloquear la simulación; recuperación de posiciones inválidas de partidas anteriores.
 - Sincronización de las etiquetas de versión que todavía indicaban RC1, RC6 y RC21.
 - Preparación completa del paquete offline antes de activar una actualización.
 - Aviso para aplicar versiones nuevas desde la portada; sin reinicio forzado durante el juego.

@@ -9,10 +9,12 @@ La primera publicación prioriza distribuir RC22. Estos trabajos no se considera
 - Tráfico, distancias de seguridad y secuencias de transporte multimodal en partidas prolongadas.
 - Trazados largos, rectos y libres, con zoom y cámara variados, además de las construcciones básicas de aceptación.
 
-## Observaciones del entorno de pruebas
+## Errores identificados antes de publicar
 
-WebKit sin ventana detuvo el contador de fotogramas en dos casos de Ciudad con desafíos en tablet. Los dos casos pasaron en WebKit con ventana bajo Xvfb, incluyendo reapertura offline y actualización. La matriz definitiva usa ese modo para WebKit; Chromium y Firefox usan el modo sin ventana. No se modificó la simulación para ocultar fallos de la prueba.
+La creación automática de colectivos usaba un supuesto tercer argumento del callback de Array.from. Ese argumento no existe: las posiciones iniciales resultaban NaN, posteriormente null en guardados JSON. El error era capturado por el motor y podía detener la simulación sin generar un evento pageerror en el navegador.
 
-La herramienta de pruebas se actualizó a Playwright 1.65.2: la anterior tenía una limitación de emulación offline en WebKit documentada en microsoft/playwright#42775.
+Se corrigió el divisor con la cantidad real de vehículos, se recuperan posiciones inválidas de guardados anteriores y las pruebas registran también errores capturados por el motor. Ciudad con desafíos espera ahora la creación automática antes de comprobar continuidad del dibujo.
 
-En perfiles temporales de Chrome con ventana puede aparecer el impedimento de instalación «in-incognito». La instalación real se comprueba por separado en un perfil normal descartable, contra la dirección pública.
+La herramienta de pruebas se actualizó a Playwright 1.65.2: la anterior tenía una limitación de emulación offline en WebKit documentada en microsoft/playwright#42775. WebKit se prueba con ventana bajo Xvfb; Chromium y Firefox se prueban sin ventana.
+
+La instalación PWA se comprueba además en un perfil normal descartable de Chrome, contra la dirección pública.

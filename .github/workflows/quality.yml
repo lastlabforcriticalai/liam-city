@@ -28,7 +28,6 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
           HEADLESS: ${{ matrix.browser == 'webkit' && 'false' || 'true' }}
-          RUN_SCOPE: ${{ matrix.browser == 'chromium' && 'pwa' || 'town' }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:

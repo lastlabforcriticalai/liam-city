@@ -4,11 +4,11 @@ Versión de distribución: **1.0.0-rc.22.1**. Base: paquete RC22 original, conse
 
 ## Código conservado
 
-Se compararon los cinco scripts internos del juego con los recibidos: se mantuvieron íntegros, salvo dos referencias de versión. La instalación PWA se trasladó a archivos separados. No se reconstruyó el juego ni se retiraron modalidades, modelos, herramientas, emergencias o mecanismos de guardado.
+Se compararon los cinco scripts internos del juego con los recibidos. Se conservaron modalidades, modelos, herramientas, emergencias y guardado. Las modificaciones del juego son las referencias de versión y la corrección de las posiciones iniciales de los colectivos automáticos, incluida la recuperación de posiciones inválidas en partidas anteriores. La instalación PWA se trasladó a archivos separados. No se reconstruyó el juego.
 
 ## Matriz funcional
 
-Las pruebas abren cada modalidad desde la portada y comprueban construcción de calle y vía, cámara, guardado y carga, pausa, velocidades 1×/2×/4×/8×, cambio de vista y zoom con dos dedos. Registran errores JavaScript y capturas.
+Las pruebas abren cada modalidad desde la portada y comprueban construcción de calle y vía, cámara, guardado y carga, pausa, velocidades 1×/2×/4×/8×, cambio de vista y zoom con dos dedos. En Ciudad con desafíos esperan la creación de la línea automática y comprueban sus posiciones, además de importar un guardado con una posición inválida para verificar la recuperación. Registran errores JavaScript y capturas.
 
 | Perfil | Tamaño |
 | --- | --- |
@@ -28,6 +28,7 @@ El workflow incluye una comprobación adicional de la dirección pública: HTTPS
 
 ## Correcciones aplicadas
 
+- Corregido un divisor inexistente al crear colectivos automáticos: producía NaN y podía detener la simulación. Los guardados antiguos con posiciones inválidas se recuperan conservando las posiciones válidas.
 - Etiquetas RC1, RC6 y RC21 sincronizadas con la distribución RC22.1.
 - Descarga completa de cada recurso antes de guardar la versión offline; se evita dejar respuestas grandes sin consumir.
 - Se espera a la activación del worker antes de anunciar disponibilidad offline o reiniciar por actualización.
