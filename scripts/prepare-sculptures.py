@@ -27,6 +27,7 @@ BUDGETS = {
 }
 VARIANTS = ("classic", "mobile", "diorama")
 SUN = Vector((-.45, -.64, .64)).normalized()
+DIORAMA_SUN = Vector((-.77, -.41, .55)).normalized()
 BASE = {"cristo": (222, 218, 204), "liberty": (126, 179, 157)}
 GOLD = (241, 184, 67)
 
@@ -88,10 +89,42 @@ def simplified(ob, budget):
     return mesh
 
 
-def part_data(mesh, kind, torch):
+def patina_from_texture(mesh):
+    """Transfer subtle variations of the source copper to the reduced geometry."""
+    layer = mesh.uv_layers.active
+    if not layer or not mesh.materials:
+        return None
+    nodes = mesh.materials[0].node_tree.nodes
+    surface = next((node for node in nodes if node.type == 'BSDF_PRINCIPLED'), None)
+    if not surface or not surface.inputs['Base Color'].links:
+        return None
+    texture = surface.inputs['Base Color'].links[0].from_node
+    if texture.type != 'TEX_IMAGE' or not texture.image:
+        return None
+    image = texture.image
+    w, h = image.size
+    pixels = np.empty(len(image.pixels), np.float32)
+    image.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(h,w,4)
+    uv = np.empty(len(mesh.loops)*2,np.float32)
+    layer.data.foreach_get('uv',uv)
+    u,v = (uv.reshape(-1,2)%1).T
+    colors = pixels[(v*h).astype(int)%h,(u*w).astype(int)%w,:3]
+    srgb = np.clip(1.055*np.maximum(0,colors)**(1/2.4)-.055,0,1)
+    indices = np.empty(len(mesh.loops),np.int32)
+    mesh.loops.foreach_get('vertex_index',indices)
+    per_vertex = np.zeros((len(mesh.vertices),3))
+    np.add.at(per_vertex,indices,srgb)
+    per_vertex /= np.maximum(1,np.bincount(indices,minlength=len(mesh.vertices)))[:,None]
+    return np.clip(per_vertex - np.median(per_vertex,axis=0),-.31,.31)
+
+
+def part_data(mesh, kind, torch, variant):
     verts = [v.co.copy() for v in mesh.vertices]
     faces = [tuple(t.vertices) for t in mesh.loop_triangles]
     tree = BVHTree.FromPolygons(verts, faces, all_triangles=True)
+    detailed = variant != "classic"
+    patina = patina_from_texture(mesh) if detailed and kind == "liberty" else None
     packed = []
     # Ambient occlusion on the actual folds and face is baked once during authoring.
     for v in mesh.vertices:
@@ -107,7 +140,14 @@ def part_data(mesh, kind, torch):
             open_sky += hit is None
         shade = (.70 + .28 * max(0, n.dot(SUN)) + .06 * max(0, n.z)) * (.78 + .22*open_sky/8)
         color = GOLD if torch and pos.z > .901 else BASE[kind]
-        rgb = tuple(round(min(255, a*shade)) for a in color)
+        if detailed:
+            side_light = max(0, n.dot(DIORAMA_SUN))
+            shade = (.60 + .43*side_light + .055*max(0,n.z)) * (.66 + .34*open_sky/8)
+            if kind == 'cristo':
+                color = (220, 221, 213)
+            elif patina is not None and color != GOLD:
+                color = tuple(np.array(color) + 110*patina[v.index])
+        rgb = tuple(round(max(0,min(255, a*shade))) for a in color)
         packed.append(((pos.x, pos.z, -pos.y), rgb))
     return packed, faces
 
@@ -181,7 +221,7 @@ def main():
             verts, tris = [], []
             for ob, budget in zip(parts, budgets, strict=True):
                 mesh = simplified(ob, budget)
-                points, faces = part_data(mesh, kind, ob.name.startswith('Torch'))
+                points, faces = part_data(mesh, kind, ob.name.startswith('Torch'), variant)
                 offset = len(verts)
                 verts.extend(points)
                 tris.extend(tuple(offset+j for j in face) for face in faces)

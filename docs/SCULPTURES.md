@@ -5,7 +5,7 @@
 | [Statue Of Liberty](https://sketchfab.com/3d-models/statue-of-liberty-84094e8d5e724b5c882cf576ca12e44e) | Gravity Jack | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Christ the Redeemer](https://sketchfab.com/3d-models/christ-the-redeemer-d143e5357efd42529777438d0f72c79c) | JuanG3D | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
-LAST Lab recortó las bases de origen, orientó las figuras, ajustó su escala y preparó tres mallas, colores, sombras en los pliegues y miniaturas. El juego dibuja los pedestales y aplica luz de noche. Los créditos también figuran en Ayuda dentro del juego.
+LAST Lab recortó las bases de origen, orientó las figuras, ajustó su escala y preparó tres mallas, colores, sombras en los pliegues y miniaturas. Diorama conserva variaciones de la pátina del cobre y acentúa el relieve del rostro y del manto con iluminación lateral. El juego dibuja los pedestales y aplica luz de noche. Los créditos también figuran en Ayuda dentro del juego.
 
 Se consultaron las [fotografías y medidas del National Park Service](https://www.nps.gov/stli/learn/statue-of-liberty-facts.htm) y el [archivo fotográfico del Santuário Cristo Redentor](https://artsandculture.google.com/story/santu%C3%A1rio-cristo-redentor/_wVRd1us2c-sLg).
 

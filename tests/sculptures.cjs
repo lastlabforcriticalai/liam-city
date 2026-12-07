@@ -60,9 +60,20 @@ module.exports = async function sculptureTests({scene, begin, browserName, outpu
    assert(results['diorama-low-day'][i]>results['classic-high-day'][i]);
    assert(results['diorama-high-day'][i]>results['diorama-low-day'][i]);
   }
+  if(renderer==='WebGL') {
+   const zoomed=await page.evaluate(()=>{
+    const q=window.__liamQA;
+    q.step23SetCamera({distance:57});q.forceDraw();
+    const before=q.performance().staticBuilds;
+    document.querySelector('#scene').dispatchEvent(new WheelEvent('wheel',{deltaY:-200,ctrlKey:true,cancelable:true}));
+    q.forceDraw();
+    return q.step23Touch().distance<34 && q.performance().staticBuilds>before;
+   });
+   assert(zoomed,'Zooming toward a statue should rebuild its higher detail mesh');
+  }
   await page.evaluate(()=>window.__liamQA.setLightPreset('day'));
   await capture(page,'cristo',{tx:512,tz:498.7,distance:12,yaw:.08,pitch:.14});
-  await capture(page,'liberty',{tx:520,tz:496,distance:17,yaw:-.18,pitch:.16});
+  await capture(page,'liberty',{tx:520,tz:495,distance:23,yaw:-.16,pitch:.23});
   await capture(page,'rear',{tx:516,tz:507,distance:23,yaw:2.76,pitch:.21});
   assert(await page.evaluate(()=>window.__liamQA.save()));
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller && window.__liamPWA.getState().ready);
