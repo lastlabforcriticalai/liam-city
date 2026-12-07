@@ -1,8 +1,38 @@
-# Verificación de publicación RC22
+# Verificación de Liam City
+
+## RC23 · Controles, trenes y construcción
+
+La versión `1.0.0-rc.23` se comprobó en la [batería de navegadores](https://github.com/lastlabforcriticalai/liam-city/actions/runs/47833704159). El [registro de los casos y resultados](qa/rc23-summary.json) incluye los ejes del pad, las maniobras ferroviarias y el cruce de las autobombas.
+
+| Entorno | Casos aprobados | Cobertura |
+| --- | ---: | --- |
+| Chromium en Linux | 34 | Cuatro modalidades, cinco pantallas, controles, emergencias, pantalla multitáctil emulada y PWA |
+| Firefox en Linux | 33 | Cuatro modalidades, cinco pantallas, controles, emergencias y PWA |
+| WebKit en Linux | 33 | Cuatro modalidades, cinco pantallas, controles, emergencias y PWA |
+| Microsoft Edge en Windows | 1 | Desplegable, contraste, mouse, pad y preferencias de cámara |
+| Google Chrome en macOS 15 | 1 | Selección con teclado, contraste, mouse, pad y preferencias de cámara |
+
+- **Fachadas.** Se construyeron casas con una calle al norte, sur, este y oeste en las cuatro modalidades. Se probó construir la calle después de la casa y abrir de nuevo la partida.
+- **Cámara.** Se probaron movimientos verticales y horizontales en ambos sentidos, movimiento diagonal, zoom de rueda y desplazamiento con rueda horizontal. También se probaron los botones derecho, central y laterales, los perfiles de mouse y pad y el giro con Mayús. En una pantalla multitáctil emulada se verificaron arrastre, pellizco y rotación.
+- **Trenes.** Se seleccionaron vagones en el mapa y se usaron los tres mandos junto al tren. Se comprobó que un tren automático con vía libre siguiera circulando, que otro esperara ante una formación descarrilada y que una formación manual pudiera alcanzarla tanto de frente como en reversa. Se construyó un playón aislado y otro conectado. Se siguió el tren hasta su posición final en el segundo.
+- **Bomberos.** Dos autobombas esperaron que un tren en movimiento liberara el cruce, llegaron por calzadas, estacionaron separadas y desplegaron dos mangueras. En el escenario con una formación detenida sobre el cruce, los vehículos y las mangueras respetaron el espacio ocupado. En otro escenario, el vagón que descarriló alcanzó una casa junto a la vía. Se comprobó el incendio y la integridad de la otra casa.
+- **Interfaz y partidas.** Se midió un contraste mínimo de 5,37 a 1 entre el texto y el fondo de las opciones de selección en Chrome y Edge. La matriz también cubre construcción, cámara, guardado, carga y recuperación de colectivos de partidas antiguas.
+
+Las capturas del juego muestran las [fachadas junto a calles en cuatro direcciones](qa/rc23-fachadas.webp) y las [mangueras alrededor del tren ajeno al incendio](qa/rc23-bomberos.webp).
+
+Los tamaños de celular y tablet y las entradas de pad y pantalla táctil fueron emulados. Las pruebas de escritorio usaron Edge instalado en Windows y Chrome instalado en macOS. Sigue pendiente comprobar el tacto, la instalación y el rendimiento en un iPad y en dispositivos Android físicos.
+
+### Instalación pública de RC23
+
+La [prueba de la dirección pública](https://github.com/lastlabforcriticalai/liam-city/actions/runs/47835407411) abrió [Liam City en GitHub Pages](https://lastlabforcriticalai.github.io/liam-city/) por HTTPS. El servidor devolvió HTML con la misma huella SHA-256 del archivo probado. Chromium instaló la PWA en un perfil de escritorio Linux y la abrió en una ventana independiente con WebGL. Se guardó una ciudad con ocho trenes, se cortó la red y se cerró la ventana. Al relanzar la aplicación instalada, cargó la ciudad con los ocho trenes sin conexión. El [informe de instalación y reapertura](qa/rc23-published.json) conserva la dirección, la huella, el motor y el recuento de trenes.
+
+En una segunda sesión entramos por la portada pública, jugamos en **Mini ciudad ferroviaria**, seleccionamos el tren 1 directamente en el mapa y abrimos **Conducir tren**. También abrimos el menú de cámara con las opciones de mouse y panel táctil. Este navegador usó el respaldo Canvas 2D.
+
+## Archivo de RC22.2
 
 Versión de distribución: **1.0.0-rc.22.2**. Base: paquete RC22 original, conservado en `backup/rc22-original`.
 
-## Resultado de preparación
+### Resultado de preparación
 
 **66/66 casos aprobados**, sin errores de JavaScript o del motor capturados por la prueba. Ejecución [Calidad RC22 #15](https://github.com/lastlabforcriticalai/liam-city/actions/runs/47489107318), commit `4da29a348d7d30c96aa1d10f327a9cd34a08f20b`.
 
@@ -14,7 +44,7 @@ Versión de distribución: **1.0.0-rc.22.2**. Base: paquete RC22 original, conse
 
 Registro durable: [qa/rc22.2-summary.json](qa/rc22.2-summary.json). La comprobación de instalación de la dirección pública también fue aprobada; se detalla a continuación.
 
-## Dirección pública e instalación verificadas
+### Dirección pública e instalación verificadas
 
 Dirección: **https://lastlabforcriticalai.github.io/liam-city/**. GitHub Pages publica `main`, carpeta raíz, con HTTPS.
 
@@ -28,11 +58,11 @@ Ejecución [Calidad RC22 #16](https://github.com/lastlabforcriticalai/liam-city/
 
 Esta prueba verifica una instalación real automatizada en Chromium para Linux. No equivale a aprobar manualmente el diálogo del sistema ni a probar un teléfono físico.
 
-## Código conservado
+### Código conservado
 
 Se compararon los cinco scripts internos del juego con los recibidos. Se conservaron modalidades, modelos, herramientas, emergencias y guardado. Las modificaciones del juego son las referencias de versión y la corrección de las posiciones iniciales de los colectivos automáticos, incluida la recuperación de posiciones inválidas en partidas anteriores. La instalación PWA se trasladó a archivos separados. No se reconstruyó el juego.
 
-## Matriz funcional
+### Matriz funcional
 
 Las pruebas abren cada modalidad desde la portada y comprueban construcción de calle y vía, cámara, guardado y carga, pausa, velocidades 1×/2×/4×/8×, cambio de vista y zoom con dos dedos. En Ciudad con desafíos esperan la creación de la línea automática y comprueban sus posiciones, además de importar un guardado con una posición inválida para verificar la recuperación. Registran errores JavaScript y capturas.
 
@@ -46,13 +76,13 @@ Las pruebas abren cada modalidad desde la portada y comprueban construcción de 
 
 Se comprueban las cuatro modalidades en cada tamaño y en Chromium, Firefox y WebKit. Los informes identifican si se usó WebGL o el respaldo Canvas 2D. WebKit se ejecuta con ventana bajo Xvfb; los otros dos motores, sin ventana. Estos son navegadores automatizados en Linux, con tamaños y controles emulados; no certifican por sí solos dispositivos físicos, Safari de Apple, Edge, Windows o macOS.
 
-## PWA y actualización
+### PWA y actualización
 
 Se comprueba la primera preparación del paquete, cierre y reapertura con red desactivada, carga de una ciudad guardada y una actualización simulada. La prueba de actualización intenta primero descargar un paquete incompleto: debe conservarse la versión anterior. Luego activa un paquete completo y verifica que sigue abriendo sin conexión y conserva el almacenamiento local.
 
 El workflow incluye una comprobación adicional de la dirección pública: HTTPS, tipo HTML y huella SHA-256 idéntica al archivo probado. En un perfil descartable de Chrome normal se instaló la PWA, se lanzó en modo independiente y se volvió a abrir la ciudad guardada sin conexión. El resultado exacto se conserva en el registro durable enlazado arriba.
 
-## Correcciones aplicadas
+### Correcciones aplicadas
 
 - Corregido un divisor inexistente al crear colectivos automáticos: producía NaN y podía detener la simulación. Los guardados antiguos con posiciones inválidas se recuperan conservando las posiciones válidas.
 - Etiquetas RC1, RC6 y RC21 sincronizadas con la distribución RC22.2.
@@ -64,7 +94,7 @@ El workflow incluye una comprobación adicional de la dirección pública: HTTPS
 - Cachés limitadas al juego y a la ruta del repositorio. Las partidas locales se conservan.
 - Instalación integrada en la portada, sin botón flotante sobre los controles del mapa.
 
-## Límites pendientes
+### Límites pendientes
 
 La instalación y el rendimiento en teléfonos y tablets físicos siguen pendientes de comprobación. También quedan las auditorías prolongadas de tráfico, emergencias, colisiones, curvas y monumentos descritas en [ISSUES.md](ISSUES.md). La primera entrega no afirma resolverlas.
 
