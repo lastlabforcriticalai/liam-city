@@ -86,6 +86,7 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
    finally{await context.close();}
   });
  }
+ if(process.env.RUN_SCOPE!=='desktop')await require('./sculptures.cjs')({scene,begin,browserName,output});
  await scene('map/contrast-mouse-trackpad',async (page,context)=>{
   const samples=await page.locator('select option').evaluateAll(opts=>opts.map(o=>{
    const st=getComputedStyle(o);

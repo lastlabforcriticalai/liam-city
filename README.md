@@ -16,6 +16,8 @@ Al hacer clic o tocar un vagón aparecen los mandos para conducir, preparar un c
 
 La fachada de cada edificio nuevo mira hacia la calle que ya bordea su parcela. En una esquina se elige el lado con mayor frente a la calle. Al construir una casa primero, conserva su orientación inicial aunque después se agreguen calles.
 
+La Estatua de la Libertad y el Cristo Redentor usan esculturas en 3D en ambos estilos. [Modelos y créditos](docs/SCULPTURES.md).
+
 ## Jugar e instalar
 
 Abrir la dirección web con conexión la primera vez. Esperar el mensaje **«Lista para jugar sin conexión»** en la portada antes de desconectarse.

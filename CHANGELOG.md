@@ -1,5 +1,11 @@
 # Historial
 
+## 1.0.0-rc.24
+
+- La Estatua de la Libertad y el Cristo Redentor tienen modelos escultóricos en Clásico y Diorama. La calidad de dibujo regula el detalle del rostro, el manto y los atributos de cada figura.
+- Los dos monumentos conservan sus parcelas en ciudades guardadas. Sus miniaturas aparecen al construir y en el mapa 2D. La PWA incluye ambas esculturas para jugar sin conexión.
+- [Modelos, autores y preparación](docs/SCULPTURES.md).
+
 ## 1.0.0-rc.23
 
 - El pad desplaza el mapa en ambos ejes y en diagonal. La rueda vertical del mouse acerca o aleja y la horizontal desplaza de lado. Los botones laterales ofrecen zoom opcional desde Cámara y velocidad.
