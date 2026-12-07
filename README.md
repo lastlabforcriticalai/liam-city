@@ -8,11 +8,11 @@ Jugar: **https://lastlabforcriticalai.github.io/liam-city/**. El estado verifica
 
 | Acción | Mouse | Pad de laptop | Pantalla táctil |
 | --- | --- | --- | --- |
-| Mover el mapa | Arrastrar con el botón derecho | Deslizar dos dedos | Arrastrar con un dedo en navegación |
+| Mover el mapa | Arrastrar con el botón derecho | Deslizar dos dedos en vertical, horizontal o diagonal | Arrastrar con un dedo en navegación |
 | Girar la cámara | Arrastrar con el botón central o con Mayús y el izquierdo | Mayús y dos dedos, o Mayús y arrastre | Girar dos dedos |
 | Acercar o alejar | Rueda | Pellizcar | Pellizcar |
 
-Al hacer clic o tocar un vagón aparecen los mandos para conducir, preparar un choque o ir a un playón conectado. El ajuste **Mouse y panel táctil** permite fijar el comportamiento de la rueda en equipos que envían ambos dispositivos de la misma manera.
+Al hacer clic o tocar un vagón aparecen los mandos para conducir, preparar un choque o ir a un playón conectado. En **Menú → Cámara y velocidad → Mouse y panel táctil** podés elegir Automático, Panel táctil o Mouse. La rueda horizontal desplaza el mapa hacia los costados. Si el mouse transmite botones laterales al navegador, podés activarlos en ese menú para alejar con el trasero y acercar con el delantero. La elección queda guardada en el dispositivo.
 
 La fachada de cada edificio nuevo mira hacia la calle que ya bordea su parcela. En una esquina se elige el lado con mayor frente a la calle. Al construir una casa primero, conserva su orientación inicial aunque después se agreguen calles.
 

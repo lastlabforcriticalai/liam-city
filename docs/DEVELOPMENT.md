@@ -43,3 +43,11 @@ Chromium comprueba además el manifest procesado y los criterios de instalación
 El identificador del manifest es `/liam-city/`, independiente de la versión. No sustituirlo por `./`: a diferencia de `start_url` y `scope`, el identificador se resuelve contra el origen y quedaría asociado a la raíz del dominio. Mantener la identidad del juego entre actualizaciones.
 
 La matriz completa se ejecuta en la rama de preparación y en pull requests. En main se verifica la publicación e instalación real en un perfil de prueba. Para repetir explícitamente la matriz en main, ejecutar el workflow con `full_matrix` activado; los cambios exclusivamente de documentación no vuelven a ejecutar las pruebas del juego.
+
+## Orientación y maniobras de RC23
+
+El mapa guarda el frente de cada edificio al colocarlo. Las partidas antiguas conservan el frente original. Al destruir un edificio en un accidente, su parcela registra el frente que deberá recuperar al reconstruirlo.
+
+Los destinos de playón se buscan entre las casillas de vía compatibles y conectadas. Las órdenes pendientes, el sentido de maniobra y la posición de estacionamiento viajan con la formación en el guardado. El escenario de choque mantiene el objetivo en el mapa y usa el mismo detector de impactos que la conducción manual.
+
+La batería de cámaras incluye eventos de rueda, desplazamiento de dos dedos del panel táctil y secuencias multitáctiles de pantalla. Se conserva la prueba de las cuatro modalidades en los tres motores de navegador.

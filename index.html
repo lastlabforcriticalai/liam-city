@@ -1469,7 +1469,11 @@ select option:disabled{color:#54696d!important}
   </nav>
 </div></div>
 <div id="error" class="hidden">Este navegador no pudo iniciar WebGL. Probá con Chrome o Edge y verificá que la aceleración gráfica esté habilitada.</div>
-<div class="panel"><div class="row"><button class="btn" id="rotateL">↶ Girar</button><button class="btn" id="rotateR">↷ Girar</button><button class="btn" id="pitchUp">⬆ Inclinar arriba</button><button class="btn" id="pitchDown">⬇ Inclinar abajo</button><button class="btn" id="lowCam">🚶 Calle</button><button class="btn" id="isoCam">◇ Isométrica</button><button class="btn" id="topCam">▦ Aérea</button><button class="btn" id="zoomIn">＋</button><button class="btn" id="zoomOut">－</button><button class="btn" id="pause">⏸ Pausa</button><button class="btn" id="speed">▶ 1×</button></div></div>
+<div class="panel"><div class="row"><button class="btn" id="rotateL">↶ Girar</button><button class="btn" id="rotateR">↷ Girar</button><button class="btn" id="pitchUp">⬆ Inclinar arriba</button><button class="btn" id="pitchDown">⬇ Inclinar abajo</button><button class="btn" id="lowCam">🚶 Calle</button><button class="btn" id="isoCam">◇ Isométrica</button><button class="btn" id="topCam">▦ Aérea</button><button class="btn" id="zoomIn">＋</button><button class="btn" id="zoomOut">－</button><button class="btn" id="pause">⏸ Pausa</button><button class="btn" id="speed">▶ 1×</button></div><div class="section">Controles del mapa</div>
+<div class="formgrid"><label>Mouse y panel táctil<select id="wheelCamera"><option value="auto">Automático</option><option value="pad">Panel táctil · desplazar</option><option value="wheel">Mouse · rueda para zoom</option></select></label>
+<label>Pantalla táctil con dos dedos<select id="touch25Mode"><option value="smart">Automático</option><option value="pan">Desplazar y acercar</option><option value="orbit">Girar, inclinar y acercar</option></select></label></div>
+<div class="small">En el pad, deslizá dos dedos en cualquier dirección para mover el mapa. Pellizcá para acercar o alejar. Mayús y dos dedos giran la cámara. En el mouse, la rueda acerca o aleja y la rueda horizontal mueve el mapa de lado.</div>
+<label class="small"><input id="cameraSideButtons" type="checkbox"> Usar los botones laterales del mouse para zoom</label></div>
 <div class="panel"><div class="section" style="margin-top:0">🚆 Preparar tren en el depósito — Estación Central Puerto Azul</div><div class="formgrid">
 <label>Modelo de tren<select id="type"><option value="regional">Regional moderno</option><option value="roca_toshiba">Roca · Toshiba clásico</option><option value="roca_csr">Roca · CSR/CRRC</option><option value="doubledecker">Doble piso / double-decker</option><option value="intercity">Interurbano estilo Amtrak</option><option value="tram">Tranvía urbano</option><option value="mono">Monorriel</option><option value="hsr">Alta velocidad</option></select></label>
 <label>Origen<select id="origin"></select></label><label>Destino<select id="destination"></select></label><label>Vagones <input id="cars" type="number" min="1" max="12" value="4"></label>
@@ -1541,11 +1545,7 @@ select option:disabled{color:#54696d!important}
 <div class="small">Los tranvías circulan sobre sus vías y paran en estaciones intermedias. Se gestionan en la flota ferroviaria; aquí podés revisar sus recorridos y transbordos con colectivos, subte y tren.</div>
 <div class="row" style="margin:7px 0"><button type="button" class="btn" id="bus23RefreshTrams">🚋 Revisar servicios tranviarios</button></div>
 <div id="bus23TramReport" class="call">Construí paradas y vías de tranvía para activar servicios.</div>
-<div class="section" style="margin-top:10px">🖐️ Gestos de dos dedos · Paso 25</div>
-<div class="small">El gesto se fija al comienzo del movimiento para que no salte de inclinar a desplazar en mitad de la acción. Para mover el terreno hacia arriba o abajo, también podés usar un dedo con la manito.</div>
-<div class="formgrid"><label>Interpretación de dos dedos<select id="touch25Mode"><option value="smart">Inteligente: pellizcar, girar, subir/bajar perspectiva y mover</option><option value="pan">Mover mapa en cualquier dirección (+ zoom)</option><option value="orbit">Orientar cámara: girar e inclinar (+ zoom)</option></select></label></div>
-<div class="formgrid"><label>Mouse y panel táctil<select id="wheelCamera"><option value="auto">Detectar rueda o desplazamiento con dos dedos</option><option value="pad">Desplazar siempre el mapa</option><option value="wheel">Usar la rueda para acercar o alejar</option></select></label></div>
-<div class="small">Deslizá dos dedos para mover el mapa. Mayús y dos dedos giran la cámara. Pellizcá para acercar o alejar.</div>
+
 <div class="section" style="margin-top:9px">🚗 Accesos viales flexibles</div>
 <div class="small">Cualquier borde del edificio puede ser entrada. Se permite una separación de hasta dos casillas libres para la vereda o entrada; tocar un edificio con la manito muestra por qué lado tiene acceso.</div>
 <div class="small" style="margin-top:8px">🖐️ La MANITO está activa al iniciar y al cargar: no se construye hasta elegir una herramienta. Un dedo desplaza; dos dedos pellizcan para zoom, giran para rotar, se deslizan verticalmente para inclinar y horizontalmente para desplazar. El botón de giro también controla perspectiva.</div>
@@ -3321,7 +3321,7 @@ function openLiamGoalGuide(){
 const CITY25_UI_KEY=STORAGE+'_vista_25';
 let city25View='compact',city25MapOpen=false,city25IssueKeys=new Set(),city25AlertUntil=0,city25UIReady=false;
 function city25LoadPrefs(){try{const a=JSON.parse(localStorage.getItem(CITY25_UI_KEY)||'{}');city25View=['full','compact','hidden'].includes(a.view)?a.view:'compact';return a;}catch{return {};}}
-function city25SavePrefs(){try{localStorage.setItem(CITY25_UI_KEY,JSON.stringify({view:city25View,touch:touch25Mode,wheel:wheelChoice}));}catch{}}
+function city25SavePrefs(){try{localStorage.setItem(CITY25_UI_KEY,JSON.stringify({view:city25View,touch:touch25Mode,wheel:wheelChoice,sideButtons:sideButtonZoom}));}catch{}}
 function city25UpdateLayout(){
  const hud=$('cityQuickHUD'),map=$('mini25Wrap');if(!hud||!map)return;
  hud.classList.toggle('liam25-compact',city25View!=='full');
@@ -3352,7 +3352,10 @@ function city25InitUI(){
  touch25Mode=['smart','pan','orbit'].includes(p.touch)?p.touch:'smart';
  wheelChoice=['pad','wheel'].includes(p.wheel)?p.wheel:'auto';
  $('wheelCamera').value=wheelChoice;
- $('wheelCamera').onchange=()=>{wheelChoice=$('wheelCamera').value;city25SavePrefs();};
+ $('wheelCamera').onchange=()=>{wheelChoice=$('wheelCamera').value;wheelBurst.time=-Infinity;city25SavePrefs();};
+ sideButtonZoom=p.sideButtons===true;
+ $('cameraSideButtons').checked=sideButtonZoom;
+ $('cameraSideButtons').onchange=()=>{sideButtonZoom=$('cameraSideButtons').checked;city25SavePrefs();};
  $('touch25Mode').value=touch25Mode;
  $('touch25Mode').onchange=()=>{touch25Mode=$('touch25Mode').value;city25SavePrefs();};
  city25UpdateLayout();city25UIReady=true;
@@ -9231,10 +9234,17 @@ function pickTrainAtScreen(point,touch=false){
   if(!best||dist<best.dist-.01||(Math.abs(dist-best.dist)<.01&&hit.depth<best.depth))best={...hit,dist};}
  return best?trainList.find(t=>t.id===best.id)||null:null;
 }
-let actionCar=0,actionUpdateAt=0;
+let actionCar=0,actionUpdateAt=0,actionPointer=null;
+document.addEventListener('pointermove',e=>{
+ if(!$('trainActions').hidden&&e.pointerType==='mouse')actionPointer={x:e.clientX,y:e.clientY,time:performance.now()};
+},{passive:true});
 function followTrainActions(){
  const bar=$('trainActions'),now=performance.now();
  if(bar.hidden||now<actionUpdateAt||bar.matches(':hover')||bar.contains(document.activeElement))return;
+ if(actionPointer&&now-actionPointer.time<1000){
+  const r=bar.getBoundingClientRect(),p=actionPointer;
+  if(p.x>=r.left-22&&p.x<=r.right+22&&p.y>=r.top-22&&p.y<=r.bottom+22)return;
+ }
  actionUpdateAt=now+130;
  const hit=trainHitFrame.find(h=>h.id===Number(bar.dataset.trainId)&&h.idx===actionCar);
  if(!hit){closeTrainActions();return;}
@@ -9278,7 +9288,7 @@ function positionTrainActions(anchor){
   const area=obstacles.reduce((n,b)=>n+Math.max(0,Math.min(x+r.width,b.right)-Math.max(x,b.left))*Math.max(0,Math.min(y+r.height,b.bottom)-Math.max(y,b.top)),0);
   if(!best||area<best.area)best={x,y,area};if(!area)break;
  }
- bar.style.left=best.x+'px';bar.style.top=best.y+'px';
+ bar.style.left=Math.round(best.x)+'px';bar.style.top=Math.round(best.y)+'px';
 }
 function selectTrainInScene(t,anchor){
  if(!t||!selectTrainForDriving(t.id))return false;
@@ -9291,7 +9301,7 @@ function selectTrainInScene(t,anchor){
  const yardHint=$('yardActionHint'),yard=$('quickTrainYard');
  yardHint.tabIndex=yard.disabled?0:-1;yardHint.dataset.tip=yard.title;yardHint.setAttribute('aria-label',yard.title);
  const at=anchor||{x:innerWidth/2,y:innerHeight/2};
- let nearest=Infinity;actionCar=0;actionUpdateAt=performance.now()+850;
+ let nearest=Infinity;actionCar=0;actionPointer=null;actionUpdateAt=performance.now()+1250;
  for(const hit of trainHitFrame.filter(h=>h.id===t.id)){const center=hitCenterCSS(hit),d=Math.hypot(at.x-center.x,at.y-center.y);if(d<nearest){nearest=d;actionCar=hit.idx;}}
  positionTrainActions(at);
  return true;
@@ -10572,7 +10582,7 @@ function pinchPointState(){
  const a=pts[0],b=pts[1],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
  return {span:Math.max(8,Math.hypot(b.x-a.x,b.y-a.y)),mid,angle:Math.atan2(b.y-a.y,b.x-a.x)};
 }
-let touch25Mode='smart',wheelChoice='auto';
+let touch25Mode='smart',wheelChoice='auto',sideButtonZoom=false;
 function beginMapPinch(){
  if(mapTouchPointers.size<2)return;
  mapPinchConsumed=true;drag=null;setFootprintPreview(null);
@@ -10656,7 +10666,15 @@ function setMapInteractionMode(which){
  canvas.style.cursor=panMode||orbitMode?'grab':'crosshair';
 }
 function localPoint(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
-function down(e){canvas.focus({preventScroll:true});let p=localPoint(e);
+function down(e){
+ if(e.button>2){
+  if(sideButtonZoom&&(e.button===3||e.button===4)){
+   e.preventDefault();freeTrainCamera();closeTrainActions();
+   distance=clamp(e.button===4?distance/1.22:distance*1.22,6,135);
+  }
+  return;
+ }
+ canvas.focus({preventScroll:true});let p=localPoint(e);
 if(e.pointerType==='touch'){
  mapTouchPointers.set(e.pointerId,p);
  try{canvas.setPointerCapture(e.pointerId)}catch{}
@@ -10745,6 +10763,7 @@ else if(drag.mode==='plotpreview'){if(pos&&valid(pos.x,pos.z))setFootprintPrevie
 else if(pos&&valid(pos.x,pos.z)&&drag.prev&&['rail','metroRail','road','avenue','grandavenue','pedestrian','highway','tram','mono','hsr','upgradeRoad','erase','bridge','roadbridge','highwaybridge','yard','tunnel','raise','lower','water','beach'].includes(tool)){if(pos.x!==drag.prev.x||pos.z!==drag.prev.z){drawLineCells(drag.prev,pos);drag.prev=pos;drag.touchPendingPaint=false;stats()}}
 drag.last=p;e.preventDefault()}
 canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerleave',()=>{$('buildingHoverTag')?.classList.remove('visible');if(!MOBILE_BP.matches&&!TOUCH_SCREEN.matches)setFootprintPreview(null);});canvas.addEventListener('pointerup',e=>{
+ if(e.button>2)return;
  const wasPinch=clearMapTouchPointer(e);
  if(wasPinch){e.preventDefault();return;}
  if(drag?.mode==='trainTap'){const t=trainList.find(v=>v.id===drag.trainId);if(t){if(drag.erase){remember();destroyTrain(t);setBuilt(Math.floor(headPoint(t).x),Math.floor(headPoint(t).z));}else selectTrainInScene(t,{x:e.clientX,y:e.clientY});}drag=null;e.preventDefault();return;}
@@ -10759,16 +10778,23 @@ canvas.addEventListener('lostpointercapture',e=>{
 canvas.addEventListener('wheel',e=>{
  e.preventDefault();if(padGesture)return;
  freeTrainCamera();closeTrainActions();
- const unit=e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1,dx=e.deltaX*unit,dy=e.deltaY*unit;
+ const mode=e.deltaMode; // Read the units before the deltas (some browsers adjust them on access).
+ const dx=e.deltaX*(mode===1?16:mode===2?canvas.clientWidth:1),dy=e.deltaY*(mode===1?16:mode===2?canvas.clientHeight:1);
  if(e.ctrlKey||e.metaKey){distance=clamp(distance*Math.exp(clamp(dy,-220,220)*.006),6,135);return;}
  if(e.shiftKey){yaw-=(dx||dy)*.007;if(dx&&dy)pitch=clamp(pitch+dy*.004,.12,1.54);return;}
  const now=performance.now(),notch=Math.abs(e.deltaY);
- if(now-wheelBurst.time>200)wheelBurst.pad=e.deltaMode===0&&(dx!==0||!(notch&&[100,120].some(n=>notch%n===0)));
- if(dx!==0)wheelBurst.pad=true;wheelBurst.time=now;
- if(e.altKey||wheelChoice==='pad'||wheelChoice==='auto'&&wheelBurst.pad){
-  panMapPixels(-dx*W/canvas.clientWidth,-dy*H/canvas.clientHeight);
- }else distance=clamp(distance*Math.exp(clamp(dy,-600,600)*.0011),6,135);
+ const classicWheel=mode!==0||notch>0&&(notch%100===0||notch%120===0);
+ if(now-wheelBurst.time>200)wheelBurst.pad=mode===0&&(!classicWheel||dx!==0);
+ if(mode!==0)wheelBurst.pad=false;
+ else if(dx!==0)wheelBurst.pad=true;
+ wheelBurst.time=now;
+ const panBoth=e.altKey||wheelChoice==='pad'||(wheelChoice==='auto'&&wheelBurst.pad);
+ if(dx||panBoth)panMapPixels(-dx*W/canvas.clientWidth,panBoth?-dy*H/canvas.clientHeight:0);
+ if(dy&&!panBoth)distance=clamp(distance*Math.exp(clamp(dy,-600,600)*.0011),6,135);
 },{passive:false});
+for(const type of ['mousedown','mouseup','auxclick']){
+ canvas.addEventListener(type,e=>{if(sideButtonZoom&&(e.button===3||e.button===4))e.preventDefault();});
+}
 // Safari can deliver magnification and rotation as one native gesture on a trackpad.
 canvas.addEventListener('gesturestart',e=>{
  if(mapTouchPointers.size)return;e.preventDefault();freeTrainCamera();closeTrainActions();

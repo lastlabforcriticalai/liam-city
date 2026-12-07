@@ -35,6 +35,8 @@ async function fixture(page,kind){
     groundCrossings:crossings,overpasses,plots:[],elev:[],railSwitches:[],stationTrackTiles:[],busLines:[],metroLines:[],
     tx:kind==='yard'?504:513,tz:501,distance:22,yaw:.45,pitch:.8,liam26AccidentsEnabled:true});
   b.importPayload(s);
+  // Opening an imported city resumes its clock. These fixtures advance it explicitly.
+  document.querySelector('#timeToggle').click();
   document.querySelector('#autoTrains').checked=false;
   window.__liamQA.forceDraw();
  },kind);
@@ -54,7 +56,14 @@ const byId=(s,id)=>s.trains.find(t=>t.id===id);
 
 module.exports=async function controls({browser,browserName,begin,run,output,base}){
  async function inspectTerrain(page){
-  const menu=page.locator('#startTerrain');await menu.selectOption('flat');await menu.click();
+  const menu=page.locator('#startTerrain');await menu.selectOption('flat');
+  if(process.platform==='darwin'){
+   await menu.focus();await page.keyboard.press('l');
+   assert.equal(await menu.inputValue(),'hills','select a landscape using native type-ahead');
+   await page.screenshot({path:path.join(output,'terrain-selection-macos.png'),timeout:20000});
+   return;
+  }
+  await menu.click();
   await page.screenshot({path:path.join(output,'terrain-options-'+process.platform+'-'+browserName+'.png')});
   await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
   assert.notEqual(await menu.inputValue(),'flat','landscape must be selectable with the keyboard');
@@ -62,7 +71,9 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
  async function scene(name,fn,config={viewport:{width:1200,height:800}},mode='railplay'){
   if(process.env.RUN_SCOPE==='desktop'&&name!=='map/contrast-mouse-trackpad')return;
   await run(name,async()=>{
+   console.log('START',name);
    const context=await browser.newContext(config),page=await context.newPage(),errors=[];
+   page.setDefaultTimeout(20000);page.setDefaultNavigationTimeout(60000);
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
    page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
@@ -91,14 +102,56 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   const c=await camera();assert(Math.abs(c.yaw-b.yaw)>.05,'middle drag should orbit');
   await page.keyboard.down('Alt');await page.mouse.down();await page.mouse.move(x+80,y,{steps:5});await page.mouse.up();await page.keyboard.up('Alt');
   const d=await camera();assert(Math.hypot(d.tx-c.tx,d.tz-c.tz)>.1,'Alt-drag should pan');
+  const scroll=async(dx,dy)=>{
+   const before=await camera();await page.mouse.wheel(dx,dy);
+   await page.waitForFunction(o=>{
+    const s=window.__liamQA.step23Touch();return Math.hypot(s.tx-o.tx,s.tz-o.tz)>.005;
+   },before,{timeout:12000});
+   const after=await camera();assert.equal(after.distance,before.distance,'pad scroll changed the zoom');
+   return [after.tx-before.tx,after.tz-before.tz];
+  };
+  const vertical=await scroll(0,19),horizontal=await scroll(23,0);
+  const up=await scroll(0,-19),left=await scroll(-23,0);
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+  assert(Math.abs(dot(vertical,horizontal))<.05*Math.hypot(...vertical)*Math.hypot(...horizontal),'pad axes should be perpendicular');
+  assert(dot(up,vertical)<0&&dot(left,horizontal)<0,'reversing the scroll should reverse the pan');
   const panStart=await camera();await page.mouse.wheel(9,18);
   await page.waitForFunction(o=>Math.hypot(window.__liamQA.step23Touch().tx-o.tx,window.__liamQA.step23Touch().tz-o.tz)>.01,panStart);
   const padPan=await camera();assert.equal(padPan.distance,panStart.distance);
   await page.keyboard.down('Shift');await page.mouse.wheel(12,14);await page.keyboard.up('Shift');
   await page.waitForFunction(o=>Math.abs(window.__liamQA.step23Touch().yaw-o.yaw)>.01,padPan);
-  await page.locator('#wheelCamera').evaluate(e=>{e.value='wheel';e.dispatchEvent(new Event('change'));});
-  await page.mouse.wheel(0,-120);await page.waitForFunction(v=>window.__liamQA.step23Touch().distance<v,d.distance);
-  return {platform:process.platform,version:browser.version(),minimumContrast:Math.min(...samples.map(o=>o.ratio)),options:await page.locator('select option').count(),rightPan:true,middleOrbit:true,altDrag:true,twoFingerScrollPan:true,shiftScrollOrbit:true,wheelZoom:true};
+  const wheelSetting=page.locator('#wheelCamera'),sideSetting=page.locator('#cameraSideButtons');
+  const setControls=async(choice,side)=>{
+   await page.locator('#mobileMenu').click();
+   const section=page.locator('#mobileDrawerContent > details').filter({has:wheelSetting});
+   if(!await section.evaluate(e=>e.open))await section.locator('summary').first().click();
+   await wheelSetting.selectOption(choice);if(side!==undefined)await sideSetting.setChecked(side);
+   await page.locator('#mobileCloseMenu').click();await page.mouse.move(x,y);
+  };
+  await setControls('wheel',true);
+  const wheelStart=await camera();await page.mouse.wheel(0,-120);
+  await page.waitForFunction(v=>window.__liamQA.step23Touch().distance<v,wheelStart.distance);
+  const wheelIn=await camera();assert.equal(wheelIn.tx,wheelStart.tx);assert.equal(wheelIn.tz,wheelStart.tz);
+  await page.mouse.wheel(0,120);await page.waitForFunction(v=>window.__liamQA.step23Touch().distance>v,wheelIn.distance);
+  await scroll(38,0); // lateral tilt on a mouse in wheel mode
+  await page.locator('#scene').evaluate(canvas=>{
+   canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:-3,deltaMode:1,bubbles:true,cancelable:true}));
+  });
+  const lines=await camera();assert(lines.distance<wheelStart.distance,'line-based wheels must zoom');
+  const sideStep=async(button)=>page.locator('#scene').evaluate((canvas,button)=>{
+   const init={button,pointerType:'mouse',bubbles:true,cancelable:true,clientX:590,clientY:400};
+   const handled=!canvas.dispatchEvent(new PointerEvent('pointerdown',init));
+   canvas.dispatchEvent(new PointerEvent('pointerup',init));return handled;
+  },button);
+  assert(await sideStep(4));const forward=await camera();assert(forward.distance<lines.distance);
+  assert(await sideStep(3));const back=await camera();assert(Math.abs(back.distance-lines.distance)<.00001);
+  await setControls('pad',false);
+  assert.equal(await sideStep(4),false,'side buttons must remain available to the browser when disabled');
+  await scroll(0,120); // ambiguous notch-sized pad scroll in the explicit pad profile
+  const saved=await page.evaluate(()=>Object.values(localStorage).some(raw=>{
+   try {const p=JSON.parse(raw);return p?.wheel==='pad'&&p?.sideButtons===false;}catch{return false;}
+  }));assert(saved,'camera preferences must survive a session');
+  return {platform:process.platform,version:browser.version(),minimumContrast:Math.min(...samples.map(o=>o.ratio)),options:await page.locator('select option').count(),rightPan:true,middleOrbit:true,altDrag:true,padVertical:true,padHorizontal:true,padDiagonal:true,shiftScrollOrbit:true,wheelZoom:true,tiltWheelPan:true,lineWheel:true,optionalSideButtons:true,preferencesSaved:true};
  });
  await scene('rail/manual-clear-track-and-reimpact',async page=>{
   await fixture(page,'parallel');const clear=await sim(page,50);
@@ -210,8 +263,10 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   await page.locator('#quickTrainClose').click();
   await page.evaluate(()=>window.__liamQA.build('yard',540,520));await pick(page,2);assert(await page.locator('#quickTrainYard').isDisabled());
   await page.locator('#yardActionHint').focus();assert.match(await page.locator('#trainActionTip').innerText(),/playón libre conectado/);
-  await page.locator('#quickTrainClose').click();await page.evaluate(()=>{window.__liamQA.build('yard',513,502);window.__liamQA.build('yard',513,503);});
-  await pick(page,2);assert(await page.locator('#quickTrainYard').isEnabled());await page.locator('#quickTrainYard').click();
+  await page.locator('#quickTrainClose').click();const built=await page.evaluate(()=>[502,503].map(z=>window.__liamQA.build('yard',513,z)));
+  assert.deepEqual(built,[true,true],'both siding tiles must be built');
+  await pick(page,2);
+  assert(await page.locator('#quickTrainYard').isEnabled(),JSON.stringify(await page.evaluate(()=>({train:window.__liamQA.scene23().trains.find(t=>t.id===2),yard:window.__liamQA.inspect(513,502),button:document.querySelector('#quickTrainYard').title}))));await page.locator('#quickTrainYard').click();
   const end=await sim(page,470),parked=byId(end,2);assert.equal(parked.parkedAtYard,'513,502');
   assert(Math.hypot(parked.cars[0].x-513.5,parked.cars[0].z-502.5)<.02);
   return {fronts:result.faces.map(f=>f.turn),roadAddedLater:result.late.turn,siding:parked.parkedAtYard};

@@ -2,6 +2,8 @@
 
 ## 1.0.0-rc.23
 
+- El pad desplaza el mapa en ambos ejes y en diagonal. La rueda vertical del mouse acerca o aleja y la horizontal desplaza de lado. Los botones laterales ofrecen zoom opcional desde Cámara y velocidad.
+
 - La cámara admite arrastre con el botón derecho, giro con el central o Mayús y arrastre, desplazamiento de dos dedos en el pad y zoom por pellizco. La preferencia de rueda o panel táctil se guarda por navegador.
 - Seleccionar un vagón muestra una barra de acciones junto al tren. Incluye Conducir tren, Accidentar tren y Enviar a playón. El destino requiere un playón construido, libre y conectado. La formación recorre la vía hasta estacionar.
 - La conducción manual permite avanzar o retroceder hasta un impacto. Cada automático evalúa su propio recorrido. Los vagones descarrilados pueden dañar e incendiar los edificios que alcanzan.

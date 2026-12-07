@@ -1,11 +1,11 @@
 # Pendientes y límites
 
-La primera publicación prioriza distribuir RC22. Estos trabajos no se consideran completados por las pruebas básicas:
+Quedan pendientes las comprobaciones siguientes.
 
-- Instalación y uso prolongado en Android, iPhone, iPad y tablets físicos; Windows y macOS reales.
+- Instalación y uso prolongado en teléfonos y tablets físicos, incluido un iPad con Safari. Los gestos del pad se ejercitan con eventos de navegador. Falta probarlos con un panel táctil físico.
 - Rendimiento con ciudades grandes y dispositivos de memoria limitada.
 - Auditoría visual completa de monumentos, fachadas y proporciones del diorama.
-- Pruebas extendidas de colisiones, recuperación de material descarrilado, grúas y recorridos de emergencias.
+- Operativos prolongados con varios siniestros simultáneos, grúas y reconstrucción en ciudades densas. Los casos de RC23 incluyen dos autobombas, una vía ocupada y un tren ajeno al accidente.
 - Tráfico, distancias de seguridad y secuencias de transporte multimodal en partidas prolongadas.
 - Trazados largos, rectos y libres, con zoom y cámara variados, además de las construcciones básicas de aceptación.
 

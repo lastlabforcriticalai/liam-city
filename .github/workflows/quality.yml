@@ -68,7 +68,7 @@ jobs:
           BROWSER: chromium
           BROWSER_CHANNEL: ${{ matrix.channel }}
           RUN_SCOPE: desktop
-          HEADLESS: 'false'
+          HEADLESS: ${{ matrix.os == 'macos-15' && 'true' || 'false' }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:
