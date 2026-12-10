@@ -4,7 +4,7 @@ Quedan pendientes las comprobaciones siguientes.
 
 - Instalación y uso prolongado en teléfonos y tablets físicos, incluido un iPad con Safari. Los gestos del pad se ejercitan con eventos de navegador. Falta probarlos con un panel táctil físico.
 - Rendimiento con ciudades grandes y dispositivos de memoria limitada.
-- Auditoría visual completa de monumentos, fachadas y proporciones del diorama.
+- Continuar la revisión de monumentos y fachadas con el Obelisco, el Flatiron, la Torre Eiffel y el resto del catálogo. RC24 cubre la Estatua de la Libertad y el Cristo Redentor. Queda por evaluar su reconocimiento a la distancia de juego habitual y el rendimiento con varias copias en pantalla en dispositivos físicos.
 - Operativos prolongados con varios siniestros simultáneos, grúas y reconstrucción en ciudades densas. Los casos de RC23 incluyen dos autobombas, una vía ocupada y un tren ajeno al accidente.
 - Tráfico, distancias de seguridad y secuencias de transporte multimodal en partidas prolongadas.
 - Trazados largos, rectos y libres, con zoom y cámara variados, además de las construcciones básicas de aceptación.

@@ -1,0 +1,303 @@
+{
+  "version": "1.0.0-rc.24",
+  "source_commit": "b2108778cef77a933f3bf5651d6549aa2b08ecdd",
+  "workflow_run": 47933625695,
+  "workflow_url": "https://github.com/lastlabforcriticalai/liam-city/actions/runs/47933625695",
+  "sha256": "ae3233db73c5f3a1e40fef03a77021bffac1a937c5c91ad4b559f0ff2fef6199",
+  "total_passed": 108,
+  "total_failed": 0,
+  "profiles": [
+    {
+      "profile": "chromium-matrix",
+      "passed": 22,
+      "failed": 0,
+      "finished": "2026-12-07T22:28:32.096Z",
+      "cases": [
+        "desktop/railplay",
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/town",
+        "tablet-landscape/rail",
+        "tablet-landscape/empty",
+        "PWA/offline/cold-reopen",
+        "PWA/update/reject-broken-bundle/activate"
+      ],
+      "renderers": [
+        "WebGL"
+      ]
+    },
+    {
+      "profile": "firefox-matrix",
+      "passed": 22,
+      "failed": 0,
+      "finished": "2026-12-07T22:26:05.458Z",
+      "cases": [
+        "desktop/railplay",
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/town",
+        "tablet-landscape/rail",
+        "tablet-landscape/empty",
+        "PWA/offline/cold-reopen",
+        "PWA/update/reject-broken-bundle/activate"
+      ],
+      "renderers": [
+        "WebGL"
+      ]
+    },
+    {
+      "profile": "webkit-matrix",
+      "passed": 22,
+      "failed": 0,
+      "finished": "2026-12-07T22:37:21.970Z",
+      "cases": [
+        "desktop/railplay",
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/town",
+        "tablet-landscape/rail",
+        "tablet-landscape/empty",
+        "PWA/offline/cold-reopen",
+        "PWA/update/reject-broken-bundle/activate"
+      ],
+      "renderers": [
+        "WebGL"
+      ]
+    },
+    {
+      "profile": "chromium-controls",
+      "passed": 14,
+      "failed": 0,
+      "finished": "2026-12-07T22:27:39.682Z",
+      "cases": [
+        "monuments/tablet-styles-and-save",
+        "monuments/map-without-webgl",
+        "map/contrast-mouse-trackpad",
+        "rail/manual-clear-track-and-reimpact",
+        "rail/reverse-impact",
+        "rail/context-encounter-and-yard",
+        "rail/property-impact-and-fire",
+        "emergency/two-trucks-occupied-crossing-hoses",
+        "emergency/moving-train-crossing",
+        "city/railplay/frontages-and-train-actions",
+        "city/town/frontages-and-train-actions",
+        "city/rail/frontages-and-train-actions",
+        "city/empty/frontages-and-train-actions",
+        "tablet/touch-pan-pinch-rotate"
+      ],
+      "monuments": {
+        "monuments/tablet-styles-and-save": {
+          "renderer": "WebGL",
+          "shots": [
+            "classic-high-day",
+            "diorama-low-day",
+            "diorama-high-day",
+            "diorama-high-night"
+          ],
+          "triangles": {
+            "classic-high-day": [
+              1654,
+              2668
+            ],
+            "diorama-low-day": [
+              2733,
+              3994
+            ],
+            "diorama-high-day": [
+              4734,
+              6273
+            ],
+            "diorama-high-night": [
+              4734,
+              6273
+            ]
+          },
+          "offline": [
+            "cristo",
+            "liberty"
+          ]
+        },
+        "monuments/map-without-webgl": {
+          "renderer": "Canvas 2D",
+          "portraitCount": 2
+        }
+      }
+    },
+    {
+      "profile": "firefox-controls",
+      "passed": 13,
+      "failed": 0,
+      "finished": "2026-12-07T22:26:08.388Z",
+      "cases": [
+        "monuments/tablet-styles-and-save",
+        "monuments/map-without-webgl",
+        "map/contrast-mouse-trackpad",
+        "rail/manual-clear-track-and-reimpact",
+        "rail/reverse-impact",
+        "rail/context-encounter-and-yard",
+        "rail/property-impact-and-fire",
+        "emergency/two-trucks-occupied-crossing-hoses",
+        "emergency/moving-train-crossing",
+        "city/railplay/frontages-and-train-actions",
+        "city/town/frontages-and-train-actions",
+        "city/rail/frontages-and-train-actions",
+        "city/empty/frontages-and-train-actions"
+      ],
+      "monuments": {
+        "monuments/tablet-styles-and-save": {
+          "renderer": "WebGL",
+          "shots": [
+            "classic-high-day",
+            "diorama-low-day",
+            "diorama-high-day",
+            "diorama-high-night"
+          ],
+          "triangles": {
+            "classic-high-day": [
+              1654,
+              2668
+            ],
+            "diorama-low-day": [
+              2733,
+              3994
+            ],
+            "diorama-high-day": [
+              4734,
+              6273
+            ],
+            "diorama-high-night": [
+              4734,
+              6273
+            ]
+          },
+          "offline": [
+            "cristo",
+            "liberty"
+          ]
+        },
+        "monuments/map-without-webgl": {
+          "renderer": "Canvas 2D",
+          "portraitCount": 2
+        }
+      }
+    },
+    {
+      "profile": "webkit-controls",
+      "passed": 13,
+      "failed": 0,
+      "finished": "2026-12-07T22:31:22.440Z",
+      "cases": [
+        "monuments/tablet-styles-and-save",
+        "monuments/map-without-webgl",
+        "map/contrast-mouse-trackpad",
+        "rail/manual-clear-track-and-reimpact",
+        "rail/reverse-impact",
+        "rail/context-encounter-and-yard",
+        "rail/property-impact-and-fire",
+        "emergency/two-trucks-occupied-crossing-hoses",
+        "emergency/moving-train-crossing",
+        "city/railplay/frontages-and-train-actions",
+        "city/town/frontages-and-train-actions",
+        "city/rail/frontages-and-train-actions",
+        "city/empty/frontages-and-train-actions"
+      ],
+      "monuments": {
+        "monuments/tablet-styles-and-save": {
+          "renderer": "WebGL",
+          "shots": [
+            "classic-high-day",
+            "diorama-low-day",
+            "diorama-high-day",
+            "diorama-high-night"
+          ],
+          "triangles": {
+            "classic-high-day": [
+              1654,
+              2668
+            ],
+            "diorama-low-day": [
+              2733,
+              3994
+            ],
+            "diorama-high-day": [
+              4734,
+              6273
+            ],
+            "diorama-high-night": [
+              4734,
+              6273
+            ]
+          },
+          "offline": [
+            "cristo",
+            "liberty"
+          ]
+        },
+        "monuments/map-without-webgl": {
+          "renderer": "Canvas 2D",
+          "portraitCount": 2
+        }
+      }
+    },
+    {
+      "profile": "native-msedge",
+      "passed": 1,
+      "failed": 0,
+      "finished": "2026-12-07T22:25:29.506Z",
+      "cases": [
+        "map/contrast-mouse-trackpad"
+      ]
+    },
+    {
+      "profile": "native-chrome",
+      "passed": 1,
+      "failed": 0,
+      "finished": "2026-12-07T22:25:26.810Z",
+      "cases": [
+        "map/contrast-mouse-trackpad"
+      ]
+    }
+  ]
+}

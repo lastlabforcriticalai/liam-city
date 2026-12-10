@@ -1,5 +1,36 @@
 # Verificación de Liam City
 
+## RC24 · Estatua de la Libertad y Cristo Redentor
+
+El 10 de diciembre de 2026 se publicó la [versión probada](https://github.com/lastlabforcriticalai/liam-city/commit/b2108778cef77a933f3bf5651d6549aa2b08ecdd) en [Liam City](https://lastlabforcriticalai.github.io/liam-city/). La [batería previa a la publicación](https://github.com/lastlabforcriticalai/liam-city/actions/runs/47933625695) aprobó **108 de 108 casos**. El [registro por entorno](qa/rc24-summary.json) conserva la huella del HTML y los resultados.
+
+| Entorno | Casos aprobados | Cobertura |
+| --- | ---: | --- |
+| Chromium en Linux | 36 | 22 de juego y PWA, 14 de esculturas, interacción y simulación, incluidos gestos multitáctiles emulados |
+| Firefox en Linux | 35 | 22 de juego y PWA, 13 de esculturas, interacción y simulación |
+| WebKit en Linux | 35 | 22 de juego y PWA, 13 de esculturas, interacción y simulación |
+| Edge en Windows | 1 | Contraste y controles de cámara con mouse y panel táctil |
+| Chrome en macOS 15 | 1 | Contraste y controles de cámara con mouse y panel táctil |
+
+La prueba general cubrió las cuatro modalidades en escritorio, celular y tablet, con ambas orientaciones en los dos últimos. También comprobó la carga sin red y el rechazo de una actualización incompleta. Las pantallas móviles fueron emuladas. Queda pendiente probar celulares, tablets e iPad con Safari en dispositivos físicos.
+
+### Revisión visual
+
+En los tres motores de Linux se dibujaron ambas esculturas con WebGL en una escena de prueba de 1024 × 768. Se verificaron las parcelas, el aumento de detalle al acercar la cámara y la recuperación de los dos monumentos al cargar la partida sin red. Con WebGL desactivado se comprobó que las dos miniaturas se dibujaran en el mapa vertical de 768 × 1024.
+
+Capturas directas de la escena en Chromium, con las etiquetas ocultas y sin retoques. Los [créditos de las esculturas](SCULPTURES.md) identifican los modelos originales y las adaptaciones.
+
+| [Diorama de día](qa/rc24-dia.png) | [Diorama de noche](qa/rc24-noche.png) |
+| --- | --- |
+| ![Las dos esculturas de día](qa/rc24-dia.png) | ![Las dos esculturas con iluminación nocturna](qa/rc24-noche.png) |
+| [Clásico con la misma cámara](qa/rc24-clasico.png) | [Detalle del Cristo Redentor](qa/rc24-cristo.png) |
+
+### Instalación desde la dirección pública
+
+La [prueba posterior a la publicación](https://github.com/lastlabforcriticalai/liam-city/actions/runs/48614496506) verificó que GitHub Pages entregara por HTTPS el mismo HTML que pasó las pruebas. Chromium instaló la PWA en un perfil temporal de Linux y abrió una ciudad con WebGL y ocho trenes. Tras guardar, desconectar la red y cerrar la ventana, la aplicación volvió a abrirse en modo independiente y recuperó los ocho trenes. El [informe de instalación](qa/rc24-published.json) incluye la dirección, la huella SHA-256 y el resultado sin conexión.
+
+En otra sesión de Chrome en la nube, la portada mostró «RC24 · Lista para jugar sin conexión». Ese entorno activó el motor de respaldo 2D. Las capturas superiores se obtuvieron con WebGL.
+
 ## RC23 · Controles, trenes y construcción
 
 La versión `1.0.0-rc.23` se comprobó en la [batería de navegadores](https://github.com/lastlabforcriticalai/liam-city/actions/runs/47833704159). El [registro de los casos y resultados](qa/rc23-summary.json) incluye los ejes del pad, las maniobras ferroviarias y el cruce de las autobombas.

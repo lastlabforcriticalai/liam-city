@@ -1,6 +1,6 @@
 # Liam City
 
-Simulación ferroviaria y urbana de **LAST Lab**. La versión RC23 incorpora navegación por panel táctil, acciones junto a cada tren, playones construibles, fachadas orientadas hacia la calle y una revisión del operativo de bomberos.
+Simulación ferroviaria y urbana de **LAST Lab**. En RC24, la Estatua de la Libertad y el Cristo Redentor tienen modelos en 3D en Clásico y Diorama. Las ciudades guardadas muestran las nuevas figuras en las parcelas que ya ocupaban.
 
 Jugar: **https://lastlabforcriticalai.github.io/liam-city/**. El estado verificado de publicación se documenta en [docs/QA.md](docs/QA.md).
 
@@ -16,7 +16,7 @@ Al hacer clic o tocar un vagón aparecen los mandos para conducir, preparar un c
 
 La fachada de cada edificio nuevo mira hacia la calle que ya bordea su parcela. En una esquina se elige el lado con mayor frente a la calle. Al construir una casa primero, conserva su orientación inicial aunque después se agreguen calles.
 
-La Estatua de la Libertad y el Cristo Redentor usan esculturas en 3D en ambos estilos. [Modelos y créditos](docs/SCULPTURES.md).
+Para construir las esculturas, abrí **Terreno** en la barra inferior. En Diorama, acercá la cámara para ver los detalles. Si el navegador usa el motor de respaldo 2D, el mapa muestra miniaturas de las mismas esculturas. [Capturas y pruebas de RC24](docs/QA.md) · [Modelos y créditos](docs/SCULPTURES.md).
 
 ## Jugar e instalar
 
