@@ -86,7 +86,10 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
    finally{await context.close();}
   });
  }
- if(process.env.RUN_SCOPE!=='desktop')await require('./sculptures.cjs')({scene,begin,browserName,output});
+ if(process.env.RUN_SCOPE!=='desktop'){
+  await require('./changes25.cjs')({scene,fixture,browserName,output});
+  await require('./sculptures.cjs')({scene,begin,browserName,output});
+ }
  await scene('map/contrast-mouse-trackpad',async (page,context)=>{
   const samples=await page.locator('select option').evaluateAll(opts=>opts.map(o=>{
    const st=getComputedStyle(o);
@@ -103,6 +106,27 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   const c=await camera();assert(Math.abs(c.yaw-b.yaw)>.05,'middle drag should orbit');
   await page.keyboard.down('Alt');await page.mouse.down();await page.mouse.move(x+80,y,{steps:5});await page.mouse.up();await page.keyboard.up('Alt');
   const d=await camera();assert(Math.hypot(d.tx-c.tx,d.tz-c.tz)>.1,'Alt-drag should pan');
+  const autoZoom=await page.locator('#scene').evaluate(canvas=>{
+   const snapshot=()=>window.__liamQA.step23Touch(),tested=[];
+   for(const delta of [-53,-80,-96,100,120,150,40,-42]){
+    const a=snapshot();
+    const consumed=!canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:delta,bubbles:true,cancelable:true}));
+    const b=snapshot();
+    if(!consumed||Math.sign(b.distance-a.distance)!==Math.sign(delta)||a.tx!==b.tx||a.tz!==b.tz)throw Error('auto wheel '+delta);
+    tested.push(delta);
+   }
+   const before=snapshot();
+   for(const dy of [-12,12]){
+    canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:dy,ctrlKey:true,bubbles:true,cancelable:true}));
+    if(dy<0&&snapshot().distance>=before.distance)throw Error('Chrome pad pinch');
+   }
+   const gesture=(type,scale)=>canvas.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{scale,rotation:0}));
+   gesture('gesturestart',1);gesture('gesturechange',1.5);
+   if(snapshot().distance>=before.distance*.75)throw Error('native pinch');
+   gesture('gesturechange',1);gesture('gestureend',1);
+   if(Math.abs(snapshot().distance-before.distance)>.001)throw Error('pinch did not restore distance');
+   return tested;
+  });
   const scroll=async(dx,dy)=>{
    const before=await camera();await page.mouse.wheel(dx,dy);
    await page.waitForFunction(o=>{
@@ -152,7 +176,7 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   const saved=await page.evaluate(()=>Object.values(localStorage).some(raw=>{
    try {const p=JSON.parse(raw);return p?.wheel==='pad'&&p?.sideButtons===false;}catch{return false;}
   }));assert(saved,'camera preferences must survive a session');
-  return {platform:process.platform,version:browser.version(),minimumContrast:Math.min(...samples.map(o=>o.ratio)),options:await page.locator('select option').count(),rightPan:true,middleOrbit:true,altDrag:true,padVertical:true,padHorizontal:true,padDiagonal:true,shiftScrollOrbit:true,wheelZoom:true,tiltWheelPan:true,lineWheel:true,optionalSideButtons:true,preferencesSaved:true};
+  return {autoZoom,controlPinch:true,nativePinch:true,platform:process.platform,version:browser.version(),minimumContrast:Math.min(...samples.map(o=>o.ratio)),options:await page.locator('select option').count(),rightPan:true,middleOrbit:true,altDrag:true,padVertical:true,padHorizontal:true,padDiagonal:true,shiftScrollOrbit:true,wheelZoom:true,tiltWheelPan:true,lineWheel:true,optionalSideButtons:true,preferencesSaved:true};
  });
  await scene('rail/manual-clear-track-and-reimpact',async page=>{
   await fixture(page,'parallel');const clear=await sim(page,50);
@@ -285,6 +309,12 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   assert(Math.hypot(two.tx-p.tx,two.tz-p.tz)>.1,'two fingers should drag the map');
   await gesture([[340,420],[460,420]],[[300,420],[500,420]]);const zoom=await cam();assert(zoom.distance<p.distance*.92);
   await gesture([[340,420],[460,420]],[[354,380],[446,460]]);const orbit=await cam();assert(Math.abs(orbit.yaw-zoom.yaw)>.12);
-  assert.equal(orbit.pointers,0);return {pan:true,zoom:true,rotate:true};
+  assert.equal(orbit.pointers,0);
+  await gesture([[340,410],[460,410]],[[340,482],[460,482]]);
+  const down=await cam();
+  assert(Math.hypot(down.tx-orbit.tx,down.tz-orbit.tz)>.1,'vertical swipe should move the map');
+  assert.equal(down.pitch,orbit.pitch,'vertical swipe should not tilt');
+  assert(Math.abs(down.distance-orbit.distance)<.001,'vertical swipe should not zoom');
+  return {pan:true,verticalPan:true,zoom:true,rotate:true};
  },{viewport:{width:820,height:1024},hasTouch:true});
 };
