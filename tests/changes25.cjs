@@ -25,6 +25,10 @@ module.exports=async function verify25({scene,fixture,browserName,output}){
   assert.match(await status.innerText(),/pausa/i);
   const moved=await state(page,1600);assert.notDeepEqual(s[0].trucks,moved[0].trucks);
   await shot(page,'alertas');
+  await status.click();
+  assert(await page.locator('#dispatchFireAll').isVisible());
+  assert(await page.locator('#dispatchFireAll').isDisabled());
+  await page.locator('#mobileCloseMenu').click();
   assert(await page.evaluate(()=>window.__liamQA.save()&&window.__liamQA.load()));
   assert((await state(page))[1].queued);
   const delivered=await page.evaluate(()=>{
@@ -100,6 +104,8 @@ module.exports=async function verify25({scene,fixture,browserName,output}){
   },fallback);
   if(fallback)assert.equal(renderer,'Canvas 2D');
   const bar=page.locator('#subwayTools'),toggle=page.locator('#metroViewToggle');
+  const guide=page.locator('#metroViewInfo');
+  const tip=page.locator('#liam30TipClose');if(await tip.isVisible())await tip.click();
   if(!await toggle.isVisible())await page.locator('.rc23-views').click();
   await toggle.click();assert(await bar.isVisible());
   await page.locator('#subwayExit').click();assert(await bar.isHidden());
@@ -113,12 +119,17 @@ module.exports=async function verify25({scene,fixture,browserName,output}){
   const track=await read();assert.equal(track.track.length,9,JSON.stringify(track));
   for(const [tool,z] of [['metroStation',526],['metroEntrance',525]]){
    await bar.locator('[data-subway="'+tool+'"]').click();
+   if(tool==='metroEntrance'){
+    assert.match(await guide.innerText(),/casilla dorada/);
+    await shot(page,fallback?'entradas-2d':'entradas');
+   }
    for(const x of [496,504]){
     const pos=await point(page,x,z);await page.mouse.click(pos.x,pos.y);
    }
   }
   const built=await read();assert.equal(built.roads,13);assert.equal(built.entries.length,2,JSON.stringify(built));
   assert.equal(built.track.filter(v=>v[1]==='station').length,2);
+  assert.match(await guide.innerText(),/Abrí Línea/);
   await bar.locator('#subwayLine').click();
   const from=await page.locator('#metroFrom').inputValue(),to=await page.locator('#metroTo').inputValue();
   assert(from&&to&&from!==to);
@@ -133,6 +144,9 @@ module.exports=async function verify25({scene,fixture,browserName,output}){
    return {tiles:s.metroTiles.length,entries:s.metroEntrances.length,lines:s.metroLines.length,visible:s.metroVisible,path:line.path.length,progress:line.vehicles[0].progress};
   });
   assert(result.visible&&result.tiles===9&&result.lines>=1&&result.entries===2&&result.path===9);
+  assert.match(await guide.innerText(),/1 línea activa/);
+  assert.doesNotMatch(await guide.innerText(),/Abrí Línea/);
+  await page.waitForFunction(()=>document.getElementById('mobileDrawer').getBoundingClientRect().right<=0);
   await shot(page,fallback?'subte-2d':'subte-3d');
   await page.locator('#subwayExit').click();assert(await bar.isHidden());
   return {renderer,...result};

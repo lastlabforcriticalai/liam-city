@@ -115,6 +115,12 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
     if(!consumed||Math.sign(b.distance-a.distance)!==Math.sign(delta)||a.tx!==b.tx||a.tz!==b.tz)throw Error('auto wheel '+delta);
     tested.push(delta);
    }
+   const prev=snapshot();
+   for(const deltaY of [3,11,24,42,65,65,84,22,11]){
+    canvas.dispatchEvent(new WheelEvent('wheel',{deltaY,bubbles:true,cancelable:true}));
+    if(snapshot().distance!==prev.distance)throw Error('pad switched to zoom during swipe');
+   }
+   if(Math.hypot(snapshot().tx-prev.tx,snapshot().tz-prev.tz)<.01)throw Error('pad swipe did not pan');
    const before=snapshot();
    for(const dy of [-12,12]){
     canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:dy,ctrlKey:true,bubbles:true,cancelable:true}));
@@ -176,7 +182,7 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   const saved=await page.evaluate(()=>Object.values(localStorage).some(raw=>{
    try {const p=JSON.parse(raw);return p?.wheel==='pad'&&p?.sideButtons===false;}catch{return false;}
   }));assert(saved,'camera preferences must survive a session');
-  return {autoZoom,controlPinch:true,nativePinch:true,platform:process.platform,version:browser.version(),minimumContrast:Math.min(...samples.map(o=>o.ratio)),options:await page.locator('select option').count(),rightPan:true,middleOrbit:true,altDrag:true,padVertical:true,padHorizontal:true,padDiagonal:true,shiftScrollOrbit:true,wheelZoom:true,tiltWheelPan:true,lineWheel:true,optionalSideButtons:true,preferencesSaved:true};
+  return {autoZoom,acceleratingPadPan:true,controlPinch:true,nativePinch:true,platform:process.platform,version:browser.version(),minimumContrast:Math.min(...samples.map(o=>o.ratio)),options:await page.locator('select option').count(),rightPan:true,middleOrbit:true,altDrag:true,padVertical:true,padHorizontal:true,padDiagonal:true,shiftScrollOrbit:true,wheelZoom:true,tiltWheelPan:true,lineWheel:true,optionalSideButtons:true,preferencesSaved:true};
  });
  await scene('rail/manual-clear-track-and-reimpact',async page=>{
   await fixture(page,'parallel');const clear=await sim(page,50);

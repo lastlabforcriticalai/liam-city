@@ -3127,14 +3127,23 @@ function updateMetroGuide(){
  for(const b of bar.querySelectorAll('[data-subway]'))b.setAttribute('aria-pressed',String(active===b.dataset.subway));
  let count=0,ready=0;
  for(const [k,t] of metroTiles)if(t==='station'){count++;if(metroStationHasEntrance(...parse(k)))ready++;}
- const hint=active==='metroEntrance'?'Tocá una casilla dorada junto a la calle.':
-  active==='metroStation'?'Tocá una vía de subte para colocar el andén.':
-  active==='metroRail'?'Arrastrá para trazar el túnel con vías.':
+ const running=metroLines.filter(l=>!l.suspended).length;
+ const missing=metroLines.length-running;
+ const hint=active==='metroRail'?'Arrastrá para trazar el túnel con vías.':
+  active==='metroStation'?'Tocá la vía donde querés la estación.':
+  active==='metroEntrance'&&(ready<count||ready<2)?'Tocá una casilla dorada junto a la calle.':
   !metroTiles.size?'Elegí Vías y arrastrá sobre el mapa.':
-  ready<count?'Agregá una entrada en la calle.':ready<2?'Colocá dos estaciones sobre las vías.':'Abrí Línea para unir las estaciones.';
- const name=active&&isSubwayTool(active)?'$'+by[active].price+' · ':'';
- const info=$('metroViewInfo');
- const text=name+hint+' · '+metroTiles.size+' tramos · '+ready+'/'+count+' estaciones con entrada';
+  ready<count?'Agregá una entrada junto a la calle.':
+  ready<2?'Colocá dos estaciones sobre las vías.':
+  !metroLines.length?'Abrí Línea para unir las estaciones.':'';
+ const pieces=[];
+ if(active&&isSubwayTool(active))pieces.push('$'+by[active].price+(active==='metroRail'?' por casilla':''));
+ if(hint)pieces.push(hint);
+ if(running)pieces.push(running===1?'1 línea activa':running+' líneas activas');
+ if(missing)pieces.push(missing===1?'1 línea suspendida':missing+' líneas suspendidas');
+ if(metroTiles.size)pieces.push(metroTiles.size+(metroTiles.size===1?' tramo':' tramos'));
+ if(count)pieces.push(ready+'/'+count+' con entrada');
+ const info=$('metroViewInfo'),text=pieces.join(' · ');
  if(info.textContent!==text)info.textContent=text;
 }
 function setMetroView(visible){
@@ -3144,6 +3153,7 @@ function setMetroView(visible){
  b.textContent=visible?'🚇 Ver superficie':'🚇 Vista subte';
  $('subwayTools').hidden=!visible;
  if(!visible&&isSubwayTool(tool)){
+  tool='inspect';makeToolUI();
   panMode=true;orbitMode=false;syncMoveAndOrbitButtons();drag=null;canvas.style.cursor='grab';
  }
  if(visible){
@@ -3154,6 +3164,14 @@ function setMetroView(visible){
   updateMetroGuide();
  }
  meshdirt=true;
+}
+function openSubwayPlan(){
+ // Enter the plan in navigation mode even if a surface building was selected.
+ setMapInteractionMode('clear');openMobileTrain(false);setFootprintPreview(null);
+ tool='inspect';panMode=true;syncMoveAndOrbitButtons();makeToolUI();canvas.style.cursor='grab';
+ $('dockPanel').hidden=true;
+ document.querySelectorAll('.dock-tab').forEach(t=>t.setAttribute('aria-expanded','false'));
+ setMetroView(true);
 }
 function chooseSubwayTool(id){
  const item=by[id];
@@ -3166,15 +3184,14 @@ function chooseSubwayTool(id){
  canvas.style.cursor='crosshair';
 }
 function subwayControls(){
+ $('metroViewToggle').onclick=()=>metroVisible?setMetroView(false):openSubwayPlan();
  for(const b of $('subwayTools').querySelectorAll('[data-subway]'))b.onclick=()=>chooseSubwayTool(b.dataset.subway);
  $('subwayExit').onclick=()=>setMetroView(false);
  $('subwayLine').onclick=()=>{
   refreshMetroPanel();
   const places=metroStations();
   if(places.length<2)return buildExplanation('Para crear una línea, construí dos estaciones sobre el túnel y agregá una entrada junto a la calle en cada una.');
-  openMobileDrawer('Subterráneos');
-  const section=$('metroPanel').closest('details');if(section)section.open=true;
-  $('metroPanel').scrollIntoView({block:'start'});
+  openDrawerPanel($('metroPanel'));
  };
 }
 
@@ -10543,7 +10560,7 @@ function drawSubwayOverlay(c,at,scale){
  }
  for(const [x,z,p,k] of stations){
   const accessible=metroStationHasEntrance(x,z);
-  if(!accessible||tool==='metroEntrance')for(const [dx,dz] of [[0,0],...CARDINAL]){
+  if(!accessible||tool==='metroEntrance'&&!panMode&&!orbitMode)for(const [dx,dz] of [[0,0],...CARDINAL]){
    if(validMetroEntrance(x+dx,z+dz))entranceCells.add(key(x+dx,z+dz));
   }
   mark(p,stroke*.74+2,accessible?'#38d5ac':'#ffb643','#09283c');
@@ -11136,6 +11153,7 @@ function syncMoveAndOrbitButtons(){
  $('pan').classList.toggle('active',panMode);$('orbit').classList.toggle('active',orbitMode);
  $('mobilePan').setAttribute('aria-pressed',String(panMode));
  $('mobileOrbit').setAttribute('aria-pressed',String(orbitMode));
+ if(metroVisible)updateMetroGuide();
 }
 function setMapInteractionMode(which){
  freeTrainCamera();
@@ -11260,8 +11278,8 @@ canvas.addEventListener('lostpointercapture',e=>{
 // WheelEvent does not identify the device. Small, continuous deltas and diagonal
 // motion indicate a pad. An isolated, coarsely stepped wheel must also work at
 // non-default OS speeds and browser scale factors.
-let wheelBurst={time:-Infinity,pad:false,last:0},padGesture=null;
-function clearWheelBurst(){wheelBurst.time=-Infinity;wheelBurst.pad=false;wheelBurst.last=0;}
+let wheelBurst={time:-Infinity,pad:false},padGesture=null;
+function clearWheelBurst(){wheelBurst.time=-Infinity;wheelBurst.pad=false;}
 window.addEventListener('blur',()=>{padGesture=null;clearWheelBurst();});
 function cameraScrollIsPad(e,mode,dx,dy){
  if(e.altKey)return true;
@@ -11269,14 +11287,11 @@ function cameraScrollIsPad(e,mode,dx,dy){
  const now=performance.now(),interval=now-wheelBurst.time,n=Math.abs(dy);
  const horizontal=Math.abs(dx)>.02;
  const stepped=mode!==0||n>0&&(n%100===0||n%120===0);
- // Chromium may report 120 legacy ticks even for a tiny precision-pad
- // delta. Use the actual pixel value for fine motion, not that fallback.
- const legacy=Math.abs(e.wheelDeltaY||0);
- const hasWheelStep=n>=32&&legacy>=120&&legacy%120===0&&Math.abs(legacy-3*n)>.1;
- const continuous=interval<165&&wheelBurst.pad&&
-    (n<36||interval<42&&n<110&&n!==wheelBurst.last);
- const pad=horizontal||(!stepped&&!hasWheelStep&&(n<32||continuous));
- wheelBurst={time:now,pad,last:n};
+ // A two-finger flick starts small, then accelerates. Don't switch from
+ // translation to zoom halfway through a continuous pixel gesture.
+ const continuous=wheelBurst.pad&&interval<75&&n<110;
+ const pad=horizontal||(!stepped&&(continuous||n<32));
+ wheelBurst={time:now,pad};
  return pad;
 }
 canvas.addEventListener('wheel',e=>{
@@ -11673,7 +11688,7 @@ $('liam26Accidents').onchange=e=>{liam26AccidentsEnabled=!!e.target.checked;msg(
 $('liam26NeighborhoodPanel').addEventListener('toggle',liam26RenderNeighborhoods);
 $('liam27ServicePanel').addEventListener('toggle',service27Render);
 $('rapidEmergency').onclick=$('dispatchFireAll').onclick=()=>requestFireResponse();
-$('rescueStatus').onclick=()=>openMobileDrawer('Bomberos');
+$('rescueStatus').onclick=()=>openDrawerPanel($('incidentList'));
 $('repairDamage21').onclick=()=>repairDamagedSites21();$('focusIncident').onclick=()=>{const a=incidents.find(v=>v.stage!=='resolved');if(!a)return msg('No hay siniestros activos.');tx=a.x;tz=a.z;distance=13;meshdirt=true;};
 $('fleetCreateAnother').onclick=()=>{startService();};$('trainFrequency').onchange=()=>{trainDispatchClock=Math.min(trainDispatchClock,scheduledTrainIntervalMs());refreshTrainServiceStatus();msg('🚦 Nueva frecuencia de salida: cada '+$('trainFrequency').value+' segundos simulados, siempre que la vía esté libre.');};
 $('fleetNext').onclick=()=>{
@@ -11694,7 +11709,7 @@ $('fleetFollow').onclick=()=>{let t=selectedTrain();if(!t)return msg('Elegí un 
 $('fleetDelete').onclick=()=>{let t=selectedTrain();if(!t)return;trainList=trainList.filter(v=>v.id!==t.id);selectedFleetId=trainList[0]?.id||null;stats();renderFleet();msg('Formación retirada de la flota.')};
 function updateLabelsButton(){const btn=$('toggleLabels');if(!btn)return;btn.textContent=labelsVisible?'🏷️ Ocultar etiquetas':'🏷️ Mostrar etiquetas';btn.setAttribute('aria-pressed',String(labelsVisible));}
 $('toggleLabels').onclick=()=>{labelsVisible=!labelsVisible;updateLabelsButton();msg(labelsVisible?'🏷️ Etiquetas visibles.':'🏷️ Etiquetas ocultas; la ciudad y los recorridos siguen visibles.');};updateLabelsButton();
-$('metroCreate').onclick=createMetroLine;$('metro24RemoveTile').onclick=metro24RemoveTunnelSelected;$('metro24Check').onclick=()=>{const n=metro24AuditNetwork(true);refreshMetroPanel();msg(n?`🚧 ${n} línea(s) suspendida(s). Revisá túneles y bocas de acceso.`:'✅ Túneles y accesos de líneas activas comprobados.');};$('special24Type').onchange=special24Refresh;$('special24Refresh').onclick=special24Refresh;$('special24Create').onclick=special24Create;$('metroMap').onclick=()=>{closeMobileDrawer();setMetroView(true);msg('🚇 Plano subterráneo visible: los trazos de colores son una superposición de referencia.')};$('metroHide').onclick=()=>{setMetroView(false);msg('🚇 Plano subterráneo oculto; los trenes siguen circulando.')};
+$('metroCreate').onclick=createMetroLine;$('metro24RemoveTile').onclick=metro24RemoveTunnelSelected;$('metro24Check').onclick=()=>{const n=metro24AuditNetwork(true);refreshMetroPanel();msg(n?`🚧 ${n} línea(s) suspendida(s). Revisá túneles y bocas de acceso.`:'✅ Túneles y accesos de líneas activas comprobados.');};$('special24Type').onchange=special24Refresh;$('special24Refresh').onclick=special24Refresh;$('special24Create').onclick=special24Create;$('metroMap').onclick=openSubwayPlan;$('metroHide').onclick=()=>{setMetroView(false);msg('🚇 Plano subterráneo oculto; los trenes siguen circulando.')};
 $('createBusLine').onclick=createBusLine;$('bus23RefreshTrams').onclick=()=>{bus23TramReport();msg('🚋 Estado de tranvías y conexiones actualizado.');}; $('showLines').onclick=()=>{showTransitLines=true;msg('🗺️ Líneas visibles con colores distintos.');};$('hideLines').onclick=()=>{showTransitLines=false;msg('Recorridos ocultos.');};$('busManual').onclick=()=>engageManual('bus');$('trainManual').onclick=takeTrainFromCockpit;$('autoDriver').onclick=()=>returnToAuto(false);$('manualAccelerate').onclick=()=>updateManualThrottle(.00012);$('manualBrake').onclick=()=>updateManualThrottle(-.00012);$('reverseTrainManual').onclick=reverseManualTrain;
 $('hudCollapse').onclick=()=>{const hud=$('trainDriveHUD'),fold=!hud.classList.contains('is-collapsed');hud.classList.toggle('is-collapsed',fold);$('hudCollapse').textContent=fold?'⌃':'⌄';$('hudCollapse').setAttribute('aria-expanded',String(!fold));};
 $('trainActions').addEventListener('pointerover',showTrainActionTip);
@@ -11968,6 +11983,11 @@ function mobileDrawerSection(el,label){
  details.dataset.section=label;
  const summary=document.createElement('summary');summary.textContent=label;details.appendChild(summary);
  details.appendChild(el);$('mobileDrawerContent').appendChild(details);
+}
+function openDrawerPanel(content){
+ openMobileDrawer();
+ const section=content.closest('details[data-section]');
+ if(section){section.open=true;section.scrollIntoView({block:'start'});}
 }
 function openMobileDrawer(section=null){closeTrainActions();
  setCityStatsOpen(false);openOperationsPanel(false);
@@ -12637,7 +12657,7 @@ if(new URLSearchParams(location.search).has('liam_qa')||window.__LIAM_TEST_MODE_
  });
 }
 
-try{setupBottomToolDock();createOperationsUI();setupMobileUI();setupVisualModeUI();initMarine25UI();city25InitUI();const qualitySelect=$('liamQuality');if(qualitySelect){qualitySelect.value=qualityChoice;qualitySelect.onchange=()=>setRenderQuality(qualitySelect.value);}const lightSelect=$('liamLightPreset');if(lightSelect){lightSelect.value=lightPreset;lightSelect.onchange=()=>setLightPreset(lightSelect.value);}if($('liamPerfPanel'))$('liamPerfPanel').addEventListener('toggle',updatePerformancePanel);updatePerformancePanel();subwayControls();$('metroViewToggle').onclick=()=>{if(!metroVisible){setMapInteractionMode('clear');panMode=true;syncMoveAndOrbitButtons();closeTrainActions();openMobileTrain(false);}setMetroView(!metroVisible);};reset('empty');showStartScreen();renderGovernment();refreshTrainHUD();requestAnimationFrame(loop)}catch(e){$('error').classList.remove('hidden');msg('Error gráfico: '+e.message);console.error(e)}
+try{setupBottomToolDock();createOperationsUI();setupMobileUI();setupVisualModeUI();initMarine25UI();city25InitUI();const qualitySelect=$('liamQuality');if(qualitySelect){qualitySelect.value=qualityChoice;qualitySelect.onchange=()=>setRenderQuality(qualitySelect.value);}const lightSelect=$('liamLightPreset');if(lightSelect){lightSelect.value=lightPreset;lightSelect.onchange=()=>setLightPreset(lightSelect.value);}if($('liamPerfPanel'))$('liamPerfPanel').addEventListener('toggle',updatePerformancePanel);updatePerformancePanel();subwayControls();reset('empty');showStartScreen();renderGovernment();refreshTrainHUD();requestAnimationFrame(loop)}catch(e){$('error').classList.remove('hidden');msg('Error gráfico: '+e.message);console.error(e)}
 })();
 </script>
 <script id="liam30-ui-script">
