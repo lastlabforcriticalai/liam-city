@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const path=require('node:path');
+const mouse26=require('./mouse26.cjs');
 
 async function fixture(page,kind){
  await page.evaluate(kind=>{
@@ -87,6 +88,7 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   });
  }
  if(process.env.RUN_SCOPE!=='desktop'){
+  await mouse26.construction({scene,fixture,pick,browserName,output});
   await require('./changes25.cjs')({scene,fixture,browserName,output});
   await require('./sculptures.cjs')({scene,begin,browserName,output});
  }
@@ -99,13 +101,7 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
    return {option:o.textContent,color:st.color,background:st.backgroundColor,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
   }));assert.deepEqual(samples.filter(o=>o.ratio<4.5||o.background==='rgba(0, 0, 0, 0)'),[]);
   const camera=()=>page.evaluate(()=>window.__liamQA.step23Touch());
-  const x=590,y=400,a=await camera();
-  await page.mouse.move(x,y);await page.mouse.down({button:'right'});await page.mouse.move(x+70,y+18,{steps:5});await page.mouse.up({button:'right'});
-  const b=await camera();assert(Math.hypot(b.tx-a.tx,b.tz-a.tz)>.1,'right drag should pan');
-  await page.mouse.down({button:'middle'});await page.mouse.move(x+140,y+26,{steps:5});await page.mouse.up({button:'middle'});
-  const c=await camera();assert(Math.abs(c.yaw-b.yaw)>.05,'middle drag should orbit');
-  await page.keyboard.down('Alt');await page.mouse.down();await page.mouse.move(x+80,y,{steps:5});await page.mouse.up();await page.keyboard.up('Alt');
-  const d=await camera();assert(Math.hypot(d.tx-c.tx,d.tz-c.tz)>.1,'Alt-drag should pan');
+  const x=590,y=400,buttons=await mouse26.desktopButtons(page);
   const autoZoom=await page.locator('#scene').evaluate(canvas=>{
    const snapshot=()=>window.__liamQA.step23Touch(),tested=[];
    for(const delta of [-53,-80,-96,100,120,150,40,-42]){
@@ -182,7 +178,7 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   const saved=await page.evaluate(()=>Object.values(localStorage).some(raw=>{
    try {const p=JSON.parse(raw);return p?.wheel==='pad'&&p?.sideButtons===false;}catch{return false;}
   }));assert(saved,'camera preferences must survive a session');
-  return {autoZoom,acceleratingPadPan:true,controlPinch:true,nativePinch:true,platform:process.platform,version:browser.version(),minimumContrast:Math.min(...samples.map(o=>o.ratio)),options:await page.locator('select option').count(),rightPan:true,middleOrbit:true,altDrag:true,padVertical:true,padHorizontal:true,padDiagonal:true,shiftScrollOrbit:true,wheelZoom:true,tiltWheelPan:true,lineWheel:true,optionalSideButtons:true,preferencesSaved:true};
+  return {autoZoom,acceleratingPadPan:true,controlPinch:true,nativePinch:true,platform:process.platform,version:browser.version(),minimumContrast:Math.min(...samples.map(o=>o.ratio)),options:await page.locator('select option').count(),...buttons,padVertical:true,padHorizontal:true,padDiagonal:true,shiftScrollOrbit:true,wheelZoom:true,tiltWheelPan:true,lineWheel:true,optionalSideButtons:true,preferencesSaved:true};
  });
  await scene('rail/manual-clear-track-and-reimpact',async page=>{
   await fixture(page,'parallel');const clear=await sim(page,50);

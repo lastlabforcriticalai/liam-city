@@ -686,7 +686,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #step29BuildingChoices{display:grid;grid-template-columns:1fr;gap:5px}
 .step29-building{font:inherit;text-align:left;border:1px solid rgba(155,210,192,.34);border-radius:9px;background:rgba(69,120,109,.22);color:#edf8f1;padding:9px;min-height:36px;cursor:pointer}
 .step29-building:disabled{opacity:.45;cursor:default}
-</style><meta name="liam-city-build" content="1.0.0-rc.25" />
+</style><meta name="liam-city-build" content="1.0.0-rc.26" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -869,7 +869,10 @@ body.liam30-high-contrast button:focus-visible{outline-color:#ffeb78!important}
 body.liam30-reduce-motion :is(.start-options,.start-bottom,.intro,.start-footnote){animation:none!important}
 body.liam30-reduce-motion :is(button,.city-quick-hud,.tool,.dock-tab){transition:none!important}
 @media(prefers-reduced-motion:reduce){#liam30Help,#liam30Tip{scroll-behavior:auto!important}}
-@media(max-width:460px){.liam30-content{padding:12px 14px}.liam30-sheet{max-height:84dvh}.liam30-head b{font-size:15px}#liam30Tip{flex-wrap:wrap}#liam30Tip button{flex:1}}
+@media(max-width:460px){.liam30-content{padding:12px 14px}.liam30-sheet{max-height:84dvh}.liam30-head b{font-size:15px}#liam30Tip{flex-wrap:wrap}#liam30Tip span{flex:1 0 100%}#liam30Tip button{flex:1}}
+#liam30Tip .touch-hint{display:none}
+@media(pointer:coarse){#liam30Tip span:first-child{display:none}#liam30Tip .touch-hint{display:block}}
+@media(max-width:820px){#liam30Tip{bottom:calc(136px + env(safe-area-inset-bottom,0px))}}
 </style>
 
 <style id="liam31-portable-styles">
@@ -1341,15 +1344,15 @@ select option:disabled{color:#54696d!important}
 <div class="section">Servicios públicos</div><div class="tools" id="civic"></div><div class="section">Turismo y ocio</div><div class="small">Los barcos se colocan sobre el agua profunda y navegan automáticamente. Hoteles y estadios se construyen en tierra.</div><div class="tools" id="tourism"></div>
 <div class="section">Monumentos y terreno</div><div class="small" style="margin-bottom:7px">Filtrá monumentos turísticos o herramientas de terreno:</div><select id="landmarkRegion" style="width:100%;background:#112a35;color:#eaf8ed;border:1px solid #4c6b74;padding:8px;border-radius:8px;margin-bottom:8px"><option value="all">Todos los monumentos</option><option value="arg">Argentina y América Latina</option><option value="china">China y Asia oriental</option><option value="usa">Estados Unidos</option><option value="london">Londres</option><option value="world">Otros países</option><option value="terrain">Solo terreno</option></select><div class="tools" id="terrain"></div>
 <div class="section">Etiquetado y herramientas</div><div class="tools" id="tools"></div>
-<div class="call" style="margin-top:14px"><b>Construcción por casillas.</b> Arrastrá con el botón izquierdo para extender calles, autopistas y vías. Arrastrá con el botón derecho para mover el mapa y con el central para girar. En un panel táctil, deslizá dos dedos para mover o mantené Mayús mientras los deslizás para girar. La rueda y el pellizco acercan o alejan. En la pantalla táctil, un dedo mueve el mapa con la mano activa. Seleccioná <b>Etiquetar</b> y tocá una casa o una calle para asignarle un nombre.</div>
+<div class="call" style="margin-top:14px"><b>Construcción por casillas.</b> Arrastrá con el izquierdo para mover el mapa y con el derecho para girar e inclinar la cámara. Con una herramienta elegida, usá el izquierdo para construir y Alt + arrastre izquierdo para mover el mapa sin soltar la herramienta. En un panel táctil, deslizá dos dedos para mover o mantené Mayús mientras los deslizás para girar. La rueda y el pellizco acercan o alejan. En la pantalla táctil, un dedo mueve el mapa con la mano activa. Seleccioná <b>Etiquetar</b> y tocá una casa o una calle para asignarle un nombre.</div>
 </aside>
 <main class="main">
 <div class="panel row between"><div><b>Constructor 3D · Liam City 1.0 · Edición candidata</b><div class="sub" id="cursor">Casilla —</div></div><div class="row"><button class="btn" id="returnWork">⌖ Volver a la obra</button><button class="btn" id="home">Inicio</button><button class="btn" id="pan">✋ Mover</button><button class="btn" id="orbit">🧭 Orbitar cámara</button></div></div>
 <div class="viewport"><div class="building-hover-tag" id="buildingHoverTag" role="status"></div><div id="footprintConfirm" hidden><div id="footprintConfirmText">Elegí una parcela</div><button id="footprintBuild" type="button">✓ Construir acá</button><button id="footprintCancel" type="button" aria-label="Cancelar ubicación">✕</button></div><div class="mobile-topbar" aria-label="Controles móviles">
   <button type="button" id="mobileMenu" aria-label="Abrir menú de gestión">☰ Menú</button>
   <button type="button" id="mobileTrain" aria-label="Abrir mandos del tren" aria-controls="trainDriveHUD" aria-pressed="false">🚆 Tren</button>
-  <button type="button" id="mobilePan" aria-label="Mover mapa" title="Mover mapa · botón derecho o dos dedos en el pad" aria-pressed="false">✋</button>
-  <button type="button" id="mobileOrbit" aria-label="Girar cámara" title="Girar cámara · arrastrá con el botón central o Mayús y arrastre" aria-pressed="false">⤾</button>
+  <button type="button" id="mobilePan" aria-label="Mover mapa" title="Mover mapa · arrastrá con el izquierdo o deslizá dos dedos en el pad" aria-pressed="false">✋</button>
+  <button type="button" id="mobileOrbit" aria-label="Girar cámara" title="Girar e inclinar · arrastrá con el botón derecho, el central o Mayús + izquierdo" aria-pressed="false">⤾</button>
   <button type="button" id="mobileZoomOut" aria-label="Alejar cámara">−</button>
   <button type="button" id="mobileZoomIn" aria-label="Acercar cámara">＋</button>
 </div><div id="rc17Controls" role="group" aria-label="Cámara y construcción"><button type="button" id="rc17Iso">Vista 3D</button><button type="button" id="rc17Top">Aérea</button><button type="button" id="rc17Trace" aria-pressed="false">Trazado recto</button><span id="rc17Engine" role="status">Motor</span></div><div class="time-topbar" id="timeTopbar" aria-label="Reloj y velocidad del juego">
@@ -1491,7 +1494,7 @@ select option:disabled{color:#54696d!important}
 <div class="panel"><div class="row"><button class="btn" id="rotateL">↶ Girar</button><button class="btn" id="rotateR">↷ Girar</button><button class="btn" id="pitchUp">⬆ Inclinar arriba</button><button class="btn" id="pitchDown">⬇ Inclinar abajo</button><button class="btn" id="lowCam">🚶 Calle</button><button class="btn" id="isoCam">◇ Isométrica</button><button class="btn" id="topCam">▦ Aérea</button><button class="btn" id="zoomIn">＋</button><button class="btn" id="zoomOut">－</button><button class="btn" id="pause">⏸ Pausa</button><button class="btn" id="speed">▶ 1×</button></div><div class="section">Controles del mapa</div>
 <div class="formgrid"><label>Mouse y panel táctil<select id="wheelCamera"><option value="auto">Automático · rueda y pad</option><option value="pad">Pad · dos dedos para mover</option><option value="wheel">Mouse · rueda para zoom</option></select></label>
 <label>Pantalla táctil con dos dedos<select id="touch25Mode"><option value="smart">Automático</option><option value="pan">Desplazar y acercar</option><option value="orbit">Girar, inclinar y acercar</option></select></label></div>
-<div class="small">En el pad, deslizá dos dedos en cualquier dirección para mover el mapa. Pellizcá para acercar o alejar. Mayús y dos dedos giran la cámara. En el mouse, la rueda acerca o aleja y la rueda horizontal mueve el mapa de lado. Si el navegador los confunde, elegí Mouse o Pad. Ctrl y rueda siempre hace zoom.</div>
+<div class="small">En el pad, deslizá dos dedos en cualquier dirección para mover el mapa. Pellizcá para acercar o alejar. Mayús y dos dedos giran la cámara. Con el mouse, arrastrá con el izquierdo para mover el mapa y con el derecho para girar e inclinar la cámara. Al construir, Alt + arrastre izquierdo mueve el mapa. La rueda cambia el zoom y la rueda horizontal desplaza el mapa de lado. Si el navegador los confunde, elegí Mouse o Pad. Ctrl y rueda siempre hace zoom.</div>
 <label class="small"><input id="cameraSideButtons" type="checkbox"> Usar los botones laterales del mouse para zoom</label></div>
 <div class="panel"><div class="section" style="margin-top:0">🚆 Preparar tren en el depósito — Estación Central Puerto Azul</div><div class="formgrid">
 <label>Modelo de tren<select id="type"><option value="regional">Regional moderno</option><option value="roca_toshiba">Roca · Toshiba clásico</option><option value="roca_csr">Roca · CSR/CRRC</option><option value="doubledecker">Doble piso / double-decker</option><option value="intercity">Interurbano estilo Amtrak</option><option value="tram">Tranvía urbano</option><option value="mono">Monorriel</option><option value="hsr">Alta velocidad</option></select></label>
@@ -1584,7 +1587,7 @@ select option:disabled{color:#54696d!important}
 <div class="panel"><div class="section" style="margin-top:0">🚶 Vida urbana y mascotas</div><div class="row"><span class="pill">👮 Policías</span><span class="pill">🩺 Médicos</span><span class="pill">💼 Oficinistas</span><span class="pill">🚶 Vecinos</span><span class="pill">🐕 Perros</span><span class="pill">🐈 Gatos</span><button class="btn active" id="togglePeople">Personas: activadas</button><button class="btn" id="focusPeople">🔎 Ver vida urbana</button></div><div class="small" style="margin-top:6px">Se desplazan cerca de casas, hospitales, clínicas, comisarías y oficinas; se acercan a sus puertas y veredas.</div></div>
 <div class="panel row"><button class="btn" id="undo">↶ Deshacer</button><button class="btn" id="save">💾 Guardar</button><button class="btn" id="load">📂 Cargar</button><button class="btn" id="liam31Export">⬇ Exportar ciudad</button><button class="btn" id="liam31Slots">🏙️ Mis ciudades</button><button class="btn" id="liam31Import">⬆ Importar ciudad</button><button class="btn" id="liam31Restore" hidden>↶ Ciudad anterior</button><button class="btn" id="liam31RecoverSwitch" hidden>↶ Cambio anterior</button><button class="btn" id="reset">Mapa nuevo</button><button class="btn" id="demolishCentral">🧹 Demoler central cercana</button></div>
 <div class="notice" id="message" aria-live="polite">El mapa comienza con dos estaciones centrales ferroviarias unidas, pero sin ningún subterráneo construido. Podés mejorar calles, conectar calles con autopistas y colocar estaciones inmediatamente al lado de las vías. Elegí un modelo, el número de vagones, origen y destino. Los trenes quedan estacionados al llegar; no desaparecen. Para cruzar una vía, pintá encima con Calle (paso a nivel con barreras) o Autopista (viaducto). Las herramientas de puente son elevadas; Loma, Sierra y Montaña crean relieve de varias casillas. Las autopistas pueden pasar por encima de estaciones y pasos a nivel, conservando las calles debajo. El mapa inicial tiene un único paso a nivel vial continuo sobre ambas vías, con barreras; podés construir cuantos cruces adicionales quieras. Agua y Playa son herramientas independientes. Los servicios, parques y playas necesitan acceso desde una calle por cualquiera de sus lados; las casas pueden estar aisladas.</div>
-<div class="small">WASD y flechas: mover · Q/E: girar · R/F: inclinar · Clic derecho / ✋: desplazar · Mayús + arrastrar u Orbitar: girar e inclinar · Rueda: acercar/alejar · Minimap: viajar a otra zona · «Volver a la obra»: recupera tu última construcción.</div>
+<div class="small">WASD y flechas: mover · Q/E: girar · R/F: inclinar · Arrastre izquierdo para mover · Alt + izquierdo para mover al construir · Arrastre derecho para girar e inclinar · Rueda: acercar/alejar · Minimap: viajar a otra zona · «Volver a la obra»: recupera tu última construcción.</div>
 </main></div>
 <div id="mobileBackdrop" class="mobile-backdrop" aria-hidden="true"></div>
 <section id="mobileDrawer" class="mobile-drawer" role="dialog" aria-label="Controles de la ciudad" aria-modal="true">
@@ -1613,7 +1616,7 @@ select option:disabled{color:#54696d!important}
   <footer class="liam30-actions"><span id="liam30Progress">1 de 4</span><div><button id="liam30Previous" type="button">Anterior</button><button id="liam30Next" class="liam30-primary" type="button">Siguiente</button></div></footer>
  </section>
 </div>
-<div id="liam30Tip" hidden role="status"><span>✋ <b>Explorá primero.</b> Un dedo mueve el mapa; dos dedos desplazan el mapa, giran o cambian el zoom.</span><button id="liam30TipGuide" type="button">Ver guía</button><button id="liam30TipClose" type="button" aria-label="Cerrar consejo">×</button></div>
+<div id="liam30Tip" hidden role="status"><span><b>Arrastrá</b> con el izquierdo para mover y con el derecho para girar. La rueda cambia el zoom.</span><span class="touch-hint"><b>Explorá el mapa.</b> Deslizá un dedo para mover. Con dos dedos podés girar o cambiar el zoom.</span><button id="liam30TipGuide" type="button">Ver guía</button><button id="liam30TipClose" type="button" aria-label="Cerrar consejo">×</button></div>
 <style id="liam27Styles">
 .liam27-services{border:1px solid rgba(123,179,188,.29);border-radius:13px;margin:9px 0;padding:9px 11px;background:rgba(12,37,44,.27);color:#eaf6f3}
 .liam27-services summary{cursor:pointer;font-size:13px;font-weight:700;line-height:1.35}
@@ -1647,7 +1650,7 @@ select option:disabled{color:#54696d!important}
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.25';
+const GAME_BUILD='1.0.0-rc.26';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -11181,12 +11184,16 @@ if(e.pointerType==='touch'){
  if(mapTouchPointers.size>=2){beginMapPinch();e.preventDefault();return;}
  const pp=fromScreen(p.x,p.y);updateBuildingHover(p,pp,true);
 }
-const explicitPan=e.button===2||space||e.altKey,explicitOrbit=e.button===1||e.shiftKey;
-let rot=!explicitPan&&(explicitOrbit||orbitMode),pan=explicitPan||(!rot&&panMode);
-closeTrainActions();if(pan||rot)freeTrainCamera(); canvas.style.cursor=pan?'grabbing':(rot?'grabbing':canvas.style.cursor);
+// The secondary button is a temporary orbit, even with the hand or a
+// construction tool selected. Only the primary button uses the current tool.
+const explicitPan=e.button===0&&(space||e.altKey);
+const explicitOrbit=e.button===2||e.button===1||e.shiftKey;
+const rot=!explicitPan&&(explicitOrbit||orbitMode),pan=explicitPan||(!rot&&panMode);
+closeTrainActions();
+if(pan||rot)canvas.style.cursor='grabbing';
 if(e.button===0&&!e.shiftKey&&!explicitPan&&!metroVisible){const hit=pickTrainAtScreen(p,e.pointerType==='touch');if(hit){
- if(tool==='erase'&&!pan&&e.pointerType!=='touch'){remember();destroyTrain(hit);setBuilt(Math.floor(headPoint(hit).x),Math.floor(headPoint(hit).z));e.preventDefault();return;}
- drag={mode:'trainTap',trainId:hit.id,start:p,last:p,rotateOnDrag:rot,erase:tool==='erase'&&!pan};
+ if(tool==='erase'&&!pan&&!rot&&e.pointerType!=='touch'){remember();destroyTrain(hit);setBuilt(Math.floor(headPoint(hit).x),Math.floor(headPoint(hit).z));e.preventDefault();return;}
+ drag={mode:'trainTap',trainId:hit.id,start:p,last:p,rotateOnDrag:rot,erase:tool==='erase'&&!pan&&!rot};
  try{canvas.setPointerCapture(e.pointerId)}catch{} e.preventDefault();return;
 }}configureCamera();
 if(e.pointerType==='touch'&&!pan&&!rot&&footprintToolActive()){
@@ -11201,6 +11208,7 @@ drag={last:p,start:p,prev:null,mode:rot?'rotate':pan?'pan':isStraightTool()?'str
    // One-finger touch taps build on release, not down, so a second finger
    // can turn the interaction into pinch zoom without placing an object.
    if(e.pointerType==='touch')drag.touchPendingPaint=true;
+   else if(e.pointerType==='mouse'&&tool==='inspect')drag.inspectTap=true;
    else build(pos.x,pos.z);
  }
 }e.preventDefault()}
@@ -11243,7 +11251,13 @@ if(e.pointerType==='touch'){
  if(mapPinchGesture&&mapTouchPointers.size>=2){updateMapPinch();e.preventDefault();return;}
  if(mapPinchConsumed){e.preventDefault();return;}
 }
-let pos=fromScreen(p.x,p.y); hoveredTrain=pickTrainAtScreen(p); if(e.pointerType!=='touch'&&!drag)updateBuildingHover(p,pos);if(!drag&&e.pointerType!=='touch'){setFootprintPreview(pos);} if(pos&&valid(pos.x,pos.z)){cursor=pos;$('cursor').textContent=`Casilla ${pos.x+1}, ${pos.z+1} · ${read(pos.x,pos.z)||'vacía'}${hoveredTrain?' · 🚆 '+hoveredTrain.model:''}` }else cursor=null; canvas.style.cursor= hoveredTrain ? 'pointer' : (drag&&drag.mode==='pan' ? 'grabbing' : (panMode||orbitMode ? 'grab' : 'crosshair')); if(!drag)return;let dx=p.x-drag.last.x,dy=p.y-drag.last.y;
+let pos=fromScreen(p.x,p.y); hoveredTrain=pickTrainAtScreen(p); if(e.pointerType!=='touch'&&!drag)updateBuildingHover(p,pos);if(!drag&&e.pointerType!=='touch'){setFootprintPreview(pos);} if(pos&&valid(pos.x,pos.z)){cursor=pos;$('cursor').textContent=`Casilla ${pos.x+1}, ${pos.z+1} · ${read(pos.x,pos.z)||'vacía'}${hoveredTrain?' · 🚆 '+hoveredTrain.model:''}` }else cursor=null; canvas.style.cursor=drag&&['pan','rotate'].includes(drag.mode)?'grabbing':hoveredTrain?'pointer':panMode||orbitMode?'grab':'crosshair'; if(!drag)return;let dx=p.x-drag.last.x,dy=p.y-drag.last.y;
+// The inspector accepts a click, but a drag should still move the map.
+// Use the same CSS-pixel threshold as train selection.
+if(drag.inspectTap){
+ if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)<=7*W/Math.max(1,canvas.clientWidth)){e.preventDefault();return;}
+ drag.inspectTap=false;drag.mode='pan';
+}
 // In touch building/vehicle selection, swiping must move the map, never place
 // a building at the first finger-down point. Drawing tools still draw normally.
 if(e.pointerType==='touch' && drag.mode==='paint' && drag.touchPendingPaint &&
@@ -11268,11 +11282,13 @@ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove
  if(wasPinch){e.preventDefault();return;}
  if(drag?.mode==='trainTap'){const t=trainList.find(v=>v.id===drag.trainId);if(t){if(drag.erase){remember();destroyTrain(t);setBuilt(Math.floor(headPoint(t).x),Math.floor(headPoint(t).z));}else selectTrainInScene(t,{x:e.clientX,y:e.clientY});}drag=null;e.preventDefault();return;}
  if(drag?.mode==='straight'){const d=drag;drag=null;const view={pitch,yaw,distance,tx,tz};try{if(!d.start)return;remember();rc18Batch=true;if(d.free){const p=localPoint(e),cell=fromScreen(p.x,p.y);if(cell&&valid(cell.x,cell.z))rc17AppendPath(d.path,cell);rc17Construct(d);}else constructStraightDrag(d);}catch(err){console.error('Error de construcción',err);msg('No se pudo completar el trazado: '+err.message);}finally{rc18Batch=false;({pitch,yaw,distance,tx,tz}=view);service27Invalidate();progressionCache=null;road22ClearCaches();refreshBusStops();if(tool==='metroRail')refreshMetroPanel();if(['rail','tram','mono','hsr','yard','tunnel','bridge','metroRail'].includes(tool)&&!liam26RailFree)scheduleAutoTransit();stats();canvas.style.cursor=panMode?'grab':'crosshair';meshdirt=true;}return;}
+ if(drag?.inspectTap&&tool==='inspect')build(drag.prev.x,drag.prev.z);
  if(e.pointerType==='touch'&&drag?.mode==='paint'&&drag.touchPendingPaint&&drag.prev&&valid(drag.prev.x,drag.prev.z))build(drag.prev.x,drag.prev.z);
  drag=null;canvas.style.cursor=hoveredTrain?'pointer':(panMode||orbitMode?'grab':'crosshair');stats();
 });
 canvas.addEventListener('pointercancel',e=>{clearMapTouchPointer(e);drag=null;canvas.style.cursor=panMode||orbitMode?'grab':'crosshair'});
 canvas.addEventListener('lostpointercapture',e=>{
+ if(e.pointerType==='mouse'&&drag){drag=null;canvas.style.cursor=panMode||orbitMode?'grab':'crosshair';}
  if(e.pointerType==='touch'&&mapTouchPointers.has(e.pointerId)){clearMapTouchPointer(e);drag=null;}
 });canvas.addEventListener('contextmenu',e=>e.preventDefault());
 // WheelEvent does not identify the device. Small, continuous deltas and diagonal
@@ -12667,7 +12683,7 @@ try{setupBottomToolDock();createOperationsUI();setupMobileUI();setupVisualModeUI
  const init={text:false,contrast:false,motion:false,sounds:false};
  let settings={...init},step=0,activeTab='guide',lastFocus=null,audio=null,tipTimer=null;
  const steps=[
-  {title:'1. Explorar la ciudad',description:'La manito está activa al iniciar. Tocá y deslizá para mover el mapa. Deslizá dos dedos en cualquier dirección para mover el mapa. Pellizcá para cambiar el zoom y girá los dedos para rotar.',example:'Mouse o panel táctil · Botón derecho o dos dedos en el pad para mover. Botón central o Mayús y arrastre para girar. Rueda o pellizco para acercar. Tocá un tren para ver sus acciones.'},
+  {title:'1. Explorar la ciudad',description:'La manito está activa al iniciar. Tocá y deslizá para mover el mapa. Deslizá dos dedos en cualquier dirección para mover el mapa. Pellizcá para cambiar el zoom y girá los dedos para rotar.',example:'Mouse o panel táctil · Arrastrá con el izquierdo para mover y con el derecho para girar e inclinar. También podés girar con el botón central o Mayús + izquierdo. Al construir, Alt + izquierdo mueve el mapa. La rueda o el pellizco cambian el zoom. Un clic sobre un tren abre sus acciones.'},
   {title:'2. Conducir un tren',description:'Tocá «🚆 Tren» para elegir una formación y conducir. Podés acelerar, frenar, cambiar de sentido y volver al control automático.',example:'🚆 Tren → Elegir formación → 🎮 Conducir. Las señales ayudan a circular; una maniobra peligrosa puede provocar accidentes.'},
   {title:'3. Construir sin borrar edificios',description:'Abrí una categoría de la barra inferior y seleccioná una herramienta. Si elegís un edificio grande, primero ubicá su parcela y confirmá.',example:'🏘️ Edificios · 🛤️ Vías · 🏥 Servicios · 🌳 Terreno. Las calles no sustituyen edificios. Volvé a ✋ para explorar sin construir.'},
   {title:'4. Elegir cómo jugar',description:'En la mini ciudad ferroviaria podés jugar libremente con trenes sin crisis urbanas. En la ciudad con desafíos, los objetivos consideran movilidad, cuidados y territorio.',example:'📊 Estadísticas → Caminos de desarrollo · 📊 Servicios públicos · ◫ Info para ver u ocultar indicadores · ▧ Mapa para abrir el minimapa.'}

@@ -124,9 +124,12 @@ async function run(name,fn){
    }
    const layout=await page.evaluate(()=>{
     const ids=['timeToggle','rc17Iso','rc17Top','mobileZoomIn','mobileZoomOut'];
-    return {overflow:document.documentElement.scrollWidth>innerWidth+2,buttons:ids.map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return{id,x:r.x,y:r.y,w:r.width,h:r.height,visible:r.width>0&&r.height>0,onScreen:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1};})};
+    const tip=document.getElementById('liam30Tip').getBoundingClientRect(),labels=document.getElementById('toggleLabels').getBoundingClientRect();
+    const tipOverlap=tip.width>0&&labels.width>0&&tip.left<labels.right&&tip.right>labels.left&&tip.bottom>labels.top&&tip.top<labels.bottom;
+    return {tipVisible:tip.width>0,tipOverlap,overflow:document.documentElement.scrollWidth>innerWidth+2,buttons:ids.map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return{id,x:r.x,y:r.y,w:r.width,h:r.height,visible:r.width>0&&r.height>0,onScreen:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1};})};
    });
    assert(!layout.overflow,'horizontal page overflow');
+   assert(!layout.tipOverlap,'welcome tip overlaps labels control');
    for(const b of layout.buttons.filter(x=>x.visible))assert(b.onScreen,`${b.id} outside viewport`);
    await page.bringToFront();
    assert.equal(errors.length,0,errors.join('; '));
