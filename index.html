@@ -7465,6 +7465,8 @@ function railDeckProfile(){
  // At most one central bearing per span. Also keep the inside of a bend clear.
  const piers=new Set();
  for(const p of [...nodes.values()].sort((a,b)=>a.x-b.x||a.z-b.z)){
+  p.eastWest=nodes.has(key(p.x-1,p.z))||nodes.has(key(p.x+1,p.z));
+  p.northSouth=nodes.has(key(p.x,p.z-1))||nodes.has(key(p.x,p.z+1));
   if(p.under||p.rise<.68)continue;
   let free=true;
   for(let dx=-3;dx<=3&&free;dx++)for(let dz=-3;dz<=3;dz++)
@@ -7485,14 +7487,13 @@ function railDeckY(p,dx,dz){
  };
  const ax=Math.min(.5,Math.abs(dx)),az=Math.min(.5,Math.abs(dz));
  const ex=Math.sign(dx),ez=Math.sign(dz);
+ // A straight deck is level across its width, even at a ramp end.
+ if(p.eastWest&&!p.northSouth)return center+2*ax*adjacent(ex,0);
+ if(p.northSouth&&!p.eastWest)return center+2*az*adjacent(0,ez);
+ if(!p.eastWest&&!p.northSouth)return center;
  const sx=ax&&railDeckAt(cx+ex,cz),sz=az&&railDeckAt(cx,cz+ez);
- if(sx&&!sz)return center+2*ax*adjacent(ex,0);
- if(sz&&!sx)return center+2*az*adjacent(0,ez);
- if(!sx&&!sz){
-  if(railDeckAt(cx-ex,cz))return center+2*ax*adjacent(ex,0);
-  if(railDeckAt(cx,cz-ez))return center+2*az*adjacent(0,ez);
- }
- return center+(ax>=az?2*ax*adjacent(ex,0):2*az*adjacent(0,ez));
+ if(!sx&&!sz)return center;
+ return center+(sx&&(!sz||ax>=az)?2*ax*adjacent(ex,0):2*az*adjacent(0,ez));
 }
 function railSurfaceY(x,z){
  const i=Math.floor(x),j=Math.floor(z),p=railDeckAt(i,j);
@@ -11268,8 +11269,10 @@ function cameraScrollIsPad(e,mode,dx,dy){
  const now=performance.now(),interval=now-wheelBurst.time,n=Math.abs(dy);
  const horizontal=Math.abs(dx)>.02;
  const stepped=mode!==0||n>0&&(n%100===0||n%120===0);
+ // Chromium may report 120 legacy ticks even for a tiny precision-pad
+ // delta. Use the actual pixel value for fine motion, not that fallback.
  const legacy=Math.abs(e.wheelDeltaY||0);
- const hasWheelStep=legacy>=120&&legacy%120===0&&Math.abs(legacy-3*n)>.1;
+ const hasWheelStep=n>=32&&legacy>=120&&legacy%120===0&&Math.abs(legacy-3*n)>.1;
  const continuous=interval<165&&wheelBurst.pad&&
     (n<36||interval<42&&n<110&&n!==wheelBurst.last);
  const pad=horizontal||(!stepped&&!hasWheelStep&&(n<32||continuous));
@@ -11972,7 +11975,7 @@ function openMobileDrawer(section=null){closeTrainActions();
  document.body.classList.remove('mobile-hud-open');
  $('mobileTrain').setAttribute('aria-pressed','false');
  if(section){
-  const entry=[...$('mobileDrawerContent').querySelectorAll('details')].find(d=>d.dataset.section.includes(section));
+  const entry=[...$('mobileDrawerContent').querySelectorAll('details[data-section]')].find(d=>d.dataset.section.includes(section));
   if(entry){entry.open=true;entry.scrollIntoView({block:'nearest'});}
  }
 }
@@ -12343,7 +12346,7 @@ if(new URLSearchParams(location.search).has('liam_qa')||window.__LIAM_TEST_MODE_
    const n=railDeckAt(x,z),u=x+.5,v=z+.5;
    return {x,z,road:fireRoadAt(x,z),base:read(x,z),top:overlayAt(x,z),gate:levelCrossingAt(x,z),
     under:n?.under,pier:n?.pier,rise:n?.rise,carY:trainBaseY('roca_csr',u,v),grade:trainGrade('roca_csr',{x:u,z:v,angle:0}),
-    left:railSurfaceY(u-.4999,v),right:railSurfaceY(u+.4999,v)};
+    left:railSurfaceY(u-.4999,v),right:railSurfaceY(u+.4999,v),north:railSurfaceY(u,v-.4999),south:railSurfaceY(u,v+.4999)};
   },
   response25:(ms=0)=>{
    for(let i=0;i<Math.min(ms,300000);i+=200)updateEmergencies(Math.min(200,ms-i));

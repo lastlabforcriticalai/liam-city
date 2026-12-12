@@ -41,6 +41,7 @@ module.exports=async function verify25({scene,fixture,browserName,output}){
  await scene('emergency/request-before-station',async page=>{
   await page.evaluate(()=>{
    const api=window.__liam31Bridge,s=api.exportSource().value;
+   s.vehicles=[];s.plots=[];s.elev=[];s.overpasses=[];s.busLines=[];s.groundCrossings=[];s.stationTrackTiles=[];
    s.world=[['500,499','road'],['501,499','road'],['502,499','road'],['503,499','road']];
    s.incidents=[{id:1,kind:'building',x:503.5,z:498.5,stage:'burning',elapsed:0,fireActive:true,label:'Casa'}];
    s.nextIncidentId=2;api.importPayload(s);document.querySelector('#timeToggle').click();
@@ -52,12 +53,12 @@ module.exports=async function verify25({scene,fixture,browserName,output}){
    const q=window.__liamQA;q.build('fire',500,498);return q.response25(2400)[0];
   });
   assert.equal(result.stage,'enroute');assert(result.trucks.length);return result;
- },{viewport:{width:390,height:844},hasTouch:true},'empty');
+ },{viewport:{width:390,height:844},hasTouch:true});
  await scene('bridge/street-first-rail-first-and-train',async page=>{
   const r=await page.evaluate(()=>{
    const q=window.__liamQA,api=window.__liam31Bridge,s=api.exportSource().value;
-   s.world=[];s.plots=[];s.elev=[];s.overpasses=[];s.groundCrossings=[];s.stationTrackTiles=[];
-   s.vehicles=[{...s.vehicles[0],id:1,status:'paused',progress:15,cars:3,autoService:false,
+   s.world=[['480,480','park']];s.busLines=[];s.plots=[];s.elev=[];s.overpasses=[];s.groundCrossings=[];s.stationTrackTiles=[];
+   s.vehicles=[{...s.vehicles[0],id:1,type:'roca_csr',status:'paused',progress:15,cars:3,autoService:false,
     route:Array.from({length:29},(_,i)=>[486+i,500]),origin:'486,500',destination:'514,500',speed:.0008}];
    api.importPayload(s);document.querySelector('#timeToggle').click();
    for(let i=493;i<=507;i++)q.build('road',497,i);
@@ -68,7 +69,7 @@ module.exports=async function verify25({scene,fixture,browserName,output}){
    q.build('rail',519,501);q.build('road',519,501);
    q.setLightPreset('day');q.step23SetCamera({tx:500.5,tz:500.5,yaw:-.32,pitch:.34,distance:18});q.forceDraw();
    const profile=Array.from({length:29},(_,i)=>q.bridge25(486+i,500));
-   const r={profile,normal:q.bridge25(519,501),vertical:q.bridge25(516,500),picks:q.scene23().picks.length};
+   const r={profile,verticalRamp:Array.from({length:19},(_,i)=>q.bridge25(516,491+i)),normal:q.bridge25(519,501),vertical:q.bridge25(516,500),picks:q.scene23().picks.length};
    if(!q.save()||!q.load())throw Error('bridge save failed');
    q.forceDraw();r.loaded=q.bridge25(497,500);return r;
   });
@@ -80,6 +81,10 @@ module.exports=async function verify25({scene,fixture,browserName,output}){
   assert(p[3].rise<.1&&p[25].rise<.1&&p[5].grade>0&&p[22].grade<0);
   assert(r.picks>0&&p[11].carY>1.65);
   for(let i=1;i<p.length;i++)assert(Math.abs(p[i-1].right-p[i].left)<.002,JSON.stringify([p[i-1],p[i]]));
+  for(const [i,t] of r.verticalRamp.entries()){
+   if(i)assert(Math.abs(r.verticalRamp[i-1].south-t.north)<.002,JSON.stringify([r.verticalRamp[i-1],t]));
+   assert(Math.abs(t.left-t.right)<.002);
+  }
   const piers=p.filter(c=>c.pier).map(c=>c.x);
   assert(piers.length>=2&&piers.every((x,i)=>!i||x-piers[i-1]>=4));
   await shot(page,'puente');
