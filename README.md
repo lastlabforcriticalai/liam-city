@@ -1,6 +1,6 @@
 # Liam City
 
-Simulación ferroviaria y urbana de **LAST Lab**. RC25 permite trazar un puente ferroviario sobre la calle, construir la red de subte paso a paso y consultar la respuesta de los bomberos sin salir del mapa.
+Simulación ferroviaria y urbana de **LAST Lab**. En RC26 podés recorrer la ciudad con los dos botones del mouse y usar la rueda para cambiar el zoom.
 
 **[▶ Abrir Liam City](https://lastlabforcriticalai.github.io/liam-city/)** · [Pruebas y capturas](docs/QA.md)
 
@@ -10,9 +10,13 @@ En automático, el juego interpreta los pasos de rueda como zoom y los movimient
 
 | Acción | Mouse | Pad de laptop | Pantalla táctil |
 | --- | --- | --- | --- |
-| Mover el mapa | Arrastrar con el botón derecho | Deslizar dos dedos en vertical, horizontal o diagonal | Arrastrar con un dedo en navegación o deslizar dos dedos juntos |
-| Girar la cámara | Arrastrar con el botón central o con Mayús y el izquierdo | Mayús y dos dedos, o Mayús y arrastre | Girar dos dedos |
+| Mover el mapa | Arrastrar con el izquierdo. Al construir, Alt + arrastre izquierdo | Deslizar dos dedos en vertical, horizontal o diagonal | Arrastrar con un dedo en navegación o deslizar dos dedos juntos |
+| Girar e inclinar la cámara 3D | Arrastrar con el derecho. También funciona el central o Mayús + izquierdo | Mayús y dos dedos, o Mayús y arrastre | Girar dos dedos |
 | Acercar o alejar | Rueda | Pellizcar | Pellizcar |
+
+Al iniciar o cargar una ciudad, arrastrá con el botón izquierdo para mover el mapa. Con el derecho, mové el mouse hacia los lados para girar y hacia arriba o abajo para inclinar. Al soltar, se conserva la herramienta que tenías seleccionada. Podés seguir usando la manito o el botón de giro en pantalla.
+
+Con una herramienta de construcción elegida, el izquierdo sirve para colocar o trazar. Si querés mover el mapa sin perder la herramienta, mantené Alt mientras arrastrás con el izquierdo.
 
 Al hacer clic o tocar un vagón aparecen los mandos para conducir, preparar un choque o ir a un playón conectado. La rueda horizontal desplaza el mapa hacia los costados. Si el mouse transmite botones laterales al navegador, podés activarlos en **Cámara y velocidad** para alejar con el trasero y acercar con el delantero. La elección queda guardada en el dispositivo.
 

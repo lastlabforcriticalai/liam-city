@@ -1,5 +1,12 @@
 # Historial
 
+## 1.0.0-rc.26
+
+- Al navegar se arrastra con el izquierdo para desplazar el mapa y con el derecho para girar e inclinar la vista 3D. El giro funciona también mientras está seleccionada una herramienta de construcción.
+- Un clic sobre un tren abre sus mandos. Arrastrar sobre el tren permite navegar. Al inspeccionar, se distingue entre un clic para consultar la casilla y un arrastre para recorrer el mapa.
+- Se conservan el arrastre central para girar, Alt + izquierdo para mover, la rueda, los gestos de pad y pantalla táctil, y los botones de cámara.
+- La guía y los textos de los controles explican la función de cada botón. En pantallas angostas se separa el aviso inicial de la opción para mostrar las etiquetas.
+
 ## 1.0.0-rc.25
 
 - El puente ferroviario conserva la calle o avenida debajo, independientemente del orden de construcción. Los apoyos se separan por un mínimo de cuatro casillas y dejan la calzada libre. Los trenes suben y bajan con la vía.

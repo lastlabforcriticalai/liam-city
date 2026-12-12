@@ -1,5 +1,29 @@
 # Verificación de Liam City
 
+## RC26 · Mover el mapa y girar la cámara con el mouse
+
+El 12 de diciembre de 2026 se verificaron **135 de 135 casos** antes de publicar [RC26](https://github.com/lastlabforcriticalai/liam-city/commit/0779713563b707c8acc3bfa0a8e4f1da7893afde). Los [resultados por entorno](qa/rc26-summary.json) corresponden a la [prueba de la rama de revisión](https://github.com/lastlabforcriticalai/liam-city/actions/runs/48979502706).
+
+| Entorno | Casos aprobados | Qué se probó |
+| --- | ---: | --- |
+| Chromium en Linux | 45 | 22 de juego y PWA, 23 de interacción y simulación |
+| Firefox en Linux | 44 | 22 de juego y PWA, 22 de interacción y simulación |
+| WebKit en Linux | 44 | 22 de juego y PWA, 22 de interacción y simulación |
+| Edge en Windows | 1 | Mouse, gestos de pad, menús y preferencias |
+| Chrome en macOS 15 | 1 | Mouse, gestos de pad, menús y preferencias |
+
+En las cuatro modalidades, el arrastre izquierdo desplazó el mapa sin cambiar el ángulo. El derecho giró e inclinó la vista 3D sin mover su centro. La cámara se detuvo al soltar el botón. También se probaron los dos botones de cámara en pantalla.
+
+Con la vía seleccionada, el arrastre derecho y Alt + arrastre izquierdo permitieron navegar sin modificar el terreno. Después se construyeron cinco casillas de vía con el izquierdo. En Mini ciudad ferroviaria, arrastrar desde el tren 2 movió el mapa y un [clic sobre el tren](qa/rc26-tren.png) abrió sus acciones.
+
+Los tres motores de Linux abrieron cada modalidad en cinco tamaños. En las 44 comprobaciones con el aviso de ayuda visible, el aviso dejó libre el control de etiquetas. Ver las capturas en [celular vertical](qa/rc26-celular.png) y [celular horizontal](qa/rc26-horizontal.png).
+
+La [prueba en la dirección pública](https://github.com/lastlabforcriticalai/liam-city/actions/runs/48981674131) confirmó que [Liam City](https://lastlabforcriticalai.github.io/liam-city/) sirvió por HTTPS el mismo HTML que se probó. Se instaló la aplicación en un perfil descartable de Chromium y se reabrió la partida de 8 trenes en una ventana independiente sin conexión. El [informe de instalación](qa/rc26-published.json) registra la versión y la huella del archivo. Las pruebas de actualización también comprobaron que se conserva la partida y se rechaza una descarga incompleta.
+
+En el [primer intento de controles de WebKit](https://github.com/lastlabforcriticalai/liam-city/actions/runs/48979502706/job/150648700469), 13 pruebas excedieron los 20 segundos al pulsar Pausa. Las 13 capturas mostraban el botón Reanudar. Se repitió [el grupo completo](https://github.com/lastlabforcriticalai/liam-city/actions/runs/48979502706/job/150653195627) con el mismo código y el mismo límite. Los 22 casos pasaron. Los totales de la tabla cuentan cada caso una sola vez.
+
+Los eventos de entrada se automatizaron en navegadores reales. Quedan pendientes las pruebas con mouse y pad físicos y con dispositivos móviles reales. El giro y la inclinación corresponden a la vista 3D. El plano de respaldo 2D mantiene su orientación.
+
 ## RC25 · Puentes, subte, bomberos y cámara
 
 El 12 de diciembre de 2026 se publicó la [versión probada](https://github.com/lastlabforcriticalai/liam-city/commit/bc109142a31020c0029850a3eef50d80c3f10ad1) en [Liam City](https://lastlabforcriticalai.github.io/liam-city/). La [ejecución previa](https://github.com/lastlabforcriticalai/liam-city/actions/runs/48974683964) aprobó **123 de 123 casos**. El [registro por entorno](qa/rc25-summary.json) incluye la huella del HTML verificado.
