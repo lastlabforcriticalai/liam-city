@@ -1,24 +1,49 @@
 # Liam City
 
-Simulación ferroviaria y urbana de **LAST Lab**. En RC24, la Estatua de la Libertad y el Cristo Redentor tienen modelos en 3D en Clásico y Diorama. Las ciudades guardadas muestran las nuevas figuras en las parcelas que ya ocupaban.
+Simulación ferroviaria y urbana de **LAST Lab**. RC25 permite trazar un puente ferroviario sobre la calle, construir la red de subte paso a paso y consultar la respuesta de los bomberos sin salir del mapa.
 
-Jugar: **https://lastlabforcriticalai.github.io/liam-city/**. El estado verificado de publicación se documenta en [docs/QA.md](docs/QA.md).
+**[▶ Abrir Liam City](https://lastlabforcriticalai.github.io/liam-city/)** · [Pruebas y capturas](docs/QA.md)
 
 ## Controles
 
+En automático, el juego interpreta los pasos de rueda como zoom y los movimientos finos del pad como desplazamiento. Si tu navegador los confunde, en **Menú → Cámara y velocidad → Mouse y panel táctil** elegí **Mouse · rueda para zoom** o **Pad · dos dedos para mover**. **Ctrl + rueda** también permite cambiar el zoom.
+
 | Acción | Mouse | Pad de laptop | Pantalla táctil |
 | --- | --- | --- | --- |
-| Mover el mapa | Arrastrar con el botón derecho | Deslizar dos dedos en vertical, horizontal o diagonal | Arrastrar con un dedo en navegación |
+| Mover el mapa | Arrastrar con el botón derecho | Deslizar dos dedos en vertical, horizontal o diagonal | Arrastrar con un dedo en navegación o deslizar dos dedos juntos |
 | Girar la cámara | Arrastrar con el botón central o con Mayús y el izquierdo | Mayús y dos dedos, o Mayús y arrastre | Girar dos dedos |
 | Acercar o alejar | Rueda | Pellizcar | Pellizcar |
 
-Al hacer clic o tocar un vagón aparecen los mandos para conducir, preparar un choque o ir a un playón conectado. En **Menú → Cámara y velocidad → Mouse y panel táctil** podés elegir Automático, Panel táctil o Mouse. La rueda horizontal desplaza el mapa hacia los costados. Si el mouse transmite botones laterales al navegador, podés activarlos en ese menú para alejar con el trasero y acercar con el delantero. La elección queda guardada en el dispositivo.
+Al hacer clic o tocar un vagón aparecen los mandos para conducir, preparar un choque o ir a un playón conectado. La rueda horizontal desplaza el mapa hacia los costados. Si el mouse transmite botones laterales al navegador, podés activarlos en **Cámara y velocidad** para alejar con el trasero y acercar con el delantero. La elección queda guardada en el dispositivo.
 
 La fachada de cada edificio nuevo mira hacia la calle que ya bordea su parcela. En una esquina se elige el lado con mayor frente a la calle. Al construir una casa primero, conserva su orientación inicial aunque después se agreguen calles.
 
 Para construir las esculturas, abrí **Terreno** en la barra inferior. En Diorama, acercá la cámara para ver los detalles. Si el navegador usa el motor de respaldo 2D, el mapa muestra miniaturas de las mismas esculturas. [Capturas y pruebas de RC24](docs/QA.md) · [Modelos y créditos](docs/SCULPTURES.md).
 
+## Puentes ferroviarios
+
+En **Vías → Puente ferroviario**, trazá el puente de un lado al otro de la calle. También podés construir la calle después del puente. Dejá unas seis casillas de vía recta a cada lado del cruce para que las pendientes sean suaves. El tren acompaña la altura de los rieles. Para cruzar a nivel con barreras, usá **Vía ferroviaria**.
+
+## Subte
+
+Abrí **Vista subte** o entrá desde **Vías → Vías de subte con túnel**. En las pantallas angostas, **Vista subte** está dentro de **Vistas**. La construcción se habilita en el nivel 2 y está disponible desde el inicio en Mini ciudad ferroviaria.
+
+| Paso | Qué hacer | Costo en el juego |
+| --- | --- | --- |
+| 1 Vías | Arrastrá sobre el plano. Podés pasar por debajo de una calle. Cada tramo incluye el túnel. | $34 por casilla |
+| 2 Estación | Colocá dos estaciones sobre el trayecto. El recorrido tiene que ocupar al menos tres casillas. | $260 por estación |
+| 3 Entrada | Para cada estación, tocá una casilla dorada libre junto a una calle. Así los pasajeros llegan al andén. | $90 por entrada |
+| 4 Línea | Elegí el origen y el destino, y tocá **Crear línea de subte**. | Sin cargo adicional |
+
+El plano muestra la línea en color y los trenes en movimiento. Si el reloj está en pausa, tocá **Reanudar**. Pulsá **×** para volver a la superficie. Para quitar un tramo sin demoler la calle, usá **Inspeccionar** y después **Menú → Subterráneos → Retirar túnel marcado**.
+
+## Bomberos
+
+Tocá **Llamar bomberos** o **Atender alertas** una vez. El cartel muestra cuántas autobombas salieron y si quedan pedidos en espera. Tocá el cartel para ver el operativo. Si falta un cuartel con calle o acceso libre, el juego vuelve a intentar el envío cuando cambia la situación. Si las autobombas están ocupadas, salen al quedar disponibles. La pausa detiene el movimiento y conserva el pedido.
+
 ## Jugar e instalar
+
+Para actualizar, guardá tu ciudad y elegí **Actualizar y reiniciar** cuando el botón aparezca en la portada. Conservá los datos del sitio para mantener tus partidas.
 
 Abrir la dirección web con conexión la primera vez. Esperar el mensaje **«Lista para jugar sin conexión»** en la portada antes de desconectarse.
 

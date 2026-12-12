@@ -1,5 +1,44 @@
 # Verificación de Liam City
 
+## RC25 · Puentes, subte, bomberos y cámara
+
+El 12 de diciembre de 2026 se publicó la [versión probada](https://github.com/lastlabforcriticalai/liam-city/commit/bc109142a31020c0029850a3eef50d80c3f10ad1) en [Liam City](https://lastlabforcriticalai.github.io/liam-city/). La [ejecución previa](https://github.com/lastlabforcriticalai/liam-city/actions/runs/48974683964) aprobó **123 de 123 casos**. El [registro por entorno](qa/rc25-summary.json) incluye la huella del HTML verificado.
+
+| Entorno de prueba | Casos aprobados | Alcance |
+| --- | ---: | --- |
+| Chromium en Linux | 41 | 22 de juego y PWA, 19 de interacción y simulación |
+| Firefox en Linux | 40 | 22 de juego y PWA, 18 de interacción y simulación |
+| WebKit en Linux | 40 | 22 de juego y PWA, 18 de interacción y simulación |
+| Edge en Windows | 1 | Menús, controles de cámara y preferencias guardadas |
+| Chrome en macOS 15 | 1 | Menús, controles de cámara y preferencias guardadas |
+
+En cada motor de Linux se abrieron las cuatro modalidades en cinco tamaños. Se comprobó la construcción, el movimiento de cámara, el guardado y la recuperación. Las pruebas de actualización rechazaron una descarga incompleta y conservaron la ciudad al activar una versión nueva.
+
+### Cambios comprobados en el juego
+
+- **Puentes ferroviarios.** Se construyó la calle antes de la vía y una avenida después. Se comprobó la altura del tren en el tablero, la continuidad de las rampas en ambos ejes, la separación de los cinco apoyos y la ausencia de pilares y barreras sobre las calzadas. Un paso a nivel independiente conservó su barrera. La prueba volvió a cargar la ciudad guardada.
+- **Subte.** Las herramientas se usaron desde la pantalla de juego para trazar nueve casillas bajo una calle, construir dos estaciones con sus entradas y crear una línea. Se midió el avance de un tren y se volvió a abrir la ciudad en el plano subterráneo. Se hizo en WebGL y en el mapa de respaldo Canvas 2D.
+- **Alertas.** Con un cuartel y dos siniestros, salieron dos autobombas y el segundo pedido quedó en espera. Se abrió el detalle del operativo, se guardó y se recuperó la ciudad. La siguiente salida ocurrió al liberarse los recursos. En otra ciudad se solicitó ayuda antes de construir el cuartel y se comprobó la salida sin repetir el pedido.
+- **Cámara.** Se probaron ocho desplazamientos de rueda de distinta magnitud, eventos por líneas, pellizcos, barridos horizontales, verticales y diagonales, y un barrido que aceleraba. Chromium también recibió gestos multitáctiles simulados sobre el mapa.
+
+| Tren sobre calle y avenida | Casillas disponibles para entradas de subte |
+| --- | --- |
+| ![Puente con rampas y apoyos espaciados](qa/rc25-puente.png) | ![Entradas posibles junto a dos estaciones](qa/rc25-entradas.png) |
+| [Plano de la línea activa en 3D](qa/rc25-subte.png) | [Plano en el mapa de respaldo 2D](qa/rc25-subte-2d.png) |
+| [Dos autobombas en camino y un pedido en espera](qa/rc25-alertas.png) | [Controles y pasos para construir](../README.md) |
+
+### Comprobación adicional de puentes
+
+El [control de geometría](qa/rc25-geometry.cjs) es independiente de los 123 casos de navegador. Se ejecuta con `node docs/qa/rc25-geometry.cjs` desde la raíz de RC25. Verificó 24.492 uniones entre casillas en 644 trazados sintéticos rectos sobre terreno plano. De ellos, 408 reproducían disposiciones de capas de versiones anteriores. Este control usa datos generados y no implica que se haya abierto una partida personal.
+
+### Instalación desde la dirección pública
+
+La [prueba de publicación](https://github.com/lastlabforcriticalai/liam-city/actions/runs/48975456718) verificó el HTML servido por HTTPS contra la huella de la rama probada e instaló la PWA en un perfil descartable de Chromium en Linux. La aplicación se abrió en ventana independiente y guardó una Mini ciudad ferroviaria con ocho trenes. Se cerró la ventana, se desconectó el perfil y se volvió a abrir la partida con los ocho trenes en la aplicación instalada. [Informe público de instalación](qa/rc25-published.json).
+
+En una sesión adicional de Chrome en la nube, la portada pública mostró «RC25 · Lista para jugar sin conexión». En esa sesión se activó el respaldo 2D. La aplicación instalada en la prueba de publicación funcionó con WebGL.
+
+Las pantallas de celular y tablet, los contactos táctiles y las entradas de pad y mouse se emularon. Queda pendiente el uso con dispositivos físicos y Safari de Apple. Los [límites conocidos](ISSUES.md) incluyen puentes en terreno irregular y operativos con muchas emergencias.
+
 ## RC24 · Estatua de la Libertad y Cristo Redentor
 
 El 10 de diciembre de 2026 se publicó la [versión probada](https://github.com/lastlabforcriticalai/liam-city/commit/b2108778cef77a933f3bf5651d6549aa2b08ecdd) en [Liam City](https://lastlabforcriticalai.github.io/liam-city/). La [batería previa a la publicación](https://github.com/lastlabforcriticalai/liam-city/actions/runs/47933625695) aprobó **108 de 108 casos**. El [registro por entorno](qa/rc24-summary.json) conserva la huella del HTML y los resultados.

@@ -1,0 +1,56 @@
+{
+  "url": "https://lastlabforcriticalai.github.io/liam-city/",
+  "version": "1.0.0-rc.25",
+  "started": "2026-12-12T12:41:59.459Z",
+  "passed": true,
+  "https": true,
+  "finalUrl": "https://lastlabforcriticalai.github.io/liam-city/",
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "7e07483f96249b892baca06d6b66e36899ea9c6ad48c387de87fb3065a733bd3",
+  "appIdentity": {
+    "backgroundColor": "rgba(13,24,33,1)",
+    "description": "Diorama ferroviario y simulación urbana de LAST Lab. Cuatro modalidades, construcción y conducción de trenes.",
+    "display": "kStandalone",
+    "icons": [
+      {
+        "url": "https://lastlabforcriticalai.github.io/liam-city/icon-192.png",
+        "sizes": "192x192",
+        "type": "image/png"
+      },
+      {
+        "url": "https://lastlabforcriticalai.github.io/liam-city/icon-512.png",
+        "sizes": "512x512",
+        "type": "image/png"
+      }
+    ],
+    "id": "https://lastlabforcriticalai.github.io/liam-city/",
+    "name": "Liam City – Trenes y Ciudades",
+    "orientation": "ANY",
+    "preferRelatedApplications": false,
+    "scope": "https://lastlabforcriticalai.github.io/liam-city/",
+    "startUrl": "https://lastlabforcriticalai.github.io/liam-city/",
+    "themeColor": "rgba(19,45,54,1)"
+  },
+  "installability": {
+    "installabilityErrors": []
+  },
+  "installMethod": "current-page",
+  "installed": true,
+  "osState": {
+    "badgeCount": 0,
+    "fileHandlers": []
+  },
+  "online": {
+    "trains": 8,
+    "renderer": "WebGL"
+  },
+  "offline": {
+    "trains": 8,
+    "online": false,
+    "standalone": true
+  },
+  "finished": "2026-12-12T12:42:10.482Z",
+  "source_commit": "bc109142a31020c0029850a3eef50d80c3f10ad1",
+  "workflow_run": 48975456718,
+  "workflow_url": "https://github.com/lastlabforcriticalai/liam-city/actions/runs/48975456718"
+}

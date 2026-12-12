@@ -1,5 +1,14 @@
 # Historial
 
+## 1.0.0-rc.25
+
+- El puente ferroviario conserva la calle o avenida debajo, independientemente del orden de construcción. Los apoyos se separan por un mínimo de cuatro casillas y dejan la calzada libre. Los trenes suben y bajan con la vía.
+- Las partidas anteriores recuperan cruces a nivel guardados entre tramos elevados cuando la continuidad del puente se puede identificar. Los pasos a nivel independientes conservan las barreras.
+- La vista de subte presenta cuatro pasos y marca en dorado los lugares disponibles para las entradas. El plano funciona en WebGL y en el mapa de respaldo 2D. El botón de línea abre el formulario de origen y destino.
+- Una llamada de emergencia puede quedar en espera si faltan recursos o acceso. El pedido se guarda con la ciudad, se reintenta automáticamente y permite consultar el operativo en curso.
+- La rueda y el pellizco acercan o alejan. Dos dedos desplazan el mapa en ambos ejes. Se conservan las preferencias de cámara y los botones en pantalla.
+- Actualización de la PWA en la misma dirección, con verificación de partidas guardadas y disponibilidad sin conexión.
+
 ## 1.0.0-rc.24
 
 - La Estatua de la Libertad y el Cristo Redentor tienen modelos escultóricos en Clásico y Diorama. La calidad de dibujo regula el detalle del rostro, el manto y los atributos de cada figura.
