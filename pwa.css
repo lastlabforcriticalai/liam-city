@@ -1,3 +1,6 @@
 .pwa-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:7px 10px;flex:none;background:#122d36;border-top:1px solid #344e55;color:#c1dbd4;font-size:11px;line-height:1.35;text-align:center}
 .pwa-tools button{font:inherit;border:1px solid #81b5a5;border-radius:8px;padding:8px 10px;min-height:36px;background:#245e56;color:#fff;cursor:pointer}
 .pwa-tools [hidden]{display:none!important}
+
+.pwa-tools:has(#pwaUpdate:not([hidden])){background:#153b42;border-color:#efc46e}
+.pwa-tools #pwaUpdate{background:#ffcf72;color:#18332e;border-color:#ffe7b1;font-weight:800;padding-inline:14px}
