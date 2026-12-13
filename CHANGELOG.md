@@ -1,5 +1,15 @@
 # Historial
 
+## 1.0.0-rc.27
+
+- Se puede tomar el mando en el playón o dar la orden de circular aun con la vía ocupada. La salida normal del servicio automático conserva su espera por vía libre.
+- Los íconos junto al tren y el panel de conducción permiten dar las mismas órdenes. Los controles se reacomodan en celular horizontal y la ayuda inicial deja espacio al panel. Se reforzó el contraste de los selectores cerrados en WebKit.
+- Accidentar tren también prepara una salida desde el playón. El control de colisiones considera las formaciones remolcadas. La falta de riel bajo la locomotora o un vagón puede provocar un descarrilamiento en cualquiera de los dos sentidos.
+- Mandos permite conducir autos, colectivos, subtes y embarcaciones en sus recorridos, además de regular el avance de las dotaciones de bomberos y grúas en traslado.
+- Elevar y bajar fijan una sola altura para toda la pasada. Se puede elegir el ancho de la superficie.
+- El clic secundario activa y desactiva el giro. El arrastre secundario gira e inclina mientras se mantiene pulsado.
+- La PWA espera que se active la actualización aceptada antes de reiniciar. Se conservan los espacios de guardado.
+
 ## 1.0.0-rc.26
 
 - Al navegar se arrastra con el izquierdo para desplazar el mapa y con el derecho para girar e inclinar la vista 3D. El giro funciona también mientras está seleccionada una herramienta de construcción.

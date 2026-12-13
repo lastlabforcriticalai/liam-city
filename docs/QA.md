@@ -1,5 +1,56 @@
 # Verificación de Liam City
 
+## RC27 · Salida del playón, conducción y terreno
+
+La [versión probada](https://github.com/lastlabforcriticalai/liam-city/commit/20ff4da35a7af21c9cce23e2420bedaf0a43adca) superó **159 de 159 casos** en la [rama de revisión](https://github.com/lastlabforcriticalai/liam-city/actions/runs/49072315168). El [registro por entorno](qa/rc27-summary.json) incluye los casos, los resultados de los mandos y la huella del juego. Cada caso cuenta una vez por entorno.
+
+| Entorno | Casos aprobados | Alcance |
+| --- | ---: | --- |
+| Chromium en Linux | 53 | 22 de juego y PWA, 31 de interacción y simulación |
+| Firefox en Linux | 52 | 22 de juego y PWA, 30 de interacción y simulación |
+| WebKit en Linux | 52 | 22 de juego y PWA, 30 de interacción y simulación |
+| Edge en Windows | 1 | Cámara, menús y preferencias de entrada |
+| Chrome en macOS 15 | 1 | Cámara, menús y preferencias de entrada |
+
+Los tres motores en Linux abrieron las cuatro modalidades a 1366 × 900, 390 × 844, 844 × 390, 768 × 1024 y 1024 × 768. Se verificaron construcción de calles y vías, cámara, reloj, guardado y carga. Los casos específicos de circulación y emergencias usan Mini ciudad ferroviaria con vías y trenes preparados para reproducir cada maniobra.
+
+### Cómo repetir los casos principales
+
+1. En Mini ciudad, tocá un vagón del playón. Aparecen doce acciones y el cierre. Con salida despejada, **Conducir tren** permitió tomar el mando del tren 6. Se comprobó que se puede detener y volver a acelerar en celular horizontal después de seleccionarlo en vertical. Con salida ocupada, **Poner en circulación** permitió iniciar la maniobra.
+2. Con dos formaciones en el mismo recorrido, **Accidentar tren** sacó la 3 del playón y registró un choque con la 6. Un segundo ensayo registró el contacto de la 2 con la 3 remolcada. Se comprobaron también marcha atrás, vías paralelas y respuesta de los bomberos.
+3. Cortá la vía por delante con **Demoler**. La locomotora descarriló al llegar al corte. El ensayo se repitió retirando el riel bajo el segundo vagón mediante la simulación. Reconstruir la vía antes de la llegada permitió continuar. Si apuntás directamente al vehículo con **Demoler**, se mantiene la opción de retirar la formación.
+4. En **Mandos → Otros vehículos** se comprobaron detención, aceleración, frenado y devolución al automático con auto, colectivo, lancha, subte, bomberos y grúa. Las unidades siguen el recorrido simulado. Se controla la marcha del convoy de emergencia durante el traslado.
+5. Con la superficie de 5 × 5, un arrastre de ida y vuelta dejó 55 casillas uniformes. Otra prueba niveló 81 casillas de tres alturas diferentes, comprobó los vértices del terreno 3D, guardó y recargó la partida. También permitió bajar del nivel cero y construir allí una calle y una vía.
+6. Dos clics secundarios activaron y desactivaron el giro. El arrastre secundario giró e inclinó en 3D y conservó la herramienta. Se ejercitaron también la rueda, los dos ejes del pad y el pellizco.
+
+### Comprobaciones adicionales
+
+En Chromium local se probó **Demoler** con el mouse sobre un riel del recorrido inicial, con la circulación automática activada. El tren 1 descarriló al llegar al tramo retirado y apareció el llamado a bomberos. También se verificaron el avance manual y los cortes de vía con tranvía, monorriel, tren de alta velocidad y Roca. Una superficie de 135 casillas, de tres alturas iniciales, permitió construir una calle y una vía paralelas. En cada una de las cuatro modalidades se comprobó además que se puede nivelar y deshacer, abrir la lista de vehículos y conducir, detener y poner en circulación un tren en una vía de prueba. Estos ensayos son adicionales a los 159 casos.
+
+En el [primer ensayo](https://github.com/lastlabforcriticalai/liam-city/actions/runs/49048444902), Chromium y Firefox agotaron el plazo al reiniciar tras aceptar la actualización. Se cambió el reinicio para seguir la activación de la versión elegida. La versión final superó la prueba de descarga incompleta, actualización, conservación de datos y reapertura sin red en los tres motores. Además, en un servidor local se actualizó una partida de RC26 a RC27 y se recuperaron sin conexión los ocho trenes, una vía y una calle agregadas antes de actualizar.
+
+Un [ensayo en Firefox](https://github.com/lastlabforcriticalai/liam-city/actions/runs/49049476894/job/150874793012) encontró que el dibujo del mapa 2D movía el taxi después de detenerlo. Se eliminó ese avance adicional y se incluyó una prueba específica del modo de respaldo en los tres motores.
+
+En [la ronda anterior](https://github.com/lastlabforcriticalai/liam-city/actions/runs/49049947524), Chromium agotó la espera de actualización y WebKit la espera para abrir Mandos. El selector de tren también se veía con muy poco contraste en WebKit. Se separaron el primer registro y la actualización de la aplicación, se verificó que la versión nueva esté lista antes de aceptar el reinicio y se reservó más tiempo para el clic de WebKit. En el campo cerrado se dibujan el fondo oscuro y la flecha, y al abrirlo se usa el selector del sistema.
+
+### Instalación pública
+
+La [prueba posterior a la publicación](https://github.com/lastlabforcriticalai/liam-city/actions/runs/49073671576) abrió [Liam City](https://lastlabforcriticalai.github.io/liam-city/) por HTTPS y comparó el HTML con el código aprobado. Instaló la aplicación en un perfil descartable, la abrió como ventana independiente, guardó la ciudad y volvió a abrirla sin conexión con ocho trenes. El [informe de instalación](qa/rc27-published.json) conserva los resultados.
+
+Las pantallas móviles y los eventos de entrada se simularon en los navegadores indicados. Queda pendiente verificar el pad físico de la tablet y la experiencia en Android y Safari de iPhone y iPad.
+
+### Capturas de RC27
+
+| Selección del tren 6 | Contacto de dos formaciones |
+| --- | --- |
+| ![Mandos junto al tren 6](qa/rc27-phone.png) | ![Formaciones tras el choque](qa/rc27-impact.png) |
+
+![Tren 6 con los controles de conducción visibles en WebKit horizontal](qa/rc27-landscape.png)
+
+![Conducción del convoy de bomberos](qa/rc27-fire.png)
+
+![Vía y calle sobre la franja nivelada](qa/rc27-terrain.png)
+
 ## RC26 · Mover el mapa y girar la cámara con el mouse
 
 El 12 de diciembre de 2026 se verificaron **135 de 135 casos** antes de publicar [RC26](https://github.com/lastlabforcriticalai/liam-city/commit/0779713563b707c8acc3bfa0a8e4f1da7893afde). Los [resultados por entorno](qa/rc26-summary.json) corresponden a la [prueba de la rama de revisión](https://github.com/lastlabforcriticalai/liam-city/actions/runs/48979502706).

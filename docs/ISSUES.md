@@ -2,6 +2,9 @@
 
 Quedan pendientes las comprobaciones siguientes.
 
+- La conducción de RC27 permite regular la marcha a lo largo de la ruta simulada. La elección libre de calles al doblar y la conducción independiente de cada camión de un mismo operativo quedan fuera de esta versión. Los vehículos que se ofrecen dependen de la zona, las líneas activas y la etapa del operativo.
+- Falta ampliar las pruebas de salidas simultáneas, desvíos complejos y remolques que encuentren la vía interrumpida. Si la vía se corta, el remolque necesita que se reconstruya para continuar.
+- El terreno conserva la cuadrícula de construcción. El arrastre nivela la superficie elegible en una pasada. Queda por evaluar el empalme de franjas sobre laderas pronunciadas y en los bordes de costas y edificios.
 - Instalación y uso prolongado en teléfonos y tablets físicos, incluido un iPad con Safari. Los gestos del pad se ejercitan con eventos de navegador. Falta probarlos con un panel táctil físico.
 - Los navegadores pueden comunicar la misma señal para una rueda de alta resolución y un panel táctil. Si el modo automático confunde ambos, se puede elegir Mouse o Pad en Cámara y velocidad. Faltan pruebas con ruedas físicas de precisión y con distintos controladores de panel táctil.
 - Puentes sobre desniveles naturales, bifurcaciones, trazados en curva y rampas con poco espacio. La verificación de continuidad en RC25 cubre tramos rectos en terreno plano. Los cruces antiguos sin tramos elevados identificables a ambos lados pueden necesitar volver a trazar la parte elevada.

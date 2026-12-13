@@ -1,6 +1,6 @@
 # Liam City
 
-Simulación ferroviaria y urbana de **LAST Lab**. En RC26 podés recorrer la ciudad con los dos botones del mouse y usar la rueda para cambiar el zoom.
+Simulación ferroviaria y urbana de **LAST Lab**. En RC27 podés sacar un tren del playón, tomar los mandos de los vehículos de la ciudad y nivelar una franja para construir.
 
 **[▶ Abrir Liam City](https://lastlabforcriticalai.github.io/liam-city/)** · [Pruebas y capturas](docs/QA.md)
 
@@ -14,11 +14,38 @@ En automático, el juego interpreta los pasos de rueda como zoom y los movimient
 | Girar e inclinar la cámara 3D | Arrastrar con el derecho. También funciona el central o Mayús + izquierdo | Mayús y dos dedos, o Mayús y arrastre | Girar dos dedos |
 | Acercar o alejar | Rueda | Pellizcar | Pellizcar |
 
-Al iniciar o cargar una ciudad, arrastrá con el botón izquierdo para mover el mapa. Con el derecho, mové el mouse hacia los lados para girar y hacia arriba o abajo para inclinar. Al soltar, se conserva la herramienta que tenías seleccionada. Podés seguir usando la manito o el botón de giro en pantalla.
+Al iniciar o cargar una ciudad, arrastrá con el botón izquierdo para mover el mapa. Con el derecho, mové el mouse hacia los lados para girar y hacia arriba o abajo para inclinar. Al soltar, se conserva la herramienta que tenías seleccionada. Un clic derecho sin arrastrar activa el mismo giro que el botón junto a la manito. Otro clic derecho lo desactiva. En el pad sirve también el toque secundario si el navegador lo comunica como clic derecho.
 
 Con una herramienta de construcción elegida, el izquierdo sirve para colocar o trazar. Si querés mover el mapa sin perder la herramienta, mantené Alt mientras arrastrás con el izquierdo.
 
-Al hacer clic o tocar un vagón aparecen los mandos para conducir, preparar un choque o ir a un playón conectado. La rueda horizontal desplaza el mapa hacia los costados. Si el mouse transmite botones laterales al navegador, podés activarlos en **Cámara y velocidad** para alejar con el trasero y acercar con el delantero. La elección queda guardada en el dispositivo.
+La rueda horizontal desplaza el mapa hacia los costados. Si el mouse transmite botones laterales al navegador, podés activarlos en **Cámara y velocidad** para alejar con el trasero y acercar con el delantero. La elección queda guardada en el dispositivo.
+
+## Trenes y playones
+
+Con la manito seleccionada, tocá la locomotora o cualquier vagón. Pasá el puntero sobre cada ícono para leer su función. En **Mandos → Trenes** aparecen los botones con texto. Si el reloj está en pausa, tocá **Reanudar** para ver el movimiento.
+
+| Acción | Resultado |
+| --- | --- |
+| Conducir tren | El tren sale del playón y queda bajo tu mando. Podés acelerar, frenar, detener, invertir y seguirlo con la cámara. |
+| ▶ Poner en circulación | Ordena avanzar sin esperar vía libre. Puede chocar o descarrilar. |
+| Accidentar tren | Busca otra formación alcanzable y conduce hasta el contacto. Hace falta una segunda formación y un recorrido que las conecte. |
+| Enviar a playón | Se habilita cuando hay un playón libre conectado. |
+| Seguir recorrido | Continúa el viaje o prepara el regreso por la vía de servicio. |
+| Automático | Podés conservar la marcha y el sentido elegidos o volver al servicio normal con frenado automático. |
+
+Si retirás un riel por delante, el tren descarrila al llegar al corte. Si lo reconstruís a tiempo, sigue circulando. En Mini ciudad ferroviaria, la opción de jugar sin daños sigue disponible en Estadísticas. Un tren accidentado, remolcado o en revisión tiene que terminar el operativo antes de volver a salir.
+
+## Otros vehículos
+
+Tocá el vehículo o abrí **Mandos → Otros vehículos**. Elegí uno y pulsá **Conducir vehículo**. La conducción regula la marcha sobre el recorrido de cada unidad. Usá los botones de pantalla o **W** para acelerar, **S** para frenar, **Espacio** para detener y **X** para invertir cuando corresponda. **Automático** devuelve el control al juego.
+
+La lista incluye autos y taxis de la zona, colectivos, subtes y embarcaciones disponibles. Los bomberos y las grúas aparecen durante el traslado o el regreso. Manejás la marcha del convoy por la ruta del operativo. Al llegar, la dotación se ocupa del trabajo. Los tranvías, monorrieles y trenes de alta velocidad se eligen en **Trenes**.
+
+## Nivelar una superficie
+
+En **Terreno**, elegí **Elevar terreno** o **Bajar terreno**. El selector **Superficie** permite trabajar en anchos de 1, 3, 5 o 9 casillas. Empezá sobre la altura de referencia y arrastrá sin soltar. Toda la franja queda un nivel por encima o por debajo del punto de partida, incluso si volvés a pasar por el mismo lugar. Cada casilla modificada cuesta $12. Se respetan el agua, las playas y las parcelas edificadas.
+
+## Edificios y esculturas
 
 La fachada de cada edificio nuevo mira hacia la calle que ya bordea su parcela. En una esquina se elige el lado con mayor frente a la calle. Al construir una casa primero, conserva su orientación inicial aunque después se agreguen calles.
 
