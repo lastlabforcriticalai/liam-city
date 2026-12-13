@@ -2,6 +2,16 @@
 
 ## RC33 · Integración
 
+La [ejecución de GitHub](https://github.com/lastlabforcriticalai/liam-city/actions/runs/49159880499) aprobó **175 de 177 casos**. Los dos restantes superaron los 20 segundos al hacer clic en WebKit. Ambos pasaron con el mismo código y límite en dos repeticiones locales, con WebKit 27.2 sin ventana y con WebKit 27.2 en Xvfb. La ejecución original sigue marcada como fallida. El [registro de pruebas](qa/rc33-summary.json) conserva los resultados por entorno y los detalles de ambas repeticiones.
+
+| Entorno | Casos aprobados en GitHub | Repetición local |
+| --- | ---: | --- |
+| Chromium en Linux | 59/59 | |
+| Firefox en Linux | 58/58 | |
+| WebKit en Linux | 56/58 | 2/2 en cada modalidad de ventana |
+| Edge en Windows | 1/1 | |
+| Chrome en macOS | 1/1 | |
+
 El paquete `1.0.0-rc.33` se prepara con `npm run release -- 1.0.0-rc.33` y se comprueba con `npm run check`. La batería de navegador corre con `npm test`.
 
 - Chromium en Linux, cuatro modalidades y cinco tamaños de pantalla. Se probaron la apertura sin conexión, el rechazo de una actualización incompleta y la activación de una completa.

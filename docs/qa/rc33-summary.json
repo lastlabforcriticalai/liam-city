@@ -1,0 +1,141 @@
+{
+  "release": "1.0.0-rc.33",
+  "revision": "52b8e4097800f53829f5",
+  "commit": "eeb44ad6cb2510b11b7f07e9478c0b980b793a40",
+  "run": "https://github.com/lastlabforcriticalai/liam-city/actions/runs/49159880499",
+  "jobs": [
+    {
+      "name": "desktop (macos-15, chrome)",
+      "id": 151226035429,
+      "status": "success",
+      "passed": 1,
+      "failed": []
+    },
+    {
+      "name": "browser (chromium, controls)",
+      "id": 151226035648,
+      "status": "success",
+      "passed": 37,
+      "failed": []
+    },
+    {
+      "name": "browser (firefox, controls)",
+      "id": 151226035654,
+      "status": "success",
+      "passed": 36,
+      "failed": []
+    },
+    {
+      "name": "browser (chromium, matrix)",
+      "id": 151226035667,
+      "status": "success",
+      "passed": 22,
+      "failed": []
+    },
+    {
+      "name": "browser (firefox, matrix)",
+      "id": 151226035682,
+      "status": "success",
+      "passed": 22,
+      "failed": []
+    },
+    {
+      "name": "browser (webkit, controls)",
+      "id": 151226035753,
+      "status": "failure",
+      "passed": 34,
+      "failed": [
+        "dispatch/impact-from-depot-and-reverse-gap",
+        "drive/cars-bus-boats-and-subway"
+      ]
+    },
+    {
+      "name": "browser (webkit, matrix)",
+      "id": 151226035805,
+      "status": "success",
+      "passed": 22,
+      "failed": []
+    },
+    {
+      "name": "desktop (windows-latest, msedge)",
+      "id": 151226035872,
+      "status": "success",
+      "passed": 1,
+      "failed": []
+    }
+  ],
+  "rechecks": [
+    {
+      "engine": "WebKit 27.2 WPE",
+      "timeoutMs": 20000,
+      "browser": "webkit",
+      "started": "2026-12-13T20:55:33.847Z",
+      "cases": [
+        {
+          "name": "dispatch/impact-from-depot-and-reverse-gap",
+          "pass": true,
+          "details": {
+            "impact": {
+              "stage": "burning",
+              "kind": "alcance",
+              "ids": [
+                3,
+                6
+              ],
+              "derailed": true
+            },
+            "reverseCar": 2
+          }
+        },
+        {
+          "name": "drive/cars-bus-boats-and-subway",
+          "pass": true,
+          "details": {
+            "car": "car/502,505",
+            "bus": "bus/1/1",
+            "boat": "boat/1",
+            "metro": "metro/1/0"
+          }
+        }
+      ],
+      "failures": [],
+      "finished": "2026-12-13T20:56:30.423Z"
+    },
+    {
+      "engine": "WebKit 27.2 GTK + Xvfb",
+      "timeoutMs": 20000,
+      "browser": "webkit",
+      "started": "2026-12-13T20:57:28.142Z",
+      "cases": [
+        {
+          "name": "dispatch/impact-from-depot-and-reverse-gap",
+          "pass": true,
+          "details": {
+            "impact": {
+              "stage": "burning",
+              "kind": "alcance",
+              "ids": [
+                3,
+                6
+              ],
+              "derailed": true
+            },
+            "reverseCar": 2
+          }
+        },
+        {
+          "name": "drive/cars-bus-boats-and-subway",
+          "pass": true,
+          "details": {
+            "car": "car/502,505",
+            "bus": "bus/1/1",
+            "boat": "boat/1",
+            "metro": "metro/1/0"
+          }
+        }
+      ],
+      "failures": [],
+      "finished": "2026-12-13T20:59:26.880Z"
+    }
+  ]
+}
