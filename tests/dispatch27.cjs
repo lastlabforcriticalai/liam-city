@@ -181,6 +181,17 @@ module.exports=async function qa27({scene,fixture,pick,browserName,output}){
   const boat=await take(p,'boat'),metro=await take(p,'metro');
   return {car,bus,boat,metro};
  });
+ await scene('drive/car-stop-in-backup-map',async p=>{
+  await closeTip(p);
+  const renderer=await p.evaluate(()=>{
+   const q=window.__liamQA;
+   if(q.performance().renderer==='WebGL')q.rescue20Activate();
+   q.forceDraw();return q.performance().renderer;
+  });
+  assert.equal(renderer,'Canvas 2D');
+  const car=await take(p,'car');
+  return {renderer,car,stoppedAcrossFrames:true};
+ });
  await scene('drive/fire-convoy-and-crane',async p=>{
   await fixture(p,'emergency');await p.locator('#rapidEmergency').click();
   const fire=await take(p,'fire');

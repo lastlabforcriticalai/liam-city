@@ -9996,10 +9996,10 @@ function carPose27(c){
  const angle=Math.atan2((q[1]-p[1])*st.dir,(q[0]-p[0])*st.dir),lane=road22LaneOffset(angle,.11);
  return {x:p[0]+.5+(q[0]-p[0])*(n-i)+lane.x,z:p[1]+.5+(q[1]-p[1])*(n-i)+lane.z,angle};
 }
-function cars27(){
+function cars27(limit=51){
  const active=ride27?.kind==='car'?ride27.vehicle:null;
- if(!active)return carSites.slice(0,51);
- return [active,...carSites.filter(c=>c.x!==active.x||c.z!==active.z).slice(0,50)];
+ if(!active)return carSites.slice(0,limit);
+ return [active,...carSites.filter(c=>c.x!==active.x||c.z!==active.z).slice(0,limit-1)];
 }
 function listRides27(){
  const list=[];
@@ -10104,16 +10104,6 @@ function tickRide27(dt){
  }
  if(r.kind==='car'&&r.power>0)road22CarAdvance(v,dt/1000,r.power*2);
  const p=ridePosition27(r);if(p&&r.follow){tx+=(p.x-tx)*.16;tz+=(p.z-tz)*.16;}
-}
-function drawCars27(ctx,at,sc){
- if(!lastActorsBuild||sim-lastActorsBuild>4000||meshdirt)refreshActorSites();
- const delta=clamp((sim-lastCarTime)/1000,0,.08);lastCarTime=sim;
- for(const c of cars27()){
-  const p=ride27?.vehicle===c?carPose27(c):road22CarAdvance(c,delta,trafficSnapshot().busFactor);if(!p)continue;
-  const pt=at(p.x,p.z);ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(p.angle);ctx.scale(sc,sc);
-  ctx.fillStyle=['#b94335','#3177aa','#d3a02d','#438868'][Math.floor(c.seed*4)%4];ctx.fillRect(-.28,-.14,.56,.28);
-  ctx.fillStyle='#daf4ff';ctx.fillRect(-.11,-.11,.23,.22);ctx.restore();
- }
 }
 function pickRide27(p,touch){
  let best=null,distancePx=(touch?18:11)*W/Math.max(1,canvas.clientWidth);
@@ -11354,7 +11344,7 @@ function render2D(){
    }
    c.restore();
  }
- drawTransitLines2D(c,at,sc);drawCars27(c,at,sc);drawBus2D(c,at,sc);road22DrawSignals2D(c,at,sc);drawCrashDebris2D(c,at,sc);drawEmergencies2D(c,at,sc);
+ drawTransitLines2D(c,at,sc);drawBus2D(c,at,sc);road22DrawSignals2D(c,at,sc);drawCrashDebris2D(c,at,sc);drawEmergencies2D(c,at,sc);
  // Actual train formations from the original simulation, with every car separately shown.
  for(const tr of trainList){for(let idx=tr.cars;idx>=0;idx--){const p=carPoint(tr,idx);if(!p||p.x<minX-2||p.x>maxX+2||p.z<minZ-2||p.z>maxZ+2)continue;const q=tr.status==='crashed'?derailedCarPose(tr,idx):p;recordTrainHit(tr,q,idx,sc);const v=at(q.x,q.z);const a=q.angle||0;c.save();c.translate(v.x,v.y);c.rotate(a);const bodyW=tr.type==='doubledecker'?sc*1.10:sc*1.12, bodyH=tr.type==='doubledecker'?sc*.20:sc*.18; c.fillStyle=tr.status==='crashed'?'#4c4441':tr.type==='roca_toshiba'?'#e0ded7':tr.type==='roca_csr'?'#e3ecef':tr.type==='doubledecker'?'#c7d7e7':'#d9e8ed';c.fillRect(-bodyW/2,-bodyH/2,bodyW,bodyH);c.fillStyle='#30383f';c.fillRect(-bodyW/2,-bodyH/2-sc*.01,sc*.05,bodyH+sc*.02);c.fillRect(bodyW/2-sc*.05,-bodyH/2-sc*.01,sc*.05,bodyH+sc*.02);c.fillStyle=tr.status==='crashed'?'#8d3831':'#287da5';c.fillRect(-bodyW*.43,-bodyH*.16,bodyW*.86,sc*.045);if(tr.type==='doubledecker')c.fillRect(-bodyW*.43,bodyH*.02,bodyW*.86,sc*.038);c.fillStyle='#49687c';const wn=tr.type==='doubledecker'?4:5;for(let i=0;i<wn;i++){const ww=sc*.10,off=(-((wn-1)/2)+i)*sc*.22;c.fillRect(off-ww/2,-bodyH*.38,ww,sc*.042);if(tr.type==='doubledecker')c.fillRect(off-ww/2,bodyH*.03,ww,sc*.038);}for(const wx of [-bodyW*.32,bodyW*.32]){c.fillStyle='#2f536a';c.fillRect(wx-sc*.013,-bodyH*.48,sc*.026,bodyH*.96);}if(doorOpenAmount(tr,'rail')>.15){const op=doorOpenAmount(tr,'rail');c.fillStyle='#1a333f';c.fillRect(sc*.10,-bodyH*.46,sc*.17,bodyH*.92);c.fillStyle='#d2e9ec';for(const side of [-1,1])c.fillRect(sc*(.19+side*(.045+.042*op)), -bodyH*.42,sc*.065,bodyH*.84);}if(tr.status==='crashed'){c.fillStyle='#ed5e23';c.beginPath();c.arc(0,0,sc*.17,0,Math.PI*2);c.fill()}c.restore();}}
  // Bocas de subte visibles siempre, incluso con el plano subterráneo desactivado.
@@ -11369,8 +11359,9 @@ function render2D(){
  if(!lastActorsBuild||sim-lastActorsBuild>4000)refreshActorSites();
  const carColors=['#c84f40','#4c82b3','#e5b84a','#e5e5e3','#4b9984'];
  const delta2D=Math.max(0,Math.min(.08,(sim-road22Last2D)/1000));road22Last2D=sim;
- for(const car of carSites){
-  const pos=road22CarAdvance(car,delta2D,trafficSnapshot().busFactor);
+ // Manual traffic advances in the simulation only, even after a renderer switch.
+ for(const car of cars27(carSites.length+1)){
+  const pos=ride27?.vehicle===car?carPose27(car):road22CarAdvance(car,delta2D,trafficSnapshot().busFactor);
   if(!pos||pos.x<minX||pos.x>maxX||pos.z<minZ||pos.z>maxZ)continue;
   const p=at(pos.x,pos.z);
   c.save();c.translate(p.x,p.y);
