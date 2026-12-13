@@ -1219,7 +1219,7 @@ body.liam30-reduce-motion .start-wizard .start-step{animation:none!important}
 #subwayTools #subwayExit{font-size:18px;min-width:38px}
 #metroViewInfo{color:#dbf4f5;font-size:12px;flex:1 1 310px;padding:0 4px}
 @media(max-width:480px){#subwayTools{gap:3px}#subwayTools button{font-size:11px;padding:4px 5px;flex:auto}#metroViewInfo{font-size:11px}}
-@media(max-height:480px){#subwayTools{flex-wrap:nowrap}#metroViewInfo{font-size:10px;flex:1 1 160px}#subwayTools button{min-height:34px;padding:3px 6px}}
+@media(max-height:480px){#subwayTools{flex-wrap:wrap}#metroViewInfo{font-size:10px;flex:1 1 160px}#subwayTools button{min-height:34px;padding:3px 6px}}
 #rc13Header [hidden]{display:none!important}
 .viewport>.overlay{display:none!important}
 .viewport>#cityQuickHUD,.viewport>#mini25Wrap{top:calc(var(--rc13-height,150px) + 8px)!important;right:8px!important}
@@ -1517,7 +1517,9 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
   <button type="button" data-subway="metroRail" title="Trazar vías con túnel incluido · $34 por casilla">1 Vías</button>
   <button type="button" data-subway="metroStation" title="Agregar una estación bajo tierra · $260">2 Estación</button>
   <button type="button" data-subway="metroEntrance" title="Construir la entrada desde la calle · $90">3 Entrada</button>
-  <button type="button" id="subwayLine" title="Elegir estaciones y crear una línea">4 Línea</button>
+  <button type="button" id="subwayLine">4 Líneas</button>
+  <button type="button" id="metroMapLine30">＋ Línea en mapa</button><button type="button" id="metroLink30">↔ Desvío</button>
+  <button type="button" id="metroConfirm30" hidden>✓ Confirmar</button><button type="button" id="metroCancelMap30" hidden>Cancelar</button>
   <button type="button" id="metroNameTool29">🏷️ Nombre</button><button type="button" id="metroLabelsButton29">Nombres</button><button type="button" id="subwayExit" aria-label="Volver a la superficie">×</button>
   <span id="metroViewInfo" role="status"></span>
 </div>
@@ -1667,8 +1669,8 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 <div class="panel" id="metroPanel"><div class="section" style="margin-top:0">🚇 Subterráneos · red independiente</div>
 <div class="small">Construí túneles y estaciones debajo de la ciudad sin demoler calles, parques ni edificios. El plano coloreado permite visualizar lo que está bajo tierra. Los trenes paran en todos los andenes de su ruta que tengan boca de acceso conectada a la calle.</div>
 <div class="formgrid" style="margin-top:9px"><label>Estación de origen<select id="metroFrom"></select></label><label>Estación de destino<select id="metroTo"></select></label><label>Nombre de línea<input id="metroLineName" placeholder="Nombre automático" maxlength="40"></label><label>Color de línea<input id="metroColor29" type="color" value="#e4b324"></label><label>Trenes por línea<input id="metroCount" type="number" min="1" max="4" value="2"></label></div>
-<div class="row" style="margin-top:9px"><button class="btn active" id="metroCreate">＋ Crear línea de subte</button><button class="btn" id="metroCancel29" hidden>Cancelar edición</button><label class="small"><input id="metroAuto29" type="checkbox" checked> Líneas automáticas</label><button class="btn active" id="metroMap">🚇 Ver red de subtes</button><button class="btn" id="metroHide">Ocultar subtes</button><button class="btn" id="metro24Check">🔍 Comprobar conexiones</button><button class="btn" id="metro24RemoveTile">🧹 Retirar túnel marcado</button></div>
-<div id="metroList" class="call" style="margin-top:8px">Todavía no hay líneas subterráneas.</div>
+<div class="row" style="margin-top:9px"><button class="btn active" id="metroCreate">＋ Crear línea de subte</button><button class="btn" id="metroCancel29" hidden>Cancelar edición</button><button class="btn" id="metroEditMap30" hidden>Elegir extremos en mapa</button><label class="small"><input id="metroAuto29" type="checkbox" checked> Líneas automáticas</label><button class="btn active" id="metroMap">🚇 Ver red de subtes</button><button class="btn" id="metroHide">Ocultar subtes</button><button class="btn" id="metro24Check">🔍 Comprobar conexiones</button><button class="btn" id="metro24RemoveTile">🧹 Retirar túnel marcado</button></div>
+<div id="metroResult30" role="status" aria-live="polite" class="small"></div><div id="metroStations30" class="small" style="max-height:180px;overflow:auto"></div><div id="metroList" class="call" style="margin-top:8px">Todavía no hay líneas subterráneas.</div>
 <div class="small" id="metro24Note" style="margin-top:7px">Cada tramo de vías incluye el túnel. Colocá dos estaciones en ese recorrido. Para cada una, elegí una casilla dorada junto a la calle o la vereda de un edificio para construir su entrada. Después elegí los destinos y creá la línea. Las estaciones intermedias con entrada también reciben pasajeros.</div>
 <div class="small" style="margin-top:7px">Para quitar un tramo bajo tierra, marcalo con Inspeccionar y usá «Retirar túnel marcado». El servicio se reanuda al reparar la conexión.</div></div>
 <div class="panel" id="special24Panel"><div class="section" style="margin-top:0">🚝 🚄 Monorriel y alta velocidad · servicios propios</div>
@@ -2003,7 +2005,7 @@ function searchMetro29(start,blocked,forbidden=new Set()){
 }
 function growMetro29(l){const target=Math.min(4,Math.max(1,Math.ceil(l.path.length/10)));while(l.vehicles.length<target)l.vehicles.push({progress:0,dir:1,dwell:l.vehicles.length*3500});}
 function metroAutoSync29(){
- if(metroAutoRevision29===trackRevision)return 0;metroAutoRevision29=trackRevision;
+ if(metroPick30||metroEdit29!==null||metroAutoRevision29===trackRevision)return 0;metroAutoRevision29=trackRevision;
  if(!metroAuto29||!metroTiles.size)return 0;
  const keys=metroStations().map(st=>st.key);if(keys.length<2)return 0;
  const reserved=new Set(metroBlocked29);for(const l of metroLines)for(const e of edges29(l.path))reserved.add(e);
@@ -2105,7 +2107,7 @@ function refreshMetroPanel(){
   if(all.length>1){const detail=document.createElement('div');detail.className='small';detail.textContent=all.map(st=>st.name).join(' → ');d.appendChild(detail);}
   const links=document.createElement('div');links.className='small';let connections=0;
   for(const st of all)connections+=metro24ConnectionsAt(st.key).length;
-  links.textContent=`🔁 ${connections} conexiones próximas con trenes o colectivos · servicio de vía única protegido`;
+  const interchange=all.filter(st=>metroLinesAt30(st.key).length>1).map(st=>st.name);links.textContent=`🔁 ${connections} conexiones con trenes o colectivos · ${interchange.length?'Combinación: '+interchange.join(', '):'Sin combinación de subte'} · vía única protegida`;
   d.appendChild(links);
   const edit=document.createElement('button');edit.type='button';edit.className='btn';edit.textContent='✏️ Editar línea';edit.onclick=()=>metroStartEdit29(ln);d.appendChild(edit);const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.style.marginTop='4px';remove.textContent='Retirar línea';remove.onclick=()=>{if(!confirm(`¿Retirar la línea ${ln.name} y sus formaciones?`))return;metro24RemoveLine(ln.id);};d.appendChild(remove);host.appendChild(d);
  }
@@ -2113,6 +2115,7 @@ function refreshMetroPanel(){
  if(places.length>1&&$('metroFrom').value===$('metroTo').value){
   $('metroTo').value=places.find(p=>p.key!==$('metroFrom').value).key;
  }
+ const report=$('metroStations30');report.replaceChildren();for(const [k,t] of metroTiles)if(t==='station'){const d=document.createElement('div');d.textContent=metroName29(k)+' · '+metroStationReport30(k);report.appendChild(d);}
  if(metroVisible)updateMetroGuide();
 }
 function metro24RemoveTunnelSelected(){
@@ -2133,9 +2136,44 @@ function metro24ConnectionsAt(kk){const [x,z]=parse(kk),targets=passengerTermina
  for(const mode of ['rail','bus'])for(const other of targets[mode]||[]){const [a,b]=parse(other);if(Math.abs(a-x)+Math.abs(b-z)<=3)out.push({mode,station:other});}
  return out;
 }
-function metroLineError(text){$('metroList').prepend(Object.assign(document.createElement('div'),{textContent:text}));msg(text);}
-function metroStartEdit29(l){metroEdit29=l.id;$('metroFrom').value=l.from;$('metroTo').value=l.to;$('metroLineName').value=l.name;$('metroCount').value=l.vehicles.length;$('metroColor29').value=l.color;$('metroCreate').textContent='Guardar cambios';$('metroCancel29').hidden=false;}
-function metroCancelEdit29(){metroEdit29=null;$('metroCreate').textContent='＋ Crear línea de subte';$('metroCancel29').hidden=true;$('metroLineName').value='';$('metroColor29').value=METRO_COLORS[(Math.max(1,nextMetroId)-1)%METRO_COLORS.length];}
+let metroFeedback30='';
+function metroLineError(text){metroFeedback30=text;const e=$('metroResult30');if(e)e.textContent=text;msg(text);updateMetroGuide();return false;}
+function metroClearFeedback30(){metroFeedback30='';if($('metroResult30'))$('metroResult30').textContent='';}
+function metroPickUI30(){const p=metroPick30;$('metroConfirm30').hidden=!(p?.kind==='link'?p.to:p?.path?.length>=2);$('metroCancelMap30').hidden=!p;$('metroMapLine30').setAttribute('aria-pressed',String(p?.kind==='line'));$('metroLink30').setAttribute('aria-pressed',String(p?.kind==='link'));updateMetroGuide();}
+function metroCancelMap30(){metroPick30=null;metroPickUI30();}
+function metroStartMap30(kind,editing=false){
+ if(kind==='line'){if(!editing)metroCancelEdit29();if(metroStations().length<2)return metroLineError('Hacen falta dos estaciones con entrada desde la calle.');}
+ metroClearFeedback30();closeMobileDrawer();openMobileTrain(false);setMapInteractionMode('clear');tool='inspect';makeToolUI();setMetroView(true);$('dockPanel').hidden=true;metroPick30={kind,from:null,to:null,path:null};metroPickUI30();
+}
+function metroMapTap30(x,z,point){
+ const p=metroPick30;if(!p)return false;let k=key(x,z);
+ if(p.kind==='line'){
+  if(metroTiles.get(k)!=='station'&&point&&!fallback2D){let best=20*W/Math.max(1,canvas.clientWidth);for(const [st,t] of metroTiles){if(t!=='station')continue;const [a,b]=parse(st),q=screen([a+.5,tileHeight(a,b)+.04,b+.5]);if(!q)continue;const d=Math.hypot(point.x-q.x,point.y-q.y);if(d<best){best=d;k=st;}}}
+  if(metroTiles.get(k)!=='station')return metroLineError('Tocá el círculo de una estación.');
+  if(!metroStationHasEntrance(...parse(k)))return metroLineError(metroName29(k)+' no tiene entrada conectada a una calle.');
+ }else if(!metroTiles.has(k))return metroLineError('Tocá una casilla de vía existente.');
+ metroClearFeedback30();
+ if(!p.from||p.from===k){p.from=k;p.to=null;p.path=null;metroPickUI30();return true;}
+ if(p.kind==='link'){if(!metroAdjacent30(p.from,k)){p.from=k;p.to=null;p.path=null;metroPickUI30();return metroLineError('Elegí ahora una casilla contigua a la primera.');}p.to=k;p.path=[parse(p.from),parse(p.to)];metroPickUI30();return true;}
+ p.to=k;const l=metroLines.find(l=>l.id===metroEdit29)||metroLines.find(l=>(l.from===p.from&&l.to===p.to)||(l.to===p.from&&l.from===p.to));p.path=metroFind30(p.from,p.to,l);metroPickUI30();
+ if(!p.path)return metroLineError(metroRoute(p.from,p.to)?'Hay conexión, pero no queda vía libre. Elegí otro destino o construí un desvío.':'No hay conexión: trazá el tramo faltante o usá Desvío.');return true;
+}
+function metroConfirmMap30(){
+ const p=metroPick30;if(!p?.to)return false;
+ if(p.kind==='link'){if(!metroAdjacent30(p.from,p.to)||!metroTiles.has(p.from)||!metroTiles.has(p.to))return metroLineError('Las casillas ya no están disponibles.');
+  const e=edge29(p.from,p.to),exists=metroEdges30.has(e);remember();if(exists){metroEdges30.delete(e);metroBlocked29.delete(e);trackRevision++;metroAutoRevision29=-1;metro24ScanAt=-1e9;}else{metroBlocked29.delete(e);metroLink30(p.from,p.to);}
+  metroCancelMap30();metroClearFeedback30();metro24AuditNetwork(true);refreshMetroPanel();stats();msg(exists?'🚇 Desvío retirado. Las líneas buscan un recorrido alternativo.':'🚇 Desvío conectado.');return true;}
+ if(!p.path)return false;$('metroFrom').value=p.from;$('metroTo').value=p.to;return createMetroLine();
+}
+function metroLinesAt30(k){return metroLines.filter(l=>!l.suspended&&(l.metro24Stops||metro24Stops(l)).some(st=>st.key===k));}
+function metroStationReport30(k){
+ if(!metroStationHasEntrance(...parse(k)))return 'Falta una boca conectada a calle';const served=metroLinesAt30(k);if(served.length)return served.map(l=>l.name).join(' + ');
+ const all=metroStations().filter(st=>st.key!==k);if(!all.length)return 'Falta otra estación accesible';const graph=searchMetro29(k,new Set());if(!all.some(st=>graph.dist.has(st.key)))return 'Sin conexión a otra estación con acceso';
+ if(!metroAuto29)return 'Sin línea · automatización desactivada';const free=searchMetro29(k,new Set([...metroReserved30(null),...metroBlocked29]));return all.some(st=>free.dist.has(st.key))?'Sin línea · recorrido libre, creá una línea':'Sin línea · vía ocupada o servicio retirado; editá la línea o trazá un desvío';
+}
+
+function metroStartEdit29(l){metroClearFeedback30();metroEdit29=l.id;$('metroFrom').value=l.from;$('metroTo').value=l.to;$('metroLineName').value=l.name;$('metroCount').value=l.vehicles.length;$('metroColor29').value=l.color;$('metroCreate').textContent='Guardar cambios';$('metroCancel29').hidden=false;$('metroEditMap30').hidden=false;$('metroResult30').textContent='Editando '+l.name+' · '+metroName29(l.from)+' → '+metroName29(l.to);}
+function metroCancelEdit29(){metroEdit29=null;$('metroCreate').textContent='＋ Crear línea de subte';$('metroCancel29').hidden=true;$('metroEditMap30').hidden=true;$('metroLineName').value='';metroClearFeedback30();$('metroColor29').value=METRO_COLORS[(Math.max(1,nextMetroId)-1)%METRO_COLORS.length];}
 function createMetroLine(){
  const from=$('metroFrom').value,to=$('metroTo').value;if(!from||!to||from===to)return metroLineError('Elegí dos estaciones diferentes con entrada desde la calle.');
  let l=metroLines.find(l=>l.id===metroEdit29)||metroLines.find(l=>(l.from===from&&l.to===to)||(l.to===from&&l.from===to));
@@ -2148,7 +2186,7 @@ function createMetroLine(){
   while(l.vehicles.length>count){const v=l.vehicles.pop();addPassengerQueue('metro',l.from,v.onboardPassengers||0);l.metro24Active=null;}
   Object.assign(l,{name,color,from,to,path,autoGenerated:false});for(const e of edges29(path))metroBlocked29.delete(e);while(l.vehicles.length<count)l.vehicles.push({progress:0,dir:1,dwell:l.vehicles.length*3000});
  }else{l={id:nextMetroId++,name,color,from,to,path,vehicles:Array.from({length:count},(_,i)=>({progress:0,dir:1,dwell:i*3000}))};metroLines.push(l);for(const e of edges29(path))metroBlocked29.delete(e);}
- metroCancelEdit29();metroAutoRevision29=-1;metro24AuditNetwork(true);setMetroView(true);refreshMetroPanel();closeMobileDrawer();setMapInteractionMode('clear');panMode=true;syncMoveAndOrbitButtons();updateMetroGuide();msg('🚇 '+name+' guardada: '+l.metro24Stops.length+' estaciones y '+count+' trenes.');
+ metroCancelMap30();metroCancelEdit29();metroAutoRevision29=-1;metro24AuditNetwork(true);setMetroView(true);refreshMetroPanel();closeMobileDrawer();setMapInteractionMode('clear');panMode=true;syncMoveAndOrbitButtons();updateMetroGuide();const done='🚇 '+name+' guardada: '+metroName29(from)+' → '+metroName29(to)+' · '+l.metro24Stops.length+' estaciones y '+count+' trenes.';metroFeedback30=done;$('metroResult30').textContent=done;msg(done);updateMetroGuide();return true;
 }
 function updateMetro(dt){
  metro24AuditNetwork();if(metroAutoSync29())refreshMetroPanel();
@@ -2923,7 +2961,7 @@ function settleMetroStop(line,atKey,vehicle){
  const alight=terminal?onboard:Math.min(onboard,Math.max(1,Math.round(onboard*.32)));
  const available=Math.max(0,180-(onboard-alight));
  const board=takeWaiting('metro',atKey,available),earned=Math.round(board*fare28(3));
- transferPassengers('metro',atKey,alight);
+ const transferred=transferPassengers('metro',atKey,alight);if(metroLinesAt30(atKey).length>1){const connecting=Math.min(Math.max(0,alight-(transferred||0)),Math.floor(alight*.22));if(connecting>0)addPassengerQueue('metro',atKey,connecting);}
  vehicle.dwellDuration=stationDwellMs(alight,board,'metro');noteStopDelay(vehicle.dwellDuration,'metro');
  vehicle.onboardPassengers=onboard-alight+board;
  vehicle.lastPassengers=alight;vehicle.lastBoarded=board;vehicle.totalPassengers=(vehicle.totalPassengers||0)+alight;
@@ -3379,6 +3417,7 @@ function updateMetroGuide(){
  for(const [k,t] of metroTiles)if(t==='station'){count++;if(metroStationHasEntrance(...parse(k)))ready++;}
  const running=metroLines.filter(l=>!l.suspended).length;
  const missing=metroLines.length-running;
+ const p=metroPick30;const pickHint=p?(p.kind==='link'?(!p.from?'Tocá una vía.':!p.to?'Tocá la vía contigua.':metroLinked30(p.from,p.to)?'Confirmá quitar la conexión.':'Confirmá conectar ambas vías.') : (!p.from?'Tocá la estación de origen.':!p.to?'Origen: '+metroName29(p.from)+' · Tocá destino.':p.path?metroName29(p.from)+' → '+metroName29(p.to)+' · Confirmá el recorrido.':'Elegí otro destino.')):'';
  const hint=active==='metroRail'?'Arrastrá para trazar el túnel con vías.':
   active==='metroStation'?'Tocá la vía donde querés la estación.':
   active==='metroEntrance'&&(ready<count||ready<2)?'Tocá una casilla dorada junto a la calle.':
@@ -3388,7 +3427,7 @@ function updateMetroGuide(){
   !metroLines.length?'Abrí Línea para unir las estaciones.':'';
  const pieces=[];
  if(active&&isSubwayTool(active))pieces.push('$'+by[active].price+(active==='metroRail'?' por casilla':''));
- if(hint)pieces.push(hint);
+ if(pickHint||metroFeedback30)pieces.push(metroFeedback30||pickHint);else if(hint)pieces.push(hint);
  if(running)pieces.push(running===1?'1 línea activa':running+' líneas activas');
  if(missing)pieces.push(missing===1?'1 línea suspendida':missing+' líneas suspendidas');
  if(metroTiles.size)pieces.push(metroTiles.size+(metroTiles.size===1?' tramo':' tramos'));
@@ -3397,7 +3436,7 @@ function updateMetroGuide(){
  if(info.textContent!==text)info.textContent=text;
 }
 function setMetroView(visible){
- metroVisible=visible;updateLabelsButton();
+ metroVisible=visible;if(!visible){metroPick30=null;metroFeedback30='';metroPickUI30();}updateLabelsButton();
  const b=$('metroViewToggle');
  b.classList.toggle('on',visible);b.setAttribute('aria-pressed',String(visible));
  b.textContent=visible?'🚇 Ver superficie':'🚇 Vista subte';
@@ -3424,7 +3463,7 @@ function openSubwayPlan(){
  setMetroView(true);
 }
 function chooseSubwayTool(id){
- const item=by[id];
+ metroCancelMap30();metroClearFeedback30();const item=by[id];
  if(level()<item.lv)return buildExplanation('El subte se habilita en el nivel '+item.lv+'. Estás en el nivel '+level()+'.');
  freeTrainCamera();closeTrainActions();closeMobileDrawer();openMobileTrain(false);
  tool=id;panMode=false;orbitMode=false;syncMoveAndOrbitButtons();drag=null;
@@ -3437,7 +3476,8 @@ function subwayControls(){
  $('metroViewToggle').onclick=()=>metroVisible?setMetroView(false):openSubwayPlan();
  for(const b of $('subwayTools').querySelectorAll('[data-subway]'))b.onclick=()=>chooseSubwayTool(b.dataset.subway);
  $('subwayExit').onclick=()=>setMetroView(false);$('metroNameTool29').onclick=()=>{tool='name';setMapInteractionMode('clear');makeToolUI();msg('🏷️ Tocá una estación de subte.');};$('metroLabelsButton29').onclick=()=>{metroLabels29=!metroLabels29;updateLabelsButton();};
- $('subwayLine').onclick=()=>{
+ $('metroMapLine30').onclick=()=>metroStartMap30('line');$('metroLink30').onclick=()=>metroStartMap30('link');$('metroConfirm30').onclick=metroConfirmMap30;$('metroCancelMap30').onclick=()=>{metroCancelMap30();metroCancelEdit29();};$('metroEditMap30').onclick=()=>metroStartMap30('line',true);
+ $('subwayLine').onclick=()=>{metroCancelMap30();
   refreshMetroPanel();
   const places=metroStations();
   if(places.length<2)return buildExplanation('Para crear una línea, construí dos estaciones sobre el túnel y agregá una entrada junto a la calle en cada una.');
@@ -11617,12 +11657,13 @@ function drawSubwayOverlay(c,at,scale){
    prev=p;
   }
  }
- for(const [x,z,p,k] of stations){
-  const accessible=metroStationHasEntrance(x,z);
+ if(metroPick30?.path){let prev=null;c.setLineDash([7,4]);for(const [x,z] of metroPick30.path){const p=center(x,z);if(prev)path(prev,p,'#fff2a8',stroke*.85);prev=p;}c.setLineDash([]);}
+ if(metroPick30?.from){const p=center(...parse(metroPick30.from));if(visible(p))mark(p,stroke*.85,'#e7c453','#ffffff');}
+ for(const [x,z,p,k] of stations){const accessible=metroStationHasEntrance(x,z);
   if(!accessible||tool==='metroEntrance'&&!panMode&&!orbitMode)for(const [dx,dz] of [[0,0],...CARDINAL]){
    if(validMetroEntrance(x+dx,z+dz))entranceCells.add(key(x+dx,z+dz));
   }
-  mark(p,stroke*.74+2,accessible?'#38d5ac':'#ffb643','#09283c');
+  mark(p,stroke*.74+2,accessible?'#38d5ac':'#ffb643','#09283c');const served=metroLinesAt30(k);if(served.length>1){c.beginPath();c.arc(p.x,p.y,stroke*.9+3,0,Math.PI*2);c.strokeStyle='#ffffff';c.lineWidth=2;c.stroke();}else if(accessible&&!served.length){c.beginPath();c.arc(p.x,p.y,stroke*.9+3,0,Math.PI*2);c.strokeStyle='#ffce69';c.lineWidth=2;c.stroke();}
   mark(p,stroke*.34,'#f4f9ff','#244460');
   if(metroLabels29){const label=metroName29(k);c.font='bold 12px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#09283c';c.strokeText(label,p.x,p.y-stroke-6);c.fillStyle='#fcfefe';c.fillText(label,p.x,p.y-stroke-6);}
  }
@@ -12253,6 +12294,7 @@ const explicitPan=!secondary&&e.button===0&&(space||e.altKey);
 const explicitOrbit=secondary||e.button===1||e.shiftKey;
 const rot=!explicitPan&&(explicitOrbit||orbitMode),pan=explicitPan||(!rot&&panMode);
 closeTrainActions();
+ if(metroVisible&&metroPick30&&!rot&&!pan&&e.button===0){configureCamera();drag={mode:'metroPick',start:p,last:p};try{canvas.setPointerCapture(e.pointerId)}catch{}e.preventDefault();return;}
 if(pan||rot)canvas.style.cursor='grabbing';
 if(!secondary&&e.button===0&&!e.shiftKey&&!explicitPan&&(pan||!['erase','name'].includes(tool))){
  const ride=pickRide27(p,e.pointerType==='touch',true);
@@ -12332,7 +12374,8 @@ if(drag.mode==='rideTap'){
  if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)<=7*W/Math.max(1,canvas.clientWidth)){e.preventDefault();return;}
  drag.mode=drag.rotateOnDrag?'rotate':'pan';
 }
-if(drag.inspectTap){
+if(drag.mode==='metroPick'){if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)<=7*W/Math.max(1,canvas.clientWidth)){e.preventDefault();return;}drag.mode='pan';}
+ if(drag.inspectTap){
  if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)<=7*W/Math.max(1,canvas.clientWidth)){e.preventDefault();return;}
  drag.inspectTap=false;drag.mode='pan';
 }
@@ -12363,6 +12406,7 @@ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove
  }
  const wasPinch=clearMapTouchPointer(e);
  if(wasPinch){e.preventDefault();return;}
+ if(drag?.mode==='metroPick'){const p=localPoint(e),pos=fromScreen(p.x,p.y);drag=null;if(pos)metroMapTap30(pos.x,pos.z,p);e.preventDefault();return;}
  if(drag?.mode==='rideTap'){const id=drag.ride;drag=null;takeRide27(id);e.preventDefault();return;}
  if(drag?.mode==='trainTap'){const t=trainList.find(v=>v.id===drag.trainId);if(t){if(drag.erase){remember();destroyTrain(t);setBuilt(Math.floor(headPoint(t).x),Math.floor(headPoint(t).z));}else selectTrainInScene(t,{x:e.clientX,y:e.clientY});}drag=null;e.preventDefault();return;}
  if(drag?.mode==='straight'){const d=drag;drag=null;const view={pitch,yaw,distance,tx,tz};try{if(!d.start)return;remember();rc18Batch=true;if(d.free){const p=localPoint(e),cell=fromScreen(p.x,p.y);if(cell&&valid(cell.x,cell.z))rc17AppendPath(d.path,cell);rc17Construct(d);}else constructStraightDrag(d);}catch(err){console.error('Error de construcción',err);msg('No se pudo completar el trazado: '+err.message);}finally{rc18Batch=false;({pitch,yaw,distance,tx,tz}=view);service27Invalidate();progressionCache=null;road22ClearCaches();refreshBusStops();if(tool==='metroRail')refreshMetroPanel();connectLocal28();if(['rail','mono','hsr','yard','tunnel','bridge','metroRail'].includes(tool)&&!liam26RailFree)scheduleAutoTransit();stats();canvas.style.cursor=panMode?'grab':'crosshair';meshdirt=true;}return;}
@@ -12822,7 +12866,7 @@ $('fleetFollow').onclick=()=>{let t=selectedTrain();if(!t)return msg('Elegí un 
 $('fleetDelete').onclick=()=>{let t=selectedTrain();if(!t)return;trainList=trainList.filter(v=>v.id!==t.id);selectedFleetId=trainList[0]?.id||null;stats();renderFleet();msg('Formación retirada de la flota.')};
 function updateLabelsButton(){const btn=$('toggleLabels'),m=$('metroLabelsButton29'),visible=metroVisible?metroLabels29:labelsVisible;if(btn){btn.textContent=visible?'🏷️ Ocultar etiquetas':'🏷️ Mostrar etiquetas';btn.setAttribute('aria-pressed',String(visible));}if(m){m.textContent=metroLabels29?'Ocultar nombres':'Mostrar nombres';m.setAttribute('aria-pressed',String(metroLabels29));}}
 $('toggleLabels').onclick=()=>{if(metroVisible)metroLabels29=!metroLabels29;else labelsVisible=!labelsVisible;updateLabelsButton();msg(labelsVisible?'🏷️ Etiquetas visibles.':'🏷️ Etiquetas ocultas; la ciudad y los recorridos siguen visibles.');};updateLabelsButton();
-$('metroCreate').onclick=createMetroLine;$('metroCancel29').onclick=metroCancelEdit29;$('metroAuto29').onchange=()=>{metroAuto29=$('metroAuto29').checked;metroAutoRevision29=-1;refreshMetroPanel();};$('metro24RemoveTile').onclick=metro24RemoveTunnelSelected;$('metro24Check').onclick=()=>{const n=metro24AuditNetwork(true);refreshMetroPanel();msg(n?`🚧 ${n} línea(s) suspendida(s). Revisá túneles y bocas de acceso.`:'✅ Túneles y accesos de líneas activas comprobados.');};$('special24Type').onchange=special24Refresh;$('special24Refresh').onclick=special24Refresh;$('special24Create').onclick=special24Create;$('metroMap').onclick=openSubwayPlan;$('metroHide').onclick=()=>{setMetroView(false);msg('🚇 Plano subterráneo oculto; los trenes siguen circulando.')};
+$('metroCreate').onclick=createMetroLine;$('metroCancel29').onclick=()=>{metroCancelMap30();metroCancelEdit29();metroAutoRevision29=-1;refreshMetroPanel();};$('metroAuto29').onchange=()=>{metroAuto29=$('metroAuto29').checked;metroAutoRevision29=-1;refreshMetroPanel();};$('metro24RemoveTile').onclick=metro24RemoveTunnelSelected;$('metro24Check').onclick=()=>{const n=metro24AuditNetwork(true);refreshMetroPanel();msg(n?`🚧 ${n} línea(s) suspendida(s). Revisá túneles y bocas de acceso.`:'✅ Túneles y accesos de líneas activas comprobados.');};$('special24Type').onchange=special24Refresh;$('special24Refresh').onclick=special24Refresh;$('special24Create').onclick=special24Create;$('metroMap').onclick=openSubwayPlan;$('metroHide').onclick=()=>{setMetroView(false);msg('🚇 Plano subterráneo oculto; los trenes siguen circulando.')};
 $('createBusLine').onclick=createBusLine;$('bus23RefreshTrams').onclick=()=>{bus23TramReport();msg('🚋 Estado de tranvías y conexiones actualizado.');}; $('showLines').onclick=()=>{showTransitLines=true;msg('🗺️ Líneas visibles con colores distintos.');};$('hideLines').onclick=()=>{showTransitLines=false;msg('Recorridos ocultos.');};$('busManual').onclick=()=>engageManual('bus');$('trainManual').onclick=takeTrainFromCockpit;$('autoDriver').onclick=()=>returnToAuto(false);$('manualAccelerate').onclick=()=>updateManualThrottle(.00012);$('manualBrake').onclick=()=>updateManualThrottle(-.00012);$('reverseTrainManual').onclick=reverseManualTrain;
 $('hudCollapse').onclick=()=>{const hud=$('trainDriveHUD'),fold=!hud.classList.contains('is-collapsed');hud.classList.toggle('is-collapsed',fold);$('hudCollapse').textContent=fold?'⌃':'⌄';$('hudCollapse').setAttribute('aria-expanded',String(!fold));};
 $('trainActions').addEventListener('pointerover',showTrainActionTip);
