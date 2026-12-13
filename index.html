@@ -1955,9 +1955,50 @@ const METRO_COLORS=['#e4b324','#d44154','#1b8a91','#6d58c7','#4ba15f','#ec874a']
 let metroAuto29=true,metroBlocked29=new Set(),metroAutoRevision29=-1,metroEdit29=null;
 function edge29(a,b){return a<b?a+'|'+b:b+'|'+a;}
 function edges29(path){const a=[];for(let i=1;i<(path?.length||0);i++)a.push(edge29(key(...path[i-1]),key(...path[i])));return a;}
+// RC30: explicit track connections, independent of adjacent cells.
+let metroEdges30=new Set(),metroPick30=null;
+const metroDirs30=[[1,0],[-1,0],[0,1],[0,-1]];
+function metroAdjacent30(a,b){const [x,z]=parse(a),[u,v]=parse(b);return Math.abs(x-u)+Math.abs(z-v)===1;}
+function metroLinked30(a,b){return metroTiles.has(a)&&metroTiles.has(b)&&metroEdges30.has(edge29(a,b));}
+function metroLink30(a,b){if(!metroAdjacent30(a,b)||!metroTiles.has(a)||!metroTiles.has(b))return false;const e=edge29(a,b);if(metroEdges30.has(e))return false;metroEdges30.add(e);trackRevision++;metroAutoRevision29=-1;metro24ScanAt=-1e9;return true;}
+function metroForget30(k){const [x,z]=parse(k);for(const [dx,dz] of metroDirs30){const e=edge29(k,key(x+dx,z+dz));metroEdges30.delete(e);metroBlocked29.delete(e);}}
+function metroLegacyEdges30(tiles,lines){
+ const out=new Set(),has=(x,z)=>tiles.has(key(x,z));
+ for(const [k] of tiles){const [x,z]=parse(k);
+  for(const [dx,dz] of [[1,0],[0,1]]){const u=x+dx,v=z+dz,b=key(u,v);if(!tiles.has(b))continue;
+   const pa=has(x+dz,z+dx)||has(x-dz,z-dx),pb=has(u+dz,v+dx)||has(u-dz,v-dx);
+   const aa=has(x-dx,z-dz),ab=has(u+dx,v+dz);
+   if(pa&&pb&&!aa&&!ab)continue;
+   out.add(edge29(k,b));
+  }
+ }
+ for(const l of lines||[])for(const e of edges29(l.path)){const [a,b]=e.split('|');if(tiles.has(a)&&tiles.has(b)&&metroAdjacent30(a,b))out.add(e);}
+ return out;
+}
+function metroAttachSingle30(k){const [x,z]=parse(k),adj=metroDirs30.map(([dx,dz])=>key(x+dx,z+dz)).filter(a=>metroTiles.has(a));if(adj.length===1)metroLink30(k,adj[0]);}
+function metroDraw30(cells){
+ if(!cells.length)return false;const unique=new Map(cells.map(a=>[key(a.x,a.z),a]));
+ if(cells.some(a=>!valid(a.x,a.z))||level()<by.metroRail.lv)return msg('Trazado fuera del mapa o nivel insuficiente.'),false;
+ const cost=[...unique.keys()].filter(k=>!metroTiles.has(k)).length*by.metroRail.price;if(cost>money)return msg('Fondos insuficientes para el túnel.'),false;
+ const before=new Set(metroTiles.keys());let added=0,links=0;
+ for(const [k,a] of unique)if(!metroTiles.has(k)&&build(a.x,a.z,true))added++;
+ for(let i=1;i<cells.length;i++)if(metroLink30(key(cells[i-1].x,cells[i-1].z),key(cells[i].x,cells[i].z)))links++;
+ if(cells.length===1){if(!before.has(key(cells[0].x,cells[0].z)))metroAttachSingle30(key(cells[0].x,cells[0].z));}
+ else for(const [a,b] of [[cells[0],cells[1]],[cells.at(-1),cells.at(-2)]]){
+  const k=key(a.x,a.z),adj=key(a.x+(a.x-b.x),a.z+(a.z-b.z));if(!before.has(k)&&before.has(adj))metroLink30(k,adj);
+ }
+ msg('🚇 Túnel: '+added+' casillas nuevas · '+links+' conexiones trazadas.');return true;
+}
+function metroReserved30(except){return new Set(metroLines.filter(o=>o!==except&&!o.suspended).flatMap(o=>edges29(o.path)));}
+function metroFind30(from,to,l=null){
+ if(!from||!to||from===to||!metroTiles.has(from)||!metroTiles.has(to))return null;
+ const taken=metroReserved30(l);
+ if(l&&l.from===from&&l.to===to&&metro24RouteIntact(l)&&!edges29(l.path).some(e=>taken.has(e)))return l.path;
+ return searchMetro29(from,taken).path(to);
+}
 function searchMetro29(start,blocked,forbidden=new Set()){
  const q=[start],prev=new Map([[start,null]]),dist=new Map([[start,0]]);
- for(let i=0;i<q.length&&i<25000;i++){const k=q[i],[x,z]=parse(k);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const m=key(x+dx,z+dz);if(!metroTiles.has(m)||prev.has(m)||forbidden.has(m)||blocked.has(edge29(k,m)))continue;q.push(m);prev.set(m,k);dist.set(m,dist.get(k)+1);}}
+ for(let i=0;i<q.length&&i<25000;i++){const k=q[i],[x,z]=parse(k);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const m=key(x+dx,z+dz);if(!metroLinked30(k,m)||prev.has(m)||forbidden.has(m)||blocked.has(edge29(k,m)))continue;q.push(m);prev.set(m,k);dist.set(m,dist.get(k)+1);}}
  return {dist,path(end){if(!prev.has(end))return null;const p=[];for(let k=end;k!==null;k=prev.get(k))p.push(parse(k));return p.reverse();}};
 }
 function growMetro29(l){const target=Math.min(4,Math.max(1,Math.ceil(l.path.length/10)));while(l.vehicles.length<target)l.vehicles.push({progress:0,dir:1,dwell:l.vehicles.length*3500});}
@@ -1975,7 +2016,7 @@ function metroAutoSync29(){
    growMetro29(l);changed++;
   }
  }
- for(let i=0;i<24;i++){let best=null;for(let j=0;j<keys.length;j++){const search=searchMetro29(keys[j],reserved);for(let k=j+1;k<keys.length;k++){const d=search.dist.get(keys[k]);if(d>=2&&(!best||d>best.d))best={from:keys[j],to:keys[k],d,path:search.path(keys[k])};}}
+ for(let i=0;i<24;i++){let best=null;for(let j=0;j<keys.length;j++){const search=searchMetro29(keys[j],reserved);for(let k=j+1;k<keys.length;k++){const d=search.dist.get(keys[k]);if(d>=1&&(!best||d>best.d))best={from:keys[j],to:keys[k],d,path:search.path(keys[k])};}}
   if(!best)break;const id=nextMetroId++,l={id,name:'Línea '+id,from:best.from,to:best.to,path:best.path,color:METRO_COLORS[(id-1)%METRO_COLORS.length],autoGenerated:true,vehicles:[]};growMetro29(l);metroLines.push(l);for(const e of edges29(l.path))reserved.add(e);changed++;
  }
  if(changed){metro24ScanAt=-1e9;metro24AuditNetwork(true);rideRefresh27=-Infinity;if(metroEdit29===null&&!$('metroLineName').value)$('metroColor29').value=METRO_COLORS[(nextMetroId-1)%METRO_COLORS.length];}return changed;
@@ -1988,14 +2029,13 @@ function metroEntranceHasRoad(x,z){return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,
 function metroStationHasEntrance(x,z){return [[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>{const xx=x+dx,zz=z+dz;return metroEntrances.has(key(xx,zz))&&metroEntranceHasRoad(xx,zz);});}
 function metroStations(){let out=[];for(const [kk,t] of metroTiles)if(t==='station'){metroName29(kk);const [x,z]=parse(kk);if(!metroStationHasEntrance(x,z))continue;out.push({key:kk,x,z,name:metroName29(kk)});}return out;}
 function metroRoute(start,end){
- const a=parse(start),b=parse(end),p=key(...a),q=key(...b);if(!metroTiles.has(p)||!metroTiles.has(q))return null;
- let fifo=[p],prev=new Map([[p,null]]),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
- for(let i=0;i<fifo.length&&i<25000;i++){let k=fifo[i];if(k===q){const route=[];for(let v=q;v;v=prev.get(v))route.push(parse(v));return route.reverse();}const [x,z]=parse(k);for(const [dx,dz] of dirs){const nk=key(x+dx,z+dz);if(metroTiles.has(nk)&&!prev.has(nk)){prev.set(nk,k);fifo.push(nk);}}}return null;
+ if(!metroTiles.has(start)||!metroTiles.has(end))return null;
+ return searchMetro29(start,new Set()).path(end);
 }
 function metro24RouteIntact(l){
- const path=l.path;if(!Array.isArray(path)||path.length<3||key(...path[0])!==l.from||key(...path[path.length-1])!==l.to)return false;
+ const path=l.path;if(!Array.isArray(path)||path.length<2||key(...path[0])!==l.from||key(...path[path.length-1])!==l.to)return false;
  if(metroTiles.get(l.from)!=='station'||metroTiles.get(l.to)!=='station')return false;
- for(let i=0;i<path.length;i++){const p=path[i];if(!Array.isArray(p)||p.length!==2||!metroTiles.has(key(...p)))return false;if(i&&Math.abs(path[i-1][0]-p[0])+Math.abs(path[i-1][1]-p[1])!==1)return false;}
+ for(let i=0;i<path.length;i++){const p=path[i];if(!Array.isArray(p)||p.length!==2||!metroTiles.has(key(...p)))return false;if(i&&!metroLinked30(key(...path[i-1]),key(...p)))return false;}
  const [x,z]=parse(l.from),[xx,zz]=parse(l.to);
  return metroStationHasEntrance(x,z)&&metroStationHasEntrance(xx,zz);
 }
@@ -2004,7 +2044,6 @@ function metro24Stops(l){
  const allowed=new Map(metroStations().map(st=>[st.key,st]));const result=[];
  for(let i=0;i<l.path.length;i++){
   const kk=key(...l.path[i]);if(metroTiles.get(kk)!=='station'||!allowed.has(kk))continue;
-  if(result.length&&i-result[result.length-1].index<2&&i!==l.path.length-1)continue;
   result.push({key:kk,index:i,name:allowed.get(kk).name});
  }
  return result;
@@ -2016,9 +2055,9 @@ function metro24AuditNetwork(force=false){
   if(!line||typeof line!=='object')continue;
   line.vehicles=Array.isArray(line.vehicles)?line.vehicles:[];
   if(!metro24RouteIntact(line)){
-   const replacement=metroRoute(line.from,line.to);
+   const replacement=metroFind30(line.from,line.to,line);
    const [x,z]=parse(line.from),[xx,zz]=parse(line.to);
-   if(replacement?.length>=3&&metroStationHasEntrance(x,z)&&metroStationHasEntrance(xx,zz)){
+   if(replacement?.length>=2&&metroStationHasEntrance(x,z)&&metroStationHasEntrance(xx,zz)){
     const changed=JSON.stringify(replacement)!==JSON.stringify(line.path);
     line.path=replacement;line.suspended=false;
     if(changed){for(const v of line.vehicles){v.progress=0;v.dir=1;v.dwell=3000;}line.metro24Active=null;}
@@ -2081,7 +2120,7 @@ function metro24RemoveTunnelSelected(){
  const kk=key(selected.x,selected.z),existing=metroTiles.get(kk);
  if(!existing)return msg('🚇 No hay un túnel o andén de subte debajo de esa casilla.'),false;
  if(!confirm(`¿Retirar ${existing==='station'?'el andén':'el túnel'} de subte en ${selected.x+1}, ${selected.z+1}? No se destruirán los edificios de la superficie.`))return false;
- remember();metroTiles.delete(kk);metroNames29.delete(kk);metro24ScanAt=-1e9;
+ remember();metroForget30(kk);metroTiles.delete(kk);metroNames29.delete(kk);metro24ScanAt=-1e9;
  // La obra de superficie queda intacta: solo se retira la infraestructura subterránea.
  setBuilt(selected.x,selected.z);metro24AuditNetwork(true);refreshMetroPanel();stats();
  msg('🚇 Infraestructura subterránea retirada. Las líneas sin conexión quedan suspendidas hasta reparar el túnel.');return true;
@@ -2101,21 +2140,19 @@ function createMetroLine(){
  const from=$('metroFrom').value,to=$('metroTo').value;if(!from||!to||from===to)return metroLineError('Elegí dos estaciones diferentes con entrada desde la calle.');
  let l=metroLines.find(l=>l.id===metroEdit29)||metroLines.find(l=>(l.from===from&&l.to===to)||(l.to===from&&l.from===to));
  const same=l&&l.from===from&&l.to===to&&metro24RouteIntact(l);
- const path=same?l.path:metroRoute(from,to);if(!path||path.length<3)return metroLineError('Uní las estaciones con vías de subte. El recorrido debe tener al menos tres casillas.');
- const taken=new Set(metroLines.filter(o=>o!==l&&!o.suspended).flatMap(o=>edges29(o.path)));
- if(!same&&edges29(path).some(e=>taken.has(e)))return metroLineError('Ese recorrido comparte vía única con otra línea. Editá la línea existente o construí una vía independiente.');
+ const path=metroFind30(from,to,l);if(!path||path.length<2)return metroLineError(metroRoute(from,to)?'No hay un recorrido libre: las vías disponibles ya tienen servicio. Trazá un desvío o editá otra línea.':'No hay conexión entre las estaciones. Trazá el tramo faltante o usá Conectar vías.');
  const id=l?l.id:nextMetroId,count=clamp(parseInt($('metroCount').value)||2,1,4),name=$('metroLineName').value.trim()||l?.name||('Línea '+id),color=$('metroColor29').value;
  remember();
  if(l){const reroute=JSON.stringify(path)!==JSON.stringify(l.path);
-  if(reroute){for(const e of edges29(l.path))metroBlocked29.add(e);for(const v of l.vehicles){addPassengerQueue('metro',metro24NextStop(l,v)?.key||l.from,v.onboardPassengers||0);v.onboardPassengers=0;v.progress=0;v.dir=1;v.dwell=3000;}l.metro24Active=null;}
+  if(reroute){for(const e of edges29(l.path))metroBlocked29.delete(e);for(const v of l.vehicles){addPassengerQueue('metro',metro24NextStop(l,v)?.key||l.from,v.onboardPassengers||0);v.onboardPassengers=0;v.progress=0;v.dir=1;v.dwell=3000;}l.metro24Active=null;}
   while(l.vehicles.length>count){const v=l.vehicles.pop();addPassengerQueue('metro',l.from,v.onboardPassengers||0);l.metro24Active=null;}
   Object.assign(l,{name,color,from,to,path,autoGenerated:false});for(const e of edges29(path))metroBlocked29.delete(e);while(l.vehicles.length<count)l.vehicles.push({progress:0,dir:1,dwell:l.vehicles.length*3000});
  }else{l={id:nextMetroId++,name,color,from,to,path,vehicles:Array.from({length:count},(_,i)=>({progress:0,dir:1,dwell:i*3000}))};metroLines.push(l);for(const e of edges29(path))metroBlocked29.delete(e);}
- metroCancelEdit29();metro24AuditNetwork(true);setMetroView(true);refreshMetroPanel();closeMobileDrawer();setMapInteractionMode('clear');panMode=true;syncMoveAndOrbitButtons();updateMetroGuide();msg('🚇 '+name+' guardada: '+l.metro24Stops.length+' estaciones y '+count+' trenes.');
+ metroCancelEdit29();metroAutoRevision29=-1;metro24AuditNetwork(true);setMetroView(true);refreshMetroPanel();closeMobileDrawer();setMapInteractionMode('clear');panMode=true;syncMoveAndOrbitButtons();updateMetroGuide();msg('🚇 '+name+' guardada: '+l.metro24Stops.length+' estaciones y '+count+' trenes.');
 }
 function updateMetro(dt){
  metro24AuditNetwork();if(metroAutoSync29())refreshMetroPanel();
- for(const l of metroLines){if(l.suspended||!l.path||l.path.length<3)continue;
+ for(const l of metroLines){if(l.suspended||!l.path||l.path.length<2)continue;
   for(const v of l.vehicles)if(v.dwell>0)v.dwell=Math.max(0,v.dwell-dt);
   const active=ride27?.line===l?ride27.vehicle:metro24ChooseUnit(l);if(!active||!rideScale27(active))continue;
   const v=active,last=l.path.length-1;
@@ -3320,7 +3357,7 @@ function metroNetworkStatus(){
 }
 function metroHasNeighbor(kk){
  const [x,z]=parse(kk);
- return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>metroTiles.has(key(x+dx,z+dz)));
+ return metroDirs30.some(([dx,dz])=>metroLinked30(kk,key(x+dx,z+dz)));
 }
 function isSubwayTool(t){return ['metroRail','metroStation','metroEntrance'].includes(t);}
 function metroSidewalk29(x,z){
@@ -3704,7 +3741,7 @@ function stats(){
  if(!$('cityStatsPanel').hidden){updateGoalGuide(p);step29RenderProgress(p);}
  makeToolUI();updateStationMenus();updateCitizenPanel();renderCityLife();liam26SyncModeUI();liam26RenderNeighborhoods();service27Render();if(!$('cityStatsPanel').hidden)renderCityStats(); }
 let rc18Batch=false;
-function remember(){if(rc18Batch)return;undo.push({flights28:flightsSave28(),boats:boats.map(b=>({...b})),marine25Waiting:new Map(marine25Waiting),nextBoatId,metroTiles:new Map(metroTiles),metroEntrances:new Set(metroEntrances),metroNames29:new Map(metroNames29),metroBlocked29:new Set(metroBlocked29),nextMetroId,metroLines:JSON.parse(JSON.stringify(metroLines)),world:new Map(world),buildingFronts:new Map(buildingFronts),plots:new Map(plots),leveled27:new Set(leveled27),elev:new Map(elev),overpasses:new Map(overpasses),roadUpgrades:new Map(roadUpgrades),upgradeLevels:new Map(upgradeLevels),names:new Map(names),stationTrackTiles:new Set(stationTrackTiles),groundCrossings:new Set(groundCrossings),damagedSites:damagedSites.map(site=>({...site})),rescue21Stats:{...rescue21Stats},money});if(undo.length>25)undo.shift()}
+function remember(){if(rc18Batch)return;undo.push({flights28:flightsSave28(),boats:boats.map(b=>({...b})),marine25Waiting:new Map(marine25Waiting),nextBoatId,metroTiles:new Map(metroTiles),metroEdges30:new Set(metroEdges30),metroEntrances:new Set(metroEntrances),metroNames29:new Map(metroNames29),metroBlocked29:new Set(metroBlocked29),nextMetroId,metroLines:JSON.parse(JSON.stringify(metroLines)),world:new Map(world),buildingFronts:new Map(buildingFronts),plots:new Map(plots),leveled27:new Set(leveled27),elev:new Map(elev),overpasses:new Map(overpasses),roadUpgrades:new Map(roadUpgrades),upgradeLevels:new Map(upgradeLevels),names:new Map(names),stationTrackTiles:new Set(stationTrackTiles),groundCrossings:new Set(groundCrossings),damagedSites:damagedSites.map(site=>({...site})),rescue21Stats:{...rescue21Stats},money});if(undo.length>25)undo.shift()}
 function setBuilt(x,z){rescueRetryMs=0;trackRevision++;const k29=key(x,z),t29=world.get(k29);if(SURFACE_NAMES29[t29])surfaceName29(k29,t29);if(!rc18Batch&&['road','avenue','grandavenue','roadbridge','tram','tramstop','busstop','bus'].includes(tool))connectLocal28();if(!rc18Batch)service27Invalidate();lastBuild={x,z};marine25PortsCacheAt=-1e10;meshdirt=true;if(tool==='fire'||tool==='firelarge'||tool==='erase')refreshIncidents();}
 function trimFX(max=900){if(demolitionFX.length>max)demolitionFX.splice(0,demolitionFX.length-max)}
 function spawnDust(x,z,scale=1){
@@ -5101,7 +5138,7 @@ if(!valid(x,z)){if(!silent)buildExplanation('La parcela está fuera del mapa. El
   const exists=metroTiles.get(kk);if(exists===(t==='metroRail'?'rail':'station'))return false;
   if(t==='metroRail'&&exists==='station')return false;
   if(money<(by[t]?.price||0))return !silent?(buildExplanation('Fondos insuficientes para construir el subte.'),false):false;
-  remember();money-=by[t].price;metroTiles.set(kk,t==='metroStation'?'station':'rail');setBuilt(x,z);if(!rc18Batch){refreshMetroPanel();if(!liam26RailFree)scheduleAutoTransit();}
+  remember();money-=by[t].price;metroTiles.set(kk,t==='metroStation'?'station':'rail');if(!exists&&!rc18Batch)metroAttachSingle30(kk);setBuilt(x,z);if(!rc18Batch){refreshMetroPanel();if(!liam26RailFree)scheduleAutoTransit();}
   if(!silent){stats();msg(t==='metroStation'?'🚇 Andén subterráneo creado. Ahora poné una «Entrada de subte» junto a una calle, encima o al lado del andén.':'🚇 Túnel construido bajo la superficie. Usá Vista subte para verlo.');}return true;
  }
  if(t==='erase' && metroEntrances.has(kk)){
@@ -10489,7 +10526,7 @@ function listRides27(){
   if(['craneEnroute','crane','craneReturning'].includes(a.stage))add('crane',a.id,'🏗 Grúa · operativo '+a.id,a);
  }
  for(const l of busLines)if(l.path?.length>=2)for(const v of l.vehicles)add('bus',l.id+'/'+v.id,'🚌 '+l.name+' · #'+v.id,v,l);
- for(const l of metroLines)if(!l.suspended&&l.path?.length>=3){
+ for(const l of metroLines)if(!l.suspended&&l.path?.length>=2){
   const active=l.vehicles.find(v=>v.progress>.025&&v.progress<l.path.length-1-.025);
   for(const [k,v] of l.vehicles.entries())if(!active||v===active)add('metro',l.id+'/'+k,'🚇 '+l.name+' · #'+(k+1),v,l);
  }
@@ -11568,7 +11605,7 @@ function drawSubwayOverlay(c,at,scale){
   if(t==='station')stations.push([x,z,p,kk]);
   if(!metroHasNeighbor(kk))mark(p,stroke*.52,'#e08e49','#fff2c9');
   for(const [dx,dz] of [[1,0],[0,1]]){
-   if(!metroTiles.has(key(x+dx,z+dz)))continue;
+   if(!metroLinked30(kk,key(x+dx,z+dz)))continue;
    const q=center(x+dx,z+dz);if(!q)continue;
    path(p,q,'#081929',stroke+4);path(p,q,'#7be7ff',stroke);path(p,q,'#204968',stroke*.54);
   }
@@ -12001,7 +12038,7 @@ function rc17TraceCells(d){
  if(i>0&&i<path.length-1){const prev=path[i-1];if((prev.x!==a.x)!==horizontal){const r={x:a.x+(horizontal?1:0),z:a.z+(horizontal?0:1)};result.set(key(r.x,r.z),r);const c={x:a.x+1,z:a.z+1};result.set(key(c.x,c.z),c);}}}}
  return [...result.values()];
 }
-function rc17Construct(d){const cells=rc17TraceCells(d);if(!cells.length)return;const t=tool;
+function rc17Construct(d){if(tool==='metroRail')return metroDraw30(d.path||[]);const cells=rc17TraceCells(d);if(!cells.length)return;const t=tool;
  if(cells.some(a=>!valid(a.x,a.z)||(ROAD23_TOOLS.has(t)&&road23BuildingAt(a.x,a.z)))){msg('Trazado cancelado: hay un edificio o límite en el recorrido.');return;}
  const cost=cells.filter(a=>!rc17Existing(a.x,a.z,t)).length*(by[t]?.price||0);if(cost>money){msg('Fondos insuficientes para completar el trazado.');return;}
  let n=0;for(const a of cells){if(rc17Existing(a.x,a.z,t))continue;if(!build(a.x,a.z,true)){msg('Trazado interrumpido en una casilla no construible.');stats();return;}n++;}stats();msg('✓ Trazado continuo: '+n+' piezas nuevas.');}
@@ -12019,7 +12056,7 @@ function constructStraightDrag(d){
  const before=tool;
  const x0=d.start.x,z0=d.start.z;
  const n=Math.abs(end.x-x0)+Math.abs(end.z-z0);
- if(n>350){msg('El tramo es demasiado largo; hacé varios trazados más cortos.');return;}
+ if(n>350){msg('El tramo es demasiado largo; hacé varios trazados más cortos.');return;}if(before==='metroRail'){const cells=Array.from({length:n+1},(_,i)=>({x:x0+(horizontal?Math.sign(end.x-x0)*i:0),z:z0+(!horizontal?Math.sign(end.z-z0)*i:0)}));return metroDraw30(cells);}
  // La avenida completa se rechaza si alguna de sus casillas invadiría un edificio.
  if(ROAD23_TOOLS.has(before))for(let i=0;i<=n;i++){
    const x=x0+(horizontal?(end.x>=x0?i:-i):0),z=z0+(!horizontal?(end.z>=z0?i:-i):0);
@@ -12396,7 +12433,7 @@ function controls(dt){
   if(pressed.has(' ')&&!drag)ride27.power=0;
  }
  if(manualDrive?.kind==='train'&&(pressed.has('q')||pressed.has('e')||pressed.has('r')||pressed.has('f')||pressed.has('arrowleft')||pressed.has('arrowright')||pressed.has('a')||pressed.has('d')))freeTrainCamera();if(manualDrive){const v=selectedVehicle();if(v){if(pressed.has('w'))updateManualThrottle(.00000035*dt);if(pressed.has('s'))updateManualThrottle(-.00000035*dt);if(pressed.has(' ')&&!drag)v.manualSpeed=0;}}if(pressed.has('q'))yaw+=dt*.0014;if(pressed.has('e'))yaw-=dt*.0014;if(pressed.has('r'))pitch=clamp(pitch+dt*.0011,.08,1.54);if(pressed.has('f'))pitch=clamp(pitch-dt*.0011,.08,1.54);let h=Number(pressed.has('d')||pressed.has('arrowright'))-Number(pressed.has('a')||pressed.has('arrowleft'));let v=Number(pressed.has('s')||pressed.has('arrowdown'))-Number(pressed.has('w')||pressed.has('arrowup'));if(manualDrive||ride27){v=0;}if(h||v){let s=dt*.009*(distance/35);tx=clamp(tx+(h*Math.cos(yaw)+v*Math.sin(yaw))*s,0,999);tz=clamp(tz+(-h*Math.sin(yaw)+v*Math.cos(yaw))*s,0,999)}}
-function gameSavePayload(){return {flights28:flightsSave28(),progression29:{...step29State},liam26RailFree,liam26AccidentsEnabled,liam26NeighborhoodMetrics,labelsVisible,trainFrequency:Number($('trainFrequency').value),boats,nextBoatId,activeTerrainPreset,buildingFronts:[...buildingFronts],metroTiles:[...metroTiles],metroEntrances:[...metroEntrances],metroNames29:[...metroNames29],metroLabels29,metroAuto29,metroBlocked29:[...metroBlocked29],metroLines,metroVisible,nextMetroId,labelsVisible,world:[...world],plots:[...plots],leveled27:[...leveled27],elev:[...elev],overpasses:[...overpasses],roadUpgrades:[...roadUpgrades],upgradeLevels:[...upgradeLevels],names:[...names],stationTrackTiles:[...stationTrackTiles],groundCrossings:[...groundCrossings],money,lastBuild,tx,tz,distance,yaw,pitch,vehicles:trainList,nextTrainId,selectedFleetId,busLines,nextBusId,selectedBusId,showTransitLines,rideCount,government,fiscalElapsed,incidents,nextIncidentId,accidentClock,damagedSites,rescue21Stats,railSafetyEvents,railStopSignals,railHoldSeconds,railSwitches:[...railSwitches],operations,cityLife,neighborhoodOccupancy:[...neighborhoodOccupancy],passengerQueues:[...passengerQueues],marine25Waiting:[...marine25Waiting]};}
+function gameSavePayload(){return {flights28:flightsSave28(),progression29:{...step29State},liam26RailFree,liam26AccidentsEnabled,liam26NeighborhoodMetrics,labelsVisible,trainFrequency:Number($('trainFrequency').value),boats,nextBoatId,activeTerrainPreset,buildingFronts:[...buildingFronts],metroTiles:[...metroTiles],metroEdges30:[...metroEdges30],metroEntrances:[...metroEntrances],metroNames29:[...metroNames29],metroLabels29,metroAuto29,metroBlocked29:[...metroBlocked29],metroLines,metroVisible,nextMetroId,labelsVisible,world:[...world],plots:[...plots],leveled27:[...leveled27],elev:[...elev],overpasses:[...overpasses],roadUpgrades:[...roadUpgrades],upgradeLevels:[...upgradeLevels],names:[...names],stationTrackTiles:[...stationTrackTiles],groundCrossings:[...groundCrossings],money,lastBuild,tx,tz,distance,yaw,pitch,vehicles:trainList,nextTrainId,selectedFleetId,busLines,nextBusId,selectedBusId,showTransitLines,rideCount,government,fiscalElapsed,incidents,nextIncidentId,accidentClock,damagedSites,rescue21Stats,railSafetyEvents,railStopSignals,railHoldSeconds,railSwitches:[...railSwitches],operations,cityLife,neighborhoodOccupancy:[...neighborhoodOccupancy],passengerQueues:[...passengerQueues],marine25Waiting:[...marine25Waiting]};}
 const LIAM31_SLOT_COUNT=5;
 const LIAM31_SLOT_PREFIX=STORAGE+'_ciudad_espacio31_';
 const LIAM31_ACTIVE_KEY=STORAGE+'_espacio_activo31';
@@ -12437,12 +12474,13 @@ function verifySavePayload(s){
  }
  if(s.leveled27!==undefined&&(!Array.isArray(s.leveled27)||s.leveled27.length>LIAM31_MAX_WORLD||s.leveled27.some(k=>typeof k!=='string'||!/^\d{1,4},\d{1,4}$/.test(k)||!valid(...parse(k)))))throw Error('Superficie nivelada inválida');
  if(s.railSwitches!==undefined&&(!Array.isArray(s.railSwitches)||s.railSwitches.some(r=>!Array.isArray(r)||r.length!==2||!['straight','branch'].includes(r[1])||typeof r[0]!=='string')))throw Error('Desvíos inválidos');
+ if(s.metroEdges30!==undefined&&(!Array.isArray(s.metroEdges30)||s.metroEdges30.length>1200000||s.metroEdges30.some(e=>typeof e!=='string'||!/^\d{1,4},\d{1,4}\|\d{1,4},\d{1,4}$/.test(e)||!metroAdjacent30(...e.split('|')))))throw Error('Conexiones de subte inválidas');
  if(s.money!==undefined&&!Number.isFinite(s.money))throw Error('Presupuesto inválido');
  if(s.progression29!==undefined&&(!s.progression29||typeof s.progression29!=='object'||!STEP29_PATHS[s.progression29.path]||!Number.isInteger(s.progression29.highest)||s.progression29.highest<1||s.progression29.highest>5))throw Error('Objetivos guardados inválidos');
  if(s.rescue21Stats!==undefined&&(!s.rescue21Stats||typeof s.rescue21Stats!=='object'||Array.isArray(s.rescue21Stats)))throw Error('Indicadores de rescate inválidos');
  return s;
 }
-function load(slot=STORAGE){closeTrainActions();try{const loadKey=typeof slot==='string'?slot:STORAGE;let r=typeof slot==='object'&&slot!==null?JSON.stringify(slot):localStorage.getItem(loadKey);if(!r)return msg('Todavía no hay una partida guardada.');let s=verifySavePayload(JSON.parse(r));service27Invalidate();liam26RailFree=!!s.liam26RailFree;step29State={...DEFAULT_STEP29(),...(s.progression29||{})};liam26AccidentsEnabled=!!s.liam26AccidentsEnabled;liam26NeighborhoodMetrics=s.liam26NeighborhoodMetrics||{walk:0,transit:0,road:0,homes:0,localService:0};labelsVisible=s.labelsVisible===undefined?!liam26RailFree:!!s.labelsVisible;if(typeof updateLabelsButton==='function')updateLabelsButton();liam26SyncModeUI();$('trainFrequency').value=String(s.trainFrequency||12);trainDispatchClock=trainIntervalMs();activeTerrainPreset=s.activeTerrainPreset||'flat';boats=s.boats||[];nextBoatId=s.nextBoatId||Math.max(1,...boats.map(b=>b.id+1));world=new Map(s.world||[]);railSwitches=new Map(s.railSwitches||[]);railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();metroTiles=new Map(s.metroTiles||[]);metroEntrances=new Set(s.metroEntrances||[]);metroLines=s.metroLines||[];metroVisible=!!s.metroVisible;nextMetroId=s.nextMetroId||1;labelsVisible=s.labelsVisible!==false;updateLabelsButton();setMetroView(metroVisible);plots=new Map(s.plots||[]);gateState=new Map();carPhase=new Map();road22ClearCaches();lastCarTime=0;elev=new Map(s.elev||[]);leveled27=new Set(s.leveled27||[]);overpasses=new Map(s.overpasses||[]);roadUpgrades=new Map(s.roadUpgrades||[]);upgradeLevels=new Map(s.upgradeLevels||[]);names=new Map(s.names||[]);metroNames29=new Map(s.metroNames29||[...metroTiles].filter(([k,t])=>t==='station'&&names.has(k)).map(([k])=>[k,names.get(k)]));metroLabels29=s.metroLabels29!==false;metroAuto29=s.metroAuto29!==false;metroBlocked29=new Set(Array.isArray(s.metroBlocked29)?s.metroBlocked29:[]);metroAutoRevision29=-1;metroCancelEdit29();$('metroAuto29').checked=metroAuto29;updateLabelsButton();for(const [k,t] of world)if(SURFACE_NAMES29[t])surfaceName29(k,t);stationTrackTiles=new Set(s.stationTrackTiles||[key(497,501),key(541,501)]);groundCrossings=new Set(s.groundCrossings||[]);buildingFronts=new Map((s.buildingFronts||[]).filter(([k,v])=>world.has(k)&&[1,2,3].includes(v)));money=s.money;lastBuild=s.lastBuild||{x:500,z:500};tx=s.tx;tz=s.tz;distance=s.distance;yaw=s.yaw;pitch=s.pitch;syncFlights28(s.flights28);ride27=null;rideRefresh27=-Infinity;trainList=(s.vehicles||[]).map(t=>({...t,railCurrentSpeed:Number.isFinite(t.railCurrentSpeed)?t.railCurrentSpeed:0,railSignal:t.railSignal||'verde',origin:(t.origin||'').replace('|',','),destination:(t.destination||'').replace('|',','),at:(t.at||'').replace('|',','),status:t.status||'parked',model:t.model||t.type}));nextTrainId=s.nextTrainId||Math.max(1,...trainList.map(t=>t.id+1));incidents=s.incidents||[];damagedSites=s.damagedSites||[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0,...(s.rescue21Stats||{})};railSafetyEvents=s.railSafetyEvents||0;railStopSignals=s.railStopSignals||0;railHoldSeconds=s.railHoldSeconds||0;nextIncidentId=incidents.reduce((n,a)=>Math.max(n,Number(a.id)+1||1),s.nextIncidentId||1);rescueRetryMs=0;accidentClock=s.accidentClock||0;for(const t of trainList){if(t.status==='crashed'&&!incidents.some(a=>a.trainIds?.includes(t.id))){const p=headPoint(t);incidentAt(p.x,p.z,'train',[t.id],`Tren #${t.id} siniestrado`);}}refreshIncidents();for(const tr of trainList){
+function load(slot=STORAGE){closeTrainActions();try{const loadKey=typeof slot==='string'?slot:STORAGE;let r=typeof slot==='object'&&slot!==null?JSON.stringify(slot):localStorage.getItem(loadKey);if(!r)return msg('Todavía no hay una partida guardada.');let s=verifySavePayload(JSON.parse(r));service27Invalidate();liam26RailFree=!!s.liam26RailFree;step29State={...DEFAULT_STEP29(),...(s.progression29||{})};liam26AccidentsEnabled=!!s.liam26AccidentsEnabled;liam26NeighborhoodMetrics=s.liam26NeighborhoodMetrics||{walk:0,transit:0,road:0,homes:0,localService:0};labelsVisible=s.labelsVisible===undefined?!liam26RailFree:!!s.labelsVisible;if(typeof updateLabelsButton==='function')updateLabelsButton();liam26SyncModeUI();$('trainFrequency').value=String(s.trainFrequency||12);trainDispatchClock=trainIntervalMs();activeTerrainPreset=s.activeTerrainPreset||'flat';boats=s.boats||[];nextBoatId=s.nextBoatId||Math.max(1,...boats.map(b=>b.id+1));world=new Map(s.world||[]);railSwitches=new Map(s.railSwitches||[]);railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();metroTiles=new Map(s.metroTiles||[]);metroEntrances=new Set(s.metroEntrances||[]);metroLines=s.metroLines||[];metroEdges30=Array.isArray(s.metroEdges30)?new Set(s.metroEdges30):metroLegacyEdges30(metroTiles,metroLines);metroPick30=null;metroVisible=!!s.metroVisible;nextMetroId=s.nextMetroId||1;labelsVisible=s.labelsVisible!==false;updateLabelsButton();setMetroView(metroVisible);plots=new Map(s.plots||[]);gateState=new Map();carPhase=new Map();road22ClearCaches();lastCarTime=0;elev=new Map(s.elev||[]);leveled27=new Set(s.leveled27||[]);overpasses=new Map(s.overpasses||[]);roadUpgrades=new Map(s.roadUpgrades||[]);upgradeLevels=new Map(s.upgradeLevels||[]);names=new Map(s.names||[]);metroNames29=new Map(s.metroNames29||[...metroTiles].filter(([k,t])=>t==='station'&&names.has(k)).map(([k])=>[k,names.get(k)]));metroLabels29=s.metroLabels29!==false;metroAuto29=s.metroAuto29!==false;metroBlocked29=new Set(Array.isArray(s.metroBlocked29)?s.metroBlocked29:[]);metroAutoRevision29=-1;metroCancelEdit29();$('metroAuto29').checked=metroAuto29;updateLabelsButton();for(const [k,t] of world)if(SURFACE_NAMES29[t])surfaceName29(k,t);stationTrackTiles=new Set(s.stationTrackTiles||[key(497,501),key(541,501)]);groundCrossings=new Set(s.groundCrossings||[]);buildingFronts=new Map((s.buildingFronts||[]).filter(([k,v])=>world.has(k)&&[1,2,3].includes(v)));money=s.money;lastBuild=s.lastBuild||{x:500,z:500};tx=s.tx;tz=s.tz;distance=s.distance;yaw=s.yaw;pitch=s.pitch;syncFlights28(s.flights28);ride27=null;rideRefresh27=-Infinity;trainList=(s.vehicles||[]).map(t=>({...t,railCurrentSpeed:Number.isFinite(t.railCurrentSpeed)?t.railCurrentSpeed:0,railSignal:t.railSignal||'verde',origin:(t.origin||'').replace('|',','),destination:(t.destination||'').replace('|',','),at:(t.at||'').replace('|',','),status:t.status||'parked',model:t.model||t.type}));nextTrainId=s.nextTrainId||Math.max(1,...trainList.map(t=>t.id+1));incidents=s.incidents||[];damagedSites=s.damagedSites||[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0,...(s.rescue21Stats||{})};railSafetyEvents=s.railSafetyEvents||0;railStopSignals=s.railStopSignals||0;railHoldSeconds=s.railHoldSeconds||0;nextIncidentId=incidents.reduce((n,a)=>Math.max(n,Number(a.id)+1||1),s.nextIncidentId||1);rescueRetryMs=0;accidentClock=s.accidentClock||0;for(const t of trainList){if(t.status==='crashed'&&!incidents.some(a=>a.trainIds?.includes(t.id))){const p=headPoint(t);incidentAt(p.x,p.z,'train',[t.id],`Tren #${t.id} siniestrado`);}}refreshIncidents();for(const tr of trainList){
   if(tr.status==='parked'&&tr.autoService!==false&&tr.at!==DEPOT_STATION){tr.status='terminalWait';tr.terminalWait=2500;}
   if(!Array.isArray(tr.intermediateStops)){
     initializeTrainStops(tr);
@@ -12721,7 +12759,7 @@ function reset(mode="town",budget="normal",terrainPreset='flat'){
  mapPinchGesture=null;mapPinchConsumed=false;setFootprintPreview(null);
  syncMoveAndOrbitButtons();
  canvas.style.cursor='grab';
- trainDispatchClock=trainIntervalMs();labelsVisible=mode!=='railplay';if(typeof updateLabelsButton==='function')updateLabelsButton();boats=[];nextBoatId=1;activeTerrainPreset=terrainPreset;metroTiles=new Map();metroEntrances=new Set();metroNames29=new Map();metroLabels29=true;metroAuto29=true;metroBlocked29=new Set();metroAutoRevision29=-1;metroCancelEdit29();$('metroAuto29').checked=true;metroLines=[];metroVisible=false;setMetroView(false);nextMetroId=1;metroCancelEdit29();metro24ScanAt=-1e9;metro24LastPanelAt=-1e9;incidents=[];nextIncidentId=1;accidentClock=0;damagedSites=[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0};railSafetyEvents=0;railStopSignals=0;railHoldSeconds=0;operations=DEFAULT_OPERATIONS();road22ClearCaches();railSwitches=new Map();railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();traffic.computedAt=-1e8;departureWindowReported=false;trafficClock=0;world=new Map();buildingFronts=new Map();plots=new Map();elev=new Map();leveled27=new Set();overpasses=new Map();stationTrackTiles=new Set();groundCrossings=new Set();roadUpgrades=new Map();upgradeLevels=new Map();names=new Map();money=liam26RailFree?1000000000:budget==='creative'?1000000000:budget==='hard'?4000:12000;rideCount=0;government=DEFAULT_GOVERNMENT();fiscalElapsed=0;cityLife=DEFAULT_CITY_LIFE();neighborhoodOccupancy=new Map();passengerQueues=new Map();passengerEvents=[];passengerClock=0;passengerDemandCache.clear();passengerDemandCacheAt=-100000;passengerTerminalCache=null;passengerTerminalCacheTime=-100000;$('governorName').value='';$('mayorName').value='';trainList=[];busLines=[];nextBusId=1;selectedBusId=null;showTransitLines=false;manualDrive=null;trainCameraFollow=true;pendingManualTrainId=null;demolitionFX=[];crashFlash=0;crashFlashAt=null;gateState=new Map();carPhase=new Map();road22ClearCaches();lastCarTime=0;nextTrainId=1;selectedFleetId=null;tx=493;tz=501;distance=27;yaw=.78;pitch=.72;lastBuild={x:497,z:501};undo=[];if(mode!=='empty')seed();refreshIncidents();
+ trainDispatchClock=trainIntervalMs();labelsVisible=mode!=='railplay';if(typeof updateLabelsButton==='function')updateLabelsButton();boats=[];nextBoatId=1;activeTerrainPreset=terrainPreset;metroTiles=new Map();metroEdges30=new Set();metroPick30=null;metroEntrances=new Set();metroNames29=new Map();metroLabels29=true;metroAuto29=true;metroBlocked29=new Set();metroAutoRevision29=-1;metroCancelEdit29();$('metroAuto29').checked=true;metroLines=[];metroVisible=false;setMetroView(false);nextMetroId=1;metroCancelEdit29();metro24ScanAt=-1e9;metro24LastPanelAt=-1e9;incidents=[];nextIncidentId=1;accidentClock=0;damagedSites=[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0};railSafetyEvents=0;railStopSignals=0;railHoldSeconds=0;operations=DEFAULT_OPERATIONS();road22ClearCaches();railSwitches=new Map();railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();traffic.computedAt=-1e8;departureWindowReported=false;trafficClock=0;world=new Map();buildingFronts=new Map();plots=new Map();elev=new Map();leveled27=new Set();overpasses=new Map();stationTrackTiles=new Set();groundCrossings=new Set();roadUpgrades=new Map();upgradeLevels=new Map();names=new Map();money=liam26RailFree?1000000000:budget==='creative'?1000000000:budget==='hard'?4000:12000;rideCount=0;government=DEFAULT_GOVERNMENT();fiscalElapsed=0;cityLife=DEFAULT_CITY_LIFE();neighborhoodOccupancy=new Map();passengerQueues=new Map();passengerEvents=[];passengerClock=0;passengerDemandCache.clear();passengerDemandCacheAt=-100000;passengerTerminalCache=null;passengerTerminalCacheTime=-100000;$('governorName').value='';$('mayorName').value='';trainList=[];busLines=[];nextBusId=1;selectedBusId=null;showTransitLines=false;manualDrive=null;trainCameraFollow=true;pendingManualTrainId=null;demolitionFX=[];crashFlash=0;crashFlashAt=null;gateState=new Map();carPhase=new Map();road22ClearCaches();lastCarTime=0;nextTrainId=1;selectedFleetId=null;tx=493;tz=501;distance=27;yaw=.78;pitch=.72;lastBuild={x:497,z:501};undo=[];if(mode!=='empty')seed();refreshIncidents();
   applyTerrainPreset(terrainPreset,mode);
   if(mode==='rail'){
     // El escenario ferroviario conserva sólo las vías, estaciones, depósito y nombres ferroviarios.
@@ -13023,7 +13061,7 @@ $('startNewGame').onclick=()=>{
 };
 $('continueSaved').onclick=()=>{if(load())hideStartScreen();};
 $('continueRecovery').onclick=()=>{if(load(RECOVERY_KEY)){hideStartScreen();msg('🔄 Recuperaste el respaldo automático. Guardá manualmente si querés conservarlo.');}};
-$('undo').onclick=()=>{let s=undo.pop();if(!s)return;boats=s.boats||[];marine25Waiting=s.marine25Waiting||new Map();marine25PortsCacheAt=-1e10;nextBoatId=s.nextBoatId||nextBoatId;world=s.world;buildingFronts=s.buildingFronts||new Map();syncFlights28(s.flights28);metroTiles=s.metroTiles||new Map();metroEntrances=s.metroEntrances||new Set();metroLines=s.metroLines||[];metroNames29=s.metroNames29||new Map();metroBlocked29=s.metroBlocked29||new Set();nextMetroId=s.nextMetroId||Math.max(1,...metroLines.map(l=>l.id+1));metroAutoRevision29=trackRevision;metroCancelEdit29();plots=s.plots||new Map();elev=s.elev;leveled27=s.leveled27||new Set();overpasses=s.overpasses||new Map();roadUpgrades=s.roadUpgrades||new Map();upgradeLevels=s.upgradeLevels||new Map();names=s.names;refreshMetroPanel();stationTrackTiles=s.stationTrackTiles||new Set();groundCrossings=s.groundCrossings||new Set();damagedSites=s.damagedSites||damagedSites;rescue21Stats=s.rescue21Stats||rescue21Stats;money=s.money;meshdirt=true;stats();refreshIncidents();msg('↶ Acción deshecha.')};$('save').onclick=save;$('load').onclick=load;$('reset').onclick=showStartScreen;
+$('undo').onclick=()=>{let s=undo.pop();if(!s)return;boats=s.boats||[];marine25Waiting=s.marine25Waiting||new Map();marine25PortsCacheAt=-1e10;nextBoatId=s.nextBoatId||nextBoatId;world=s.world;buildingFronts=s.buildingFronts||new Map();syncFlights28(s.flights28);metroTiles=s.metroTiles||new Map();metroEdges30=s.metroEdges30||new Set();metroPick30=null;metroEntrances=s.metroEntrances||new Set();metroLines=s.metroLines||[];metroNames29=s.metroNames29||new Map();metroBlocked29=s.metroBlocked29||new Set();nextMetroId=s.nextMetroId||Math.max(1,...metroLines.map(l=>l.id+1));metroAutoRevision29=trackRevision;metroCancelEdit29();plots=s.plots||new Map();elev=s.elev;leveled27=s.leveled27||new Set();overpasses=s.overpasses||new Map();roadUpgrades=s.roadUpgrades||new Map();upgradeLevels=s.upgradeLevels||new Map();names=s.names;refreshMetroPanel();stationTrackTiles=s.stationTrackTiles||new Set();groundCrossings=s.groundCrossings||new Set();damagedSites=s.damagedSites||damagedSites;rescue21Stats=s.rescue21Stats||rescue21Stats;money=s.money;meshdirt=true;stats();refreshIncidents();msg('↶ Acción deshecha.')};$('save').onclick=save;$('load').onclick=load;$('reset').onclick=showStartScreen;
 
 // Mobile controls are independent from the floating desktop control palette.
 const MOBILE_BP=window.matchMedia('(max-width:760px)');
@@ -13522,7 +13560,7 @@ if(new URLSearchParams(location.search).has('liam_qa')||window.__LIAM_TEST_MODE_
   rescue20Load:()=>load(RECOVERY_KEY),
   step24MetroScene:()=>{
    reset('empty','creative','flat');
-   for(let x=500;x<=508;x++)metroTiles.set(key(x,500),[500,504,508].includes(x)?'station':'rail');
+   for(let x=500;x<=508;x++)metroTiles.set(key(x,500),[500,504,508].includes(x)?'station':'rail');metroEdges30=metroLegacyEdges30(metroTiles,[]);
    for(const x of [500,504,508]){
     metroEntrances.add(key(x,501));world.set(key(x,502),'road');
    }
