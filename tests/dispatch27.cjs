@@ -142,7 +142,29 @@ module.exports=async function qa27({scene,fixture,pick,browserName,output}){
    const q=window.__liamQA;
    for(let x=565;x<=575;x++){if(!q.build('rail',x,549)||!q.build('road',x,551))throw Error('failed construction on leveled ground')}
   });
-  return {secondary:true,cells:55,railAndStreet:true};
+  const ground=await p.evaluate(()=>{
+   const b=window.__liam31Bridge,s=b.exportSource().value,q=window.__liamQA;
+   // Mixed elevations outside the flat city centre. Include the levels that
+   // already match the target but still have a natural height offset.
+   for(let x=594;x<=602;x++)for(let z=547;z<=555;z++)s.elev.push([x+','+z,(x+z+1)%3]);
+   b.importPayload(s);document.querySelector('#timeToggle').click();
+   document.querySelector('#gradeWidth27').value='4';
+   q.step23SetCamera({tx:598.5,tz:551.5,distance:16,pitch:1.02,yaw:.19});
+   const flat=height=>{
+    for(let x=594;x<=602;x++)for(let z=547;z<=555;z++){
+     const g=q.grade27(x,z);
+     if(!g.leveled||g.base!==height||g.vertices.length<6||g.vertices.some(v=>v!==height))return false;
+    }
+    return true;
+   };
+   if(!q.build('raise',598,551)||!flat(1))throw Error('Non-planar terrain after raising');
+   if(!q.save()||!q.load()||!flat(1))throw Error('Grading lost on reload');
+   document.querySelector('#timeToggle').click();
+   for(const level of [.5,0,-.5])if(!q.build('lower',598,551)||!flat(level))throw Error('Non-planar terrain at '+level);
+   if(!q.build('rail',598,549)||!q.build('road',598,553))throw Error('Failed to build below original level');
+   return {mixedCells:81,vertices:true,reloaded:true,belowZero:true};
+  });
+  return {secondary:true,cells:55,railAndStreet:true,ground};
  });
  await scene('drive/cars-bus-boats-and-subway',async p=>{
   await closeTip(p);
