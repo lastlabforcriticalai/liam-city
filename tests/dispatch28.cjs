@@ -73,7 +73,22 @@ module.exports=async function rc28({scene,fixture,pick,browserName,output}){
   const labels=await p.locator('#trainActions button:not(.close-action)').evaluateAll(a=>a.map(b=>b.dataset.short));
   assert.equal(new Set(labels).size,12);assert(labels.includes('Acelerar')&&labels.includes('Frenar')&&labels.includes('Circular'));
   assert.match(await p.locator('#trainState27').innerText(),/km\/h/);await shot(p,'controls');
-  return {car,fire,trucks,labels};
+  await p.locator('#quickTrainClose').click();
+  await p.setViewportSize({width:844,height:390});
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await pick(p,2);
+  const separate=await p.evaluate(()=>{
+   const r=document.querySelector('#trainActions').getBoundingClientRect();
+   return ['#toggleLabels','#rc13Header','#toolDock'].every(selector=>{
+    const element=document.querySelector(selector);
+    if(!element)return true;
+    const b=element.getBoundingClientRect();
+    return !b.width||r.right<=b.left||r.left>=b.right||r.top>=b.bottom||r.bottom<=b.top;
+   });
+  });
+  assert(separate,'The horizontal command bar should clear the toolbar and label toggle');
+  await shot(p,'horizontal');
+  return {car,fire,trucks,labels,separate};
  },{viewport:{width:936,height:680}});
  await scene('city28/airfield-upgrade-flight',async p=>{
   await closeTip(p);

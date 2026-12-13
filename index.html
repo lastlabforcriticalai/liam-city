@@ -1361,10 +1361,21 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 #turn28 button{flex:1;padding:6px 2px;font-size:12px}
 #turn28 button[aria-pressed=true]{background:#217762;border-color:#97ebc5}
 @media(max-height:475px) and (min-width:594px){
- #trainActions{width:min(734px,calc(100vw - 14px));grid-template-columns:repeat(12,minmax(0,1fr))}
+ #trainActions{width:min(734px,calc(100vw - 68px));grid-template-columns:repeat(12,minmax(0,1fr))}
  #trainActions #trainState27{grid-area:1/2/2/12}
  #trainActions #quickTrainClose{grid-area:1/12}
  #trainActions button{height:42px}
+}
+@media(max-height:475px) and (min-width:594px){
+ body:has(#trainActions:not([hidden])) #toggleLabels{width:43px!important;min-width:0!important;font-size:0!important;padding:0!important;display:grid;place-items:center}
+ body:has(#trainActions:not([hidden])) #toggleLabels::before{content:'🏷️';font-size:16px}
+}
+@media(max-height:475px) and (min-width:594px) and (max-width:768px){
+ #trainActions button:not(.close-action)::after{font-size:9px}
+}
+@media(max-width:360px){
+ #trainActions{gap:2px;padding:4px}
+ #trainActions button:not(.close-action)::after{font-size:9px}
 }
 
 </style>
@@ -8741,7 +8752,21 @@ inv[4]=(-a[4]*c5+a[6]*c2-a[7]*c1)*invDet;inv[5]=(a[0]*c5-a[2]*c2+a[3]*c1)*invDet
 inv[8]=(a[4]*c4-a[5]*c2+a[7]*c0)*invDet;inv[9]=(-a[0]*c4+a[1]*c2-a[3]*c0)*invDet;inv[10]=(a[12]*s4-a[13]*s2+a[15]*s0)*invDet;inv[11]=(-a[8]*s4+a[9]*s2-a[11]*s0)*invDet;
 inv[12]=(-a[4]*c3+a[5]*c1-a[6]*c0)*invDet;inv[13]=(a[0]*c3-a[1]*c1+a[2]*c0)*invDet;inv[14]=(-a[12]*s3+a[13]*s1-a[14]*s0)*invDet;inv[15]=(a[8]*s3-a[9]*s1+a[10]*s0)*invDet;return inv}
 function multVec(m,v){return[m[0]*v[0]+m[4]*v[1]+m[8]*v[2]+m[12]*v[3],m[1]*v[0]+m[5]*v[1]+m[9]*v[2]+m[13]*v[3],m[2]*v[0]+m[6]*v[1]+m[10]*v[2]+m[14]*v[3],m[3]*v[0]+m[7]*v[1]+m[11]*v[2]+m[15]*v[3]]}
-function configureCamera(){if(fallback2D)return;let phi=pitch,ce=Math.cos(phi);camPos=[tx+Math.sin(yaw)*distance*ce,Math.sin(phi)*distance+5,tz+Math.cos(yaw)*distance*ce];let center=[tx,0,tz];cameraVP=matrixMultiply(perspective(Math.PI/3,W/H,.1,500),lookAt(camPos,center,[0,1,0]));cameraInv=inverse(cameraVP);gl.uniformMatrix4fv(vpLoc,false,cameraVP);gl.uniform3fv(eyeLoc,new Float32Array(camPos));gl.uniform1f(dioramaLoc,isDiorama()?1:0);gl.uniform1f(coastLoc,activeTerrainPreset==='coast'?1:0);gl.uniform1f(waterDetailLoc,qualityTier);gl.uniform1f(timeLoc,sim%300000);
+function configureCamera(){if(fallback2D)return;let phi=pitch,ce=Math.cos(phi);camPos=[tx+Math.sin(yaw)*distance*ce,Math.sin(phi)*distance+5,tz+Math.cos(yaw)*distance*ce];const proj=perspective(Math.PI/3,W/H,.1,500);
+ const height=ride27?.follow&&ride27.kind==='air'?flightPose28(ride27.vehicle).y:0;
+ camPos[1]+=height;
+ if((ride27?.follow||manualDrive?.kind==='train'&&trainCameraFollow)&&document.body.classList.contains('mobile-hud-open')){
+  const hud=$('trainDriveHUD').getBoundingClientRect(),rect=canvas.getBoundingClientRect();
+  const cx=rect.x+rect.width/2,cy=rect.y+rect.height/2;
+  if(hud.width&&hud.height&&hud.right>=cx-50&&hud.top<=cy+50){
+   if(hud.right<rect.right-170)proj[8]=-Math.min(.53,(hud.right-rect.left)/rect.width);
+   else{
+    const top=Math.max(rect.top,$('rc13Header')?.getBoundingClientRect().bottom||0);
+    proj[9]=-clamp((cy-(top+hud.top)*.5)*2/rect.height,0,.55);
+   }
+  }
+ }
+ let center=[tx,height,tz];cameraVP=matrixMultiply(proj,lookAt(camPos,center,[0,1,0]));cameraInv=inverse(cameraVP);gl.uniformMatrix4fv(vpLoc,false,cameraVP);gl.uniform3fv(eyeLoc,new Float32Array(camPos));gl.uniform1f(dioramaLoc,isDiorama()?1:0);gl.uniform1f(coastLoc,activeTerrainPreset==='coast'?1:0);gl.uniform1f(waterDetailLoc,qualityTier);gl.uniform1f(timeLoc,sim%300000);
 const light=atmosphereState();
 gl.uniform3fv(sunDirectionLoc,new Float32Array(light.sun));gl.uniform3fv(skyFogLoc,new Float32Array(light.sky));
 gl.uniform1f(daylightLoc,light.day);gl.uniform1f(twilightLoc,light.twilight);
@@ -10350,7 +10375,7 @@ function positionTrainActions(anchor){
   const center=hitCenterCSS(hit);
   obstacles.push({left:center.x-21,right:center.x+21,top:center.y-20,bottom:center.y+20});
  }
- const candidates=[[0,30],[0,-r.height-30],[-r.width*.65,20],[r.width*.65,20],[0,72],[0,-r.height-72],
+ const candidates=[[0,30],[0,-r.height-30],[-r.width*.65,30],[r.width*.65,30],[0,72],[0,-r.height-72],
   [r.width*.8,-r.height-28],[-r.width*.8,-r.height-28],[0,120],[0,-r.height-120],[r.width*.8,80],[-r.width*.8,80]];
  let best=null;
  for(const [dx,dy] of candidates){
