@@ -1,6 +1,6 @@
 /* Liam City: this identifier changes with EVERY published application bundle. */
-const VERSION = '1.0.0-rc.26';
-const REVISION = 'a69d2279612d0f3c60a1';
+const VERSION = '1.0.0-rc.27';
+const REVISION = 'eb6b5574e781ff3ed864';
 const PREFIX = 'liam-city:' + new URL(self.registration.scope).pathname + ':';
 const CACHE = PREFIX + VERSION + ':' + REVISION;
 const FILES = ['./index.html', './manifest.webmanifest', './icon-192.png',

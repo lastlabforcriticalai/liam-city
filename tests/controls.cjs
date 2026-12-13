@@ -80,7 +80,9 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
    page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
    try{
     await begin(page,mode,name==='map/contrast-mouse-trackpad'?inspectTerrain:null);
-    await page.locator('#timeToggle').click();
+    // Software WebGL can spend the first seconds uploading a large city.
+    await page.locator('#timeToggle').click({timeout:browserName==='webkit'?55000:20000});
+    assert.match(await page.locator('#timeToggle').innerText(),/Reanudar/);
     const result=await fn(page,context);
     assert.deepEqual(errors,[]);return result;
    }catch(e){await page.screenshot({path:path.join(output,browserName+'-'+name.replaceAll('/','-')+'-failed.png')}).catch(()=>{});throw e;}
@@ -88,6 +90,7 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   });
  }
  if(process.env.RUN_SCOPE!=='desktop'){
+  await require('./dispatch27.cjs')({scene,fixture,pick,browserName,output});
   await mouse26.construction({scene,fixture,pick,browserName,output});
   await require('./changes25.cjs')({scene,fixture,browserName,output});
   await require('./sculptures.cjs')({scene,begin,browserName,output});
