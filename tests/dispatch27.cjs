@@ -8,7 +8,9 @@ module.exports=async function qa27({scene,fixture,pick,browserName,output}){
  const take=async(p,kind)=>{
   if(!await p.locator('#roadTab27').isVisible())await p.locator('#mobileTrain').click({timeout:browserName==='webkit'?60000:20000});
   assert(await p.locator('#roadTab27').isVisible());
-  await p.locator('#roadTab27').click();
+  // Allow the same initial map upload as the adjacent Mandos button on software WebKit.
+  await p.locator('#roadTab27').click({timeout:browserName==='webkit'?60000:20000});
+  assert.equal(await p.locator('#roadTab27').getAttribute('aria-pressed'),'true');
   const opts=await p.locator('#vehicleList27 option').evaluateAll(all=>all.map(o=>o.value));
   const id=opts.find(id=>id.startsWith(kind+'/'));assert(id,JSON.stringify({kind,opts}));
   await p.selectOption('#vehicleList27',id);await p.locator('#takeRide27').click();

@@ -1,6 +1,24 @@
 'use strict';
 const assert=require('node:assert/strict');
 const path=require('node:path');
+// A number drawn in screen space can be correct even if the windshield is
+// mirrored. Project the first corner of each actual LED segment onto the
+// reader's horizontal axis. "159" has 2, 5 and 6 lit segments, respectively.
+function checkBusFront(){
+ const src=require('node:fs').readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ const begin=src.indexOf('const digitMasks28='),end=src.indexOf('function drawNumbers28(',begin);
+ assert(begin>0&&end>begin);
+ const segments=[];
+ const api={rgb:v=>v,lightColor28:()=>true,bulb28:()=>{},
+  quad:(_,a,b,c,d,led)=>{if(led===true)segments.push(a)}};
+ require('node:vm').runInNewContext(src.slice(begin,end),api);
+ for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  segments.length=0;
+  api.destination28([],0,0,0,x,z,159);
+  const cols=segments.map(([u,,v])=>Math.round((z*u-x*v)*3/.224)||0);
+  assert.deepEqual(cols,[-1,-1,0,0,0,0,0,1,1,1,1,1,1],'Bus sign faces the reader');
+ }
+}
 module.exports=async function rc28({scene,fixture,pick,browserName,output}){
  const shot=(p,name)=>p.screenshot({path:path.join(output,browserName+'-rc28-'+name+'.png'),timeout:40000});
  const closeTip=async p=>{if(await p.locator('#liam30TipClose').isVisible())await p.locator('#liam30TipClose').click()};
@@ -31,6 +49,7 @@ module.exports=async function rc28({scene,fixture,pick,browserName,output}){
   assert.equal(await read(0),null);return t.id;
  };
  await scene('city28/connected-transit-and-lighting',async p=>{
+  checkBusFront();
   await closeTip(p);
   const result=await p.evaluate(()=>{
    const q=window.__liamQA,b=window.__liam31Bridge;

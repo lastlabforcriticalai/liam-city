@@ -365,7 +365,7 @@ button:focus-visible,.tool:focus-visible,select:focus-visible{outline:2px solid 
  .metro-view-info{top:54px;right:171px;left:auto;transform:none;max-width:210px}
  .city-stats-button{top:139px;left:18px;right:auto;padding:8px 11px;font-size:11px;z-index:44}
  .city-stats-panel{top:176px;left:17px;right:auto;bottom:auto;width:308px;height:auto;max-height:min(328px,calc(100dvh - 280px));z-index:43}
- .map-toggle{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;right:18px;font-size:10px;padding:7px 10px;z-index:24}
+ .map-toggle{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;right:18px;font-size:10px;padding:7px 10px;z-index:24}
  .bottom-tools-dock{position:absolute;left:50%;right:auto;bottom:0;transform:translateX(-50%);width:min(930px,calc(100% - 70px));max-width:none;z-index:31;padding:0 8px 11px;pointer-events:none}
  .dock-tabs{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 8px;background:#0e2e3df3;border:1px solid #588582;border-radius:14px;box-shadow:0 5px 22px #031b2790;pointer-events:auto;backdrop-filter:blur(12px)}
  .dock-tab{flex:1;min-width:0;min-height:55px;height:55px;padding:5px 4px!important;border-radius:9px;background:#1c414c;font-size:0!important;line-height:1.1;white-space:nowrap;overflow:hidden}
@@ -5357,7 +5357,8 @@ function trainLights28(box,entity,x,z,base,length,ux,uz,vx,vz){
 const digitMasks28=[63,6,91,79,102,109,125,7,127,111];
 function destination28(arr,x,y,z,ux,uz,id){
  const digits=String(id),pitch=.224/digits.length;
- const point=(a,b,t)=>[x+ux*t-uz*a,y+b,z+uz*t+ux*a];
+ // The reader faces the windshield. Their right points to the driver's left.
+ const point=(a,b,t)=>[x+ux*t+uz*a,y+b,z+uz*t-ux*a];
  const panel=(a,b,w,h,color,off=.381)=>quad(arr,point(a,b,off),point(a+w,b,off),point(a+w,b+h,off),point(a,b+h,off),color);
  panel(-.131,.271,.262,.111,rgb('#101f27'),.376);
  panel(-.105,.14,.21,.128,rgb('#386177'),.374);
