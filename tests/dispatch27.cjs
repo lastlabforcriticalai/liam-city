@@ -91,6 +91,8 @@ module.exports=async function qa27({scene,fixture,pick,browserName,output}){
    s.selectedFleetId=3;b.importPayload(s);document.querySelector('#timeToggle').click();document.querySelector('#autoTrains').checked=false;
    window.__liamQA.step23SetCamera({tx:495,tz:501.5,distance:19,pitch:1.12,yaw:.3});
   });
+  // Let the newly imported depot and camera reach the display before picking.
+  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
   await pick(p,3);await p.locator('#quickTrainCrash').click();
   const started=await tick(p,80);
   assert.equal(started.trains[0].stage,'running',JSON.stringify(started.trains));

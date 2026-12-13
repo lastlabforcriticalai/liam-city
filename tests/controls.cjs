@@ -49,8 +49,11 @@ async function pick(page,id){
  },id);
  assert(p,'A visible carriage must be selectable on the map for #'+id);
  await page.mouse.click(p.x,p.y);
- await page.locator('#trainActions').waitFor({state:'visible',timeout:4500});
+ // A new city can still be uploading its meshes in a software renderer.
+ // Use the regular action deadline and verify the full panel for this train.
+ await page.locator('#trainActions').waitFor({state:'visible'});
  assert.equal(await page.locator('#trainActionId').innerText(),'#'+id);
+ assert.equal(await page.locator('#trainActions button:not(.close-action)').count(),12);
 }
 async function sim(page,n){return page.evaluate(n=>{window.__liamQA.simulate(n);return window.__liamQA.scene23();},n);}
 const byId=(s,id)=>s.trains.find(t=>t.id===id);
