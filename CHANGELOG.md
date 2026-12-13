@@ -1,5 +1,14 @@
 # Historial
 
+## 1.0.0-rc.28
+
+- El ciclo del reloj enciende ventanas, luminarias, ópticas, luces de posición, señalización y balizas. Las señales mantienen su color. El mapa de respaldo usa iluminación simplificada.
+- Un toque sobre un vehículo toma el mando. La selección tiene en cuenta el ancho, el largo, la orientación y la altura de la carrocería. Cada autobomba es seleccionable y regula el convoy. Los autos admiten giros en cruces.
+- Las doce acciones junto al tren tienen texto, estado, velocidad y señal. El seguimiento en 3D tiene en cuenta el lugar que ocupa la cabina.
+- Dos paradas conectadas activan un servicio de tranvía o colectivo, también en Mini ciudad ferroviaria y al terminar un trazado en pausa. Al cruzar una parada se conservan la vía y la calle. Los colectivos llevan un número de línea frontal.
+- Se puede construir un aeródromo y ampliarlo en el mismo terreno. La partida conserva la fase del vuelo. Hay una avioneta y un avión comercial con mandos de velocidad y cámara.
+- La portada muestra la versión y destaca el aviso de actualización. Se mantiene la confirmación antes del reinicio para permitir guardar la ciudad.
+
 ## 1.0.0-rc.27
 
 - Se puede tomar el mando en el playón o dar la orden de circular aun con la vía ocupada. La salida normal del servicio automático conserva su espera por vía libre.

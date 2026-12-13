@@ -2,7 +2,10 @@
 
 Quedan pendientes las comprobaciones siguientes.
 
-- La conducción de RC27 permite regular la marcha a lo largo de la ruta simulada. La elección libre de calles al doblar y la conducción independiente de cada camión de un mismo operativo quedan fuera de esta versión. Los vehículos que se ofrecen dependen de la zona, las líneas activas y la etapa del operativo.
+- Los vehículos respetan los recorridos de su red. Los autos admiten giros en calles conectadas. Las autobombas se seleccionan por separado y comparten el control del convoy. Falta el manejo independiente de cada camión durante un operativo.
+- El vuelo recorre un circuito local predefinido. Quedan pendientes rutas entre aeropuertos, gestión de tráfico aéreo y comprobaciones de obstáculos fuera de la pista. Dejá espacio libre en las cabeceras.
+- Probar ampliaciones del recorrido de un tranvía ya en servicio, ramales, más de dos terminales y servicios simultáneos en redes grandes. La creación inicial exige una vía o calle continua entre las dos paradas.
+- Revisar el costo gráfico de muchas luces en ciudades extensas. El mapa de respaldo 2D usa puntos de luz simplificados.
 - Falta ampliar las pruebas de salidas simultáneas, desvíos complejos y remolques que encuentren la vía interrumpida. Si la vía se corta, el remolque necesita que se reconstruya para continuar.
 - El terreno conserva la cuadrícula de construcción. El arrastre nivela la superficie elegible en una pasada. Queda por evaluar el empalme de franjas sobre laderas pronunciadas y en los bordes de costas y edificios.
 - Instalación y uso prolongado en teléfonos y tablets físicos, incluido un iPad con Safari. Los gestos del pad se ejercitan con eventos de navegador. Falta probarlos con un panel táctil físico.

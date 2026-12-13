@@ -8,6 +8,16 @@ El código recibido se conserva íntegro en la rama `backup/rc22-original`, comm
 
 ## Versiones
 
+### RC28
+
+Los materiales nocturnos de las mallas se codifican en el mismo atributo de color que ya usaban los monumentos. El sombreador usa el reloj del juego y distingue ventanas, ópticas y pavimento. La lista de postes se reinicia al reconstruir la malla. En Canvas 2D se usa una capa de iluminación simplificada.
+
+Cada aeropuerto se identifica por la casilla de origen. La tabla opcional `flights28` guarda la fracción del vuelo completada. El mapa y las parcelas determinan qué aviones existen. Al abrir una partida anterior, las líneas ya servidas conservan sus vehículos. El primer paso de simulación habilita los corredores locales sin servicio.
+
+Las pruebas de `tests/dispatch28.cjs` usan los mandos del navegador y el puente de diagnóstico que se habilita con `liam_qa=1`. Verifican un recorrido aislado, la interacción sobre la carrocería y la evolución de las parcelas. Las mediciones de la vista nocturna se complementan con revisión visual de las capturas.
+
+### Preparar la publicación
+
 Antes de publicar, ejecutar `npm run release -- 1.0.0-rc.23` (con el número correspondiente). El comando sincroniza la versión y calcula la huella de los archivos que componen el paquete. `npm run check` verifica esa huella: si cambia cualquier archivo distribuido sin preparar el worker, falla. Nunca publicar un HTML nuevo manteniendo un worker idéntico.
 
 El worker descarga todo el paquete antes de quedar listo. Una descarga fallida no reemplaza la versión activa. Una versión nueva espera a que se cierren las pestañas anteriores o a que el usuario elija **Actualizar y reiniciar** en la portada. Esa operación no elimina localStorage ni las ciudades guardadas.

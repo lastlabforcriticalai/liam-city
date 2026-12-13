@@ -1,6 +1,6 @@
 # Liam City
 
-Simulación ferroviaria y urbana de **LAST Lab**. En RC27 podés sacar un tren del playón, tomar los mandos de los vehículos de la ciudad y nivelar una franja para construir.
+Simulación ferroviaria y urbana de **LAST Lab**. En RC28 podés conducir con un toque en el mapa, crear servicios urbanos con dos paradas y hacer volar aviones. El alumbrado sigue el reloj de la ciudad.
 
 **[▶ Abrir Liam City](https://lastlabforcriticalai.github.io/liam-city/)** · [Pruebas y capturas](docs/QA.md)
 
@@ -22,7 +22,7 @@ La rueda horizontal desplaza el mapa hacia los costados. Si el mouse transmite b
 
 ## Trenes y playones
 
-Con la manito seleccionada, tocá la locomotora o cualquier vagón. Pasá el puntero sobre cada ícono para leer su función. En **Mandos → Trenes** aparecen los botones con texto. Si el reloj está en pausa, tocá **Reanudar** para ver el movimiento.
+Con la manito seleccionada, tocá la locomotora o cualquier vagón. Los doce íconos tienen rótulos y muestran su función completa al pasar el puntero. El panel indica la velocidad y la señal. **Conducir** abre la cabina y **Circular** da la orden de salir. También podés acelerar o frenar directamente en el mapa. Si el reloj está en pausa, tocá **Reanudar** para ver el movimiento.
 
 | Acción | Resultado |
 | --- | --- |
@@ -31,15 +31,43 @@ Con la manito seleccionada, tocá la locomotora o cualquier vagón. Pasá el pun
 | Accidentar tren | Busca otra formación alcanzable y conduce hasta el contacto. Hace falta una segunda formación y un recorrido que las conecte. |
 | Enviar a playón | Se habilita cuando hay un playón libre conectado. |
 | Seguir recorrido | Continúa el viaje o prepara el regreso por la vía de servicio. |
-| Automático | Podés conservar la marcha y el sentido elegidos o volver al servicio normal con frenado automático. |
+| Acelerar, Frenar, Detener e Invertir | Modifican la marcha de la formación elegida. |
+| Cámara | Sigue el tren o libera la cámara. |
+| Mantener | Conserva velocidad y sentido al dejar el control manual. |
+| Auto | Vuelve al servicio normal con frenado automático. |
 
 Si retirás un riel por delante, el tren descarrila al llegar al corte. Si lo reconstruís a tiempo, sigue circulando. En Mini ciudad ferroviaria, la opción de jugar sin daños sigue disponible en Estadísticas. Un tren accidentado, remolcado o en revisión tiene que terminar el operativo antes de volver a salir.
 
 ## Otros vehículos
 
-Tocá el vehículo o abrí **Mandos → Otros vehículos**. Elegí uno y pulsá **Conducir vehículo**. La conducción regula la marcha sobre el recorrido de cada unidad. Usá los botones de pantalla o **W** para acelerar, **S** para frenar, **Espacio** para detener y **X** para invertir cuando corresponda. **Automático** devuelve el control al juego.
+En el modo de la manito, tocá la carrocería una vez para empezar a conducir. También podés abrir **Mandos → Otros vehículos**, elegir la unidad y pulsar **Conducir vehículo**. Usá **W** para acelerar, **S** para frenar, **Espacio** para detener y **X** para invertir cuando esté disponible. **Automático** devuelve el control al juego. Si el juego está en pausa, tocá **Reanudar**.
 
-La lista incluye autos y taxis de la zona, colectivos, subtes y embarcaciones disponibles. Los bomberos y las grúas aparecen durante el traslado o el regreso. Manejás la marcha del convoy por la ruta del operativo. Al llegar, la dotación se ocupa del trabajo. Los tranvías, monorrieles y trenes de alta velocidad se eligen en **Trenes**.
+- Los autos y taxis tienen los comandos **Izquierda**, **Recto** y **Derecha**. El giro toma la próxima calle disponible de ese lado en el recorrido.
+- Los colectivos y barcos siguen su ruta. Para tocar un subte en circulación, abrí **Vista subte**. Usá **Ver superficie** para volver a la calle.
+- Podés tocar cualquiera de las dos autobombas. El convoy se mueve junto por la ruta del operativo. Mientras la dotación trabaja en el lugar, los mandos regulan la marcha del regreso. Las grúas también siguen el recorrido del rescate.
+- Los tranvías, monorrieles y trenes de alta velocidad usan el panel de **Trenes**.
+
+## Tranvías y colectivos
+
+1. Construí una vía de tranvía y poné dos paradas de tranvía sobre ella. Para el colectivo, uní dos paradas con una calle. También podés colocar primero las paradas y completar después el trazado.
+2. Al conectar la segunda parada aparece el servicio. Si construiste en pausa, elegí **Reanudar**. Un solo tranvía hace el viaje de ida y vuelta en cada corredor automático de vía única.
+3. El número del frente del colectivo corresponde a la línea. Acercá la cámara para distinguirlo. En **Mandos** también podés identificar cada unidad por separado.
+
+## Aeropuerto
+
+En **Vías**, elegí **Aeródromo** y ubicá una parcela nivelada de 14 × 6. Conectá una calle al predio para que salga la avioneta. Tocá el avión para controlar la velocidad, detenerlo o seguirlo con la cámara. El despegue, el circuito y la aproximación siguen una trayectoria programada.
+
+| Obra | Nivel | Costo en el juego |
+| --- | ---: | ---: |
+| Aeródromo | 1 | $1.450 |
+| Ampliación del aeródromo | 2 | $3.350 |
+| Aeropuerto internacional nuevo | 2 | $4.800 |
+
+Para ampliar, elegí **Aeropuerto internacional** y tocá la parcela del aeródromo. Se conserva el espacio, la conexión vial y el avance del vuelo. En pantalla táctil confirmá la vista previa. La terminal internacional incorpora un avión de mayor tamaño.
+
+## Luces
+
+En **Estadísticas → Rendimiento → Atmósfera del diorama**, elegí **Día y noche según el reloj**. Para mirar la iluminación sin esperar, usá **Vista de noche**. Volvé a la opción del reloj para recuperar el ciclo. El ajuste se aplica en Clásico y Diorama.
 
 ## Nivelar una superficie
 
@@ -74,7 +102,7 @@ Tocá **Llamar bomberos** o **Atender alertas** una vez. El cartel muestra cuán
 
 ## Jugar e instalar
 
-Para actualizar, guardá tu ciudad y elegí **Actualizar y reiniciar** cuando el botón aparezca en la portada. Conservá los datos del sitio para mantener tus partidas.
+La portada identifica la versión. Para actualizar, guardá tu ciudad, volvé a la portada con conexión y elegí **Actualizar y reiniciar** cuando el botón aparezca en la portada. Conservá los datos del sitio para mantener tus partidas.
 
 Abrir la dirección web con conexión la primera vez. Esperar el mensaje **«Lista para jugar sin conexión»** en la portada antes de desconectarse.
 

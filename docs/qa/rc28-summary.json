@@ -1,0 +1,1543 @@
+{
+  "version": "1.0.0-rc.28",
+  "local_chromium_migration": {
+    "initial": {
+      "version": "1.0.0-rc.27",
+      "trains": 8,
+      "rail": true,
+      "road": true,
+      "saved": true
+    },
+    "final": {
+      "version": "1.0.0-rc.28",
+      "offline": true,
+      "trams": 1,
+      "trains": 9,
+      "rail": "rail",
+      "road": "road",
+      "vehiclesTab": true
+    },
+    "errors": []
+  },
+  "local_chromium_additional": {
+    "modes": {
+      "railplay": {
+        "tramCount": 1,
+        "tramMoved": true,
+        "busCount": 1,
+        "busMoved": true,
+        "number": 2,
+        "train": 10,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "touchLabels": true,
+        "touchStop": true,
+        "touchThrottle": true,
+        "afterReload": {
+          "tramCount": 1,
+          "tramMoved": true,
+          "busCount": 1,
+          "busMoved": true,
+          "number": 2,
+          "train": 10
+        },
+        "errors": []
+      },
+      "town": {
+        "tramCount": 1,
+        "tramMoved": true,
+        "busCount": 1,
+        "busMoved": true,
+        "number": 2,
+        "train": 10,
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "touchLabels": true,
+        "touchStop": true,
+        "touchThrottle": true,
+        "afterReload": {
+          "tramCount": 1,
+          "tramMoved": true,
+          "busCount": 1,
+          "busMoved": true,
+          "number": 2,
+          "train": 10
+        },
+        "errors": []
+      },
+      "rail": {
+        "tramCount": 1,
+        "tramMoved": true,
+        "busCount": 1,
+        "busMoved": true,
+        "number": 1,
+        "train": 9,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "touchLabels": true,
+        "touchStop": true,
+        "touchThrottle": true,
+        "afterReload": {
+          "tramCount": 1,
+          "tramMoved": true,
+          "busCount": 1,
+          "busMoved": true,
+          "number": 1,
+          "train": 9
+        },
+        "errors": []
+      },
+      "empty": {
+        "tramCount": 1,
+        "tramMoved": true,
+        "busCount": 1,
+        "busMoved": true,
+        "number": 1,
+        "train": 1,
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "touchLabels": true,
+        "touchStop": true,
+        "touchThrottle": true,
+        "afterReload": {
+          "tramCount": 1,
+          "tramMoved": true,
+          "busCount": 1,
+          "busMoved": true,
+          "number": 1,
+          "train": 1
+        },
+        "errors": []
+      }
+    },
+    "direct": {
+      "boat": true,
+      "metro": true,
+      "crane": true,
+      "fire": true,
+      "errors": []
+    },
+    "pwa_repetitions": [
+      {
+        "finished": "2026-12-13T12:48:58.504Z",
+        "passed": [
+          "PWA/offline/cold-reopen",
+          "PWA/update/reject-broken-bundle/activate"
+        ]
+      },
+      {
+        "finished": "2026-12-13T12:49:11.162Z",
+        "passed": [
+          "PWA/offline/cold-reopen",
+          "PWA/update/reject-broken-bundle/activate"
+        ]
+      },
+      {
+        "finished": "2026-12-13T12:49:25.479Z",
+        "passed": [
+          "PWA/offline/cold-reopen",
+          "PWA/update/reject-broken-bundle/activate"
+        ]
+      }
+    ],
+    "migration_from_26": {
+      "initial": {
+        "version": "1.0.0-rc.26",
+        "trains": 8,
+        "rail": true,
+        "road": true,
+        "saved": true,
+        "buttons": 3
+      },
+      "final": {
+        "version": "1.0.0-rc.28",
+        "offline": true,
+        "trams": 1,
+        "trains": 9,
+        "rail": "rail",
+        "road": "road",
+        "vehiclesTab": true,
+        "buttons": 12
+      },
+      "errors": []
+    },
+    "model_controls": {
+      "trains": [
+        "roca_csr",
+        "roca_toshiba",
+        "doubledecker",
+        "regional",
+        "intercity",
+        "tram",
+        "hsr",
+        "mono"
+      ],
+      "water": [
+        "boatlaunch",
+        "boatsail",
+        "boatcat",
+        "boatferry",
+        "boatcruise"
+      ],
+      "errors": []
+    },
+    "clock": {
+      "samples": [
+        {
+          "text": "Día 1 · 08:00",
+          "hour": 8,
+          "night": 0,
+          "day": 1,
+          "preset": "auto"
+        },
+        {
+          "text": "Día 1 · 16:43",
+          "hour": 17.066666666666666,
+          "night": 0.35173887806505133,
+          "day": 0.6482611219349487,
+          "preset": "auto"
+        },
+        {
+          "text": "Día 1 · 18:19",
+          "hour": 18.8,
+          "night": 1,
+          "day": 0,
+          "preset": "auto"
+        },
+        {
+          "text": "Día 2 · 05:31",
+          "hour": 6.15,
+          "night": 0.6786132003885988,
+          "day": 0.32138679961140115,
+          "preset": "auto"
+        },
+        {
+          "text": "Día 2 · 07:07",
+          "hour": 7.883333333333333,
+          "night": 0,
+          "day": 1,
+          "preset": "auto"
+        }
+      ],
+      "errors": []
+    },
+    "taxi": {
+      "name": "🚕 Taxi · 517 / 542",
+      "directWhileMoving": true,
+      "stopped": true,
+      "rightTurn": true,
+      "released": true,
+      "errors": []
+    },
+    "touch_tools": {
+      "initial": [
+        "Conectá una calle para empezar a volar. Para ampliarlo, elegí Aeropuerto internacional y tocá la pista.",
+        "Aeródromo · 14×6",
+        [
+          [
+            "499,523",
+            {
+              "progress": 0.122
+            }
+          ]
+        ]
+      ],
+      "price": [
+        "Herramienta: Aeropuerto internacional · requiere 14 × 6 casillas libres. Tocá una casilla para construir o editar.",
+        "Ampliar · $3350 · 14×6",
+        [
+          [
+            "499,523",
+            {
+              "progress": 0.122
+            }
+          ]
+        ]
+      ],
+      "upgrade": [
+        "✈️ Terminal internacional habilitada. Se conservaron la pista y el acceso.",
+        "Ampliar · $3350 · 14×6",
+        [
+          [
+            "499,523",
+            {
+              "progress": 0.122
+            }
+          ]
+        ]
+      ],
+      "fly": [
+        "✅ Trazado: 16 casillas construidas.",
+        "Ampliar · $3350 · 14×6",
+        [
+          [
+            "499,523",
+            {
+              "progress": 0.16009523809523818
+            }
+          ]
+        ]
+      ],
+      "tram": {
+        "routes": [
+          [
+            "499,513",
+            "509,513",
+            1.4895193339999984
+          ],
+          [
+            "500,548",
+            "510,548",
+            0.6998399999999996
+          ]
+        ],
+        "over": [
+          [
+            "500,548",
+            "road"
+          ]
+        ],
+        "cell": "tramstop",
+        "hint": "✅ Trazado: 7 casillas construidas."
+      },
+      "errors": []
+    }
+  },
+  "sha256": "7279abf8d03533f12f9ad5b777583686fd789bb5f1f5115bb4ba8e13462aa4d1",
+  "total_passed": 168,
+  "total_failed": 0,
+  "profiles": [
+    {
+      "profile": "chromium-matrix",
+      "passed": 22,
+      "failed": 0,
+      "finished": "2026-12-13T13:11:58.821Z",
+      "cases": [
+        "desktop/railplay",
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/town",
+        "tablet-landscape/rail",
+        "tablet-landscape/empty",
+        "PWA/offline/cold-reopen",
+        "PWA/update/reject-broken-bundle/activate"
+      ],
+      "visible_tip_checks": [
+        "desktop/railplay",
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/town",
+        "tablet-landscape/rail"
+      ],
+      "tip_overlaps": [],
+      "renderers": [
+        "WebGL"
+      ],
+      "checks": {
+        "PWA/offline/cold-reopen": {
+          "pwa": {
+            "version": "1.0.0-rc.28",
+            "ready": true,
+            "waiting": false,
+            "standalone": false
+          },
+          "installability": {
+            "installabilityErrors": []
+          },
+          "trains": 9,
+          "coldReopen": true,
+          "outage": "browser-offline"
+        },
+        "PWA/update/reject-broken-bundle/activate": {
+          "brokenUpdateRejected": true,
+          "updatedOffline": true,
+          "savesPreserved": true
+        }
+      }
+    },
+    {
+      "profile": "firefox-matrix",
+      "passed": 22,
+      "failed": 0,
+      "finished": "2026-12-13T12:45:48.614Z",
+      "cases": [
+        "desktop/railplay",
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/town",
+        "tablet-landscape/rail",
+        "tablet-landscape/empty",
+        "PWA/offline/cold-reopen",
+        "PWA/update/reject-broken-bundle/activate"
+      ],
+      "visible_tip_checks": [
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/town",
+        "tablet-landscape/rail",
+        "tablet-landscape/empty"
+      ],
+      "tip_overlaps": [],
+      "renderers": [
+        "Canvas 2D"
+      ],
+      "checks": {
+        "PWA/offline/cold-reopen": {
+          "pwa": {
+            "version": "1.0.0-rc.28",
+            "ready": true,
+            "waiting": false,
+            "standalone": false
+          },
+          "installability": null,
+          "trains": 9,
+          "coldReopen": true,
+          "outage": "browser-offline"
+        },
+        "PWA/update/reject-broken-bundle/activate": {
+          "brokenUpdateRejected": true,
+          "updatedOffline": true,
+          "savesPreserved": true
+        }
+      }
+    },
+    {
+      "profile": "webkit-matrix",
+      "passed": 22,
+      "failed": 0,
+      "finished": "2026-12-13T12:57:22.616Z",
+      "cases": [
+        "desktop/railplay",
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/town",
+        "tablet-landscape/rail",
+        "tablet-landscape/empty",
+        "PWA/offline/cold-reopen",
+        "PWA/update/reject-broken-bundle/activate"
+      ],
+      "visible_tip_checks": [
+        "phone-portrait/railplay",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/empty"
+      ],
+      "tip_overlaps": [],
+      "renderers": [
+        "WebGL"
+      ],
+      "checks": {
+        "PWA/offline/cold-reopen": {
+          "pwa": {
+            "version": "1.0.0-rc.28",
+            "ready": true,
+            "waiting": false,
+            "standalone": false
+          },
+          "installability": null,
+          "trains": 9,
+          "coldReopen": true,
+          "outage": "browser-offline"
+        },
+        "PWA/update/reject-broken-bundle/activate": {
+          "brokenUpdateRejected": true,
+          "updatedOffline": true,
+          "savesPreserved": true
+        }
+      }
+    },
+    {
+      "profile": "chromium-controls",
+      "passed": 34,
+      "failed": 0,
+      "finished": "2026-12-13T12:47:31.455Z",
+      "cases": [
+        "city28/connected-transit-and-lighting",
+        "city28/direct-car-fire-and-train",
+        "city28/airfield-upgrade-flight",
+        "dispatch/depot-quick-controls",
+        "dispatch/touch-train-6-phone",
+        "dispatch/impact-from-depot-and-reverse-gap",
+        "dispatch/contact-tow-cut-and-no-false-impact",
+        "dispatch/pad-secondary-and-level-stroke",
+        "drive/cars-bus-boats-and-subway",
+        "drive/car-stop-in-backup-map",
+        "drive/fire-convoy-and-crane",
+        "mouse/railplay/camera-and-rail",
+        "mouse/town/camera-and-rail",
+        "mouse/rail/camera-and-rail",
+        "mouse/empty/camera-and-rail",
+        "emergency/accept-queue-and-release",
+        "emergency/request-before-station",
+        "bridge/street-first-rail-first-and-train",
+        "metro/3d-build-from-toolbar-and-run",
+        "metro/2d-build-from-toolbar-and-run",
+        "monuments/tablet-styles-and-save",
+        "monuments/map-without-webgl",
+        "map/contrast-mouse-trackpad",
+        "rail/manual-clear-track-and-reimpact",
+        "rail/reverse-impact",
+        "rail/context-encounter-and-yard",
+        "rail/property-impact-and-fire",
+        "emergency/two-trucks-occupied-crossing-hoses",
+        "emergency/moving-train-crossing",
+        "city/railplay/frontages-and-train-actions",
+        "city/town/frontages-and-train-actions",
+        "city/rail/frontages-and-train-actions",
+        "city/empty/frontages-and-train-actions",
+        "tablet/touch-pan-pinch-rotate"
+      ],
+      "checks": {
+        "city28/connected-transit-and-lighting": {
+          "result": {
+            "through": true,
+            "platform": "tramstop",
+            "missing": {
+              "tram": [],
+              "bus": []
+            },
+            "start": {
+              "tram": [
+                [
+                  0,
+                  0,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  0,
+                  11
+                ]
+              ]
+            },
+            "moved": {
+              "tram": [
+                [
+                  2.0798399999999986,
+                  0,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  1.770423040000003,
+                  11
+                ]
+              ]
+            },
+            "returned": {
+              "tram": [
+                [
+                  2.4472000000000023,
+                  1,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  8.379747839999853,
+                  11
+                ]
+              ]
+            },
+            "reloaded": {
+              "tram": [
+                [
+                  2.5392000000000032,
+                  1,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  8.43823743999985,
+                  11
+                ]
+              ]
+            }
+          },
+          "bus": "bus/1/1",
+          "lamps": 7
+        },
+        "city28/direct-car-fire-and-train": {
+          "car": "car/537,522",
+          "fire": "fire/1/1",
+          "trucks": 2,
+          "labels": [
+            "Conducir",
+            "Circular",
+            "Accidente",
+            "Playón",
+            "Seguir",
+            "Acelerar",
+            "Frenar",
+            "Detener",
+            "Invertir",
+            "Cámara",
+            "Mantener",
+            "Auto"
+          ],
+          "separate": true
+        },
+        "city28/airfield-upgrade-flight": {
+          "built": {
+            "ok": true,
+            "start": 999998370,
+            "progress": 0.1750612244897965,
+            "spaces": 83
+          },
+          "air": {
+            "ok": true,
+            "after": 999995020,
+            "old": 0.1750612244897965,
+            "loaded": 0.1750612244897965,
+            "type": "airport",
+            "street": "road"
+          },
+          "plane": "air/498,536",
+          "result": {
+            "height": 4.7,
+            "landed": 0,
+            "gone": true,
+            "back": true
+          }
+        },
+        "dispatch/depot-quick-controls": {
+          "icons": 13,
+          "forcedWithOccupiedTrack": true
+        },
+        "dispatch/touch-train-6-phone": {
+          "touch": true,
+          "portrait": true,
+          "landscape": true,
+          "throttle": true
+        },
+        "dispatch/impact-from-depot-and-reverse-gap": {
+          "impact": {
+            "stage": "burning",
+            "kind": "alcance",
+            "ids": [
+              3,
+              6
+            ],
+            "derailed": true
+          },
+          "reverseCar": 2
+        },
+        "dispatch/contact-tow-cut-and-no-false-impact": {
+          "cut": [
+            {
+              "stage": "burning",
+              "kind": "vía cortada",
+              "ids": [
+                2
+              ],
+              "derailed": true
+            }
+          ],
+          "rear": 2,
+          "restored": "running",
+          "impact": [
+            {
+              "stage": "burning",
+              "kind": "alcance",
+              "ids": [
+                2,
+                3
+              ],
+              "derailed": true
+            }
+          ]
+        },
+        "dispatch/pad-secondary-and-level-stroke": {
+          "secondary": true,
+          "cells": 55,
+          "railAndStreet": true,
+          "ground": {
+            "mixedCells": 81,
+            "vertices": true,
+            "reloaded": true,
+            "belowZero": true
+          }
+        },
+        "drive/cars-bus-boats-and-subway": {
+          "car": "car/537,522",
+          "bus": "bus/1/1",
+          "boat": "boat/1",
+          "metro": "metro/1/0"
+        },
+        "drive/car-stop-in-backup-map": {
+          "renderer": "Canvas 2D",
+          "car": "car/537,522",
+          "stoppedAcrossFrames": true
+        },
+        "drive/fire-convoy-and-crane": {
+          "fire": "fire/1",
+          "crane": "crane/1"
+        },
+        "mouse/railplay/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5,
+          "trainDragAndClick": true
+        },
+        "mouse/town/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5
+        },
+        "mouse/rail/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5
+        },
+        "mouse/empty/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5
+        },
+        "map/contrast-mouse-trackpad": {
+          "autoZoom": [
+            -53,
+            -80,
+            -96,
+            100,
+            120,
+            150,
+            40,
+            -42
+          ],
+          "acceleratingPadPan": true,
+          "controlPinch": true,
+          "nativePinch": true,
+          "platform": "linux",
+          "version": "159.0.8154.6",
+          "minimumContrast": 5.370786878347294,
+          "options": 105,
+          "leftPan": true,
+          "rightOrbit": true,
+          "rightTilt": true,
+          "middleOrbit": true,
+          "altDrag": true,
+          "padVertical": true,
+          "padHorizontal": true,
+          "padDiagonal": true,
+          "shiftScrollOrbit": true,
+          "wheelZoom": true,
+          "tiltWheelPan": true,
+          "lineWheel": true,
+          "optionalSideButtons": true,
+          "preferencesSaved": true
+        },
+        "tablet/touch-pan-pinch-rotate": {
+          "pan": true,
+          "verticalPan": true,
+          "zoom": true,
+          "rotate": true
+        }
+      }
+    },
+    {
+      "profile": "firefox-controls",
+      "passed": 33,
+      "failed": 0,
+      "finished": "2026-12-13T12:46:03.083Z",
+      "cases": [
+        "city28/connected-transit-and-lighting",
+        "city28/direct-car-fire-and-train",
+        "city28/airfield-upgrade-flight",
+        "dispatch/depot-quick-controls",
+        "dispatch/touch-train-6-phone",
+        "dispatch/impact-from-depot-and-reverse-gap",
+        "dispatch/contact-tow-cut-and-no-false-impact",
+        "dispatch/pad-secondary-and-level-stroke",
+        "drive/cars-bus-boats-and-subway",
+        "drive/car-stop-in-backup-map",
+        "drive/fire-convoy-and-crane",
+        "mouse/railplay/camera-and-rail",
+        "mouse/town/camera-and-rail",
+        "mouse/rail/camera-and-rail",
+        "mouse/empty/camera-and-rail",
+        "emergency/accept-queue-and-release",
+        "emergency/request-before-station",
+        "bridge/street-first-rail-first-and-train",
+        "metro/3d-build-from-toolbar-and-run",
+        "metro/2d-build-from-toolbar-and-run",
+        "monuments/tablet-styles-and-save",
+        "monuments/map-without-webgl",
+        "map/contrast-mouse-trackpad",
+        "rail/manual-clear-track-and-reimpact",
+        "rail/reverse-impact",
+        "rail/context-encounter-and-yard",
+        "rail/property-impact-and-fire",
+        "emergency/two-trucks-occupied-crossing-hoses",
+        "emergency/moving-train-crossing",
+        "city/railplay/frontages-and-train-actions",
+        "city/town/frontages-and-train-actions",
+        "city/rail/frontages-and-train-actions",
+        "city/empty/frontages-and-train-actions"
+      ],
+      "checks": {
+        "city28/connected-transit-and-lighting": {
+          "result": {
+            "through": true,
+            "platform": "tramstop",
+            "missing": {
+              "tram": [],
+              "bus": []
+            },
+            "start": {
+              "tram": [
+                [
+                  0,
+                  0,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  0,
+                  11
+                ]
+              ]
+            },
+            "moved": {
+              "tram": [
+                [
+                  2.0798399999999986,
+                  0,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  1.7669209600000029,
+                  11
+                ]
+              ]
+            },
+            "returned": {
+              "tram": [
+                [
+                  2.4472000000000023,
+                  1,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  8.376245759999852,
+                  11
+                ]
+              ]
+            },
+            "reloaded": {
+              "tram": [
+                [
+                  2.5392000000000032,
+                  1,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  8.43473535999985,
+                  11
+                ]
+              ]
+            }
+          },
+          "bus": "bus/1/1",
+          "lamps": 7
+        },
+        "city28/direct-car-fire-and-train": {
+          "car": "car/537,522",
+          "fire": "fire/1/1",
+          "trucks": 2,
+          "labels": [
+            "Conducir",
+            "Circular",
+            "Accidente",
+            "Playón",
+            "Seguir",
+            "Acelerar",
+            "Frenar",
+            "Detener",
+            "Invertir",
+            "Cámara",
+            "Mantener",
+            "Auto"
+          ],
+          "separate": true
+        },
+        "city28/airfield-upgrade-flight": {
+          "built": {
+            "ok": true,
+            "start": 999998370,
+            "progress": 0.1750612244897965,
+            "spaces": 83
+          },
+          "air": {
+            "ok": true,
+            "after": 999995020,
+            "old": 0.1750612244897965,
+            "loaded": 0.1750612244897965,
+            "type": "airport",
+            "street": "road"
+          },
+          "plane": "air/498,536",
+          "result": {
+            "height": 4.7,
+            "landed": 0,
+            "gone": true,
+            "back": true
+          }
+        },
+        "dispatch/depot-quick-controls": {
+          "icons": 13,
+          "forcedWithOccupiedTrack": true
+        },
+        "dispatch/touch-train-6-phone": {
+          "touch": true,
+          "portrait": true,
+          "landscape": true,
+          "throttle": true
+        },
+        "dispatch/impact-from-depot-and-reverse-gap": {
+          "impact": {
+            "stage": "burning",
+            "kind": "alcance",
+            "ids": [
+              3,
+              6
+            ],
+            "derailed": true
+          },
+          "reverseCar": 2
+        },
+        "dispatch/contact-tow-cut-and-no-false-impact": {
+          "cut": [
+            {
+              "stage": "burning",
+              "kind": "vía cortada",
+              "ids": [
+                2
+              ],
+              "derailed": true
+            }
+          ],
+          "rear": 2,
+          "restored": "running",
+          "impact": [
+            {
+              "stage": "burning",
+              "kind": "alcance",
+              "ids": [
+                2,
+                3
+              ],
+              "derailed": true
+            }
+          ]
+        },
+        "dispatch/pad-secondary-and-level-stroke": {
+          "secondary": true,
+          "cells": 55,
+          "railAndStreet": true,
+          "ground": {
+            "mixedCells": 81,
+            "vertices": true,
+            "reloaded": true,
+            "belowZero": true
+          }
+        },
+        "drive/cars-bus-boats-and-subway": {
+          "car": "car/537,522",
+          "bus": "bus/1/1",
+          "boat": "boat/1",
+          "metro": "metro/1/0"
+        },
+        "drive/car-stop-in-backup-map": {
+          "renderer": "Canvas 2D",
+          "car": "car/537,522",
+          "stoppedAcrossFrames": true
+        },
+        "drive/fire-convoy-and-crane": {
+          "fire": "fire/1",
+          "crane": "crane/1"
+        },
+        "mouse/railplay/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5,
+          "trainDragAndClick": true
+        },
+        "mouse/town/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5
+        },
+        "mouse/rail/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5
+        },
+        "mouse/empty/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5
+        },
+        "map/contrast-mouse-trackpad": {
+          "autoZoom": [
+            -53,
+            -80,
+            -96,
+            100,
+            120,
+            150,
+            40,
+            -42
+          ],
+          "acceleratingPadPan": true,
+          "controlPinch": true,
+          "nativePinch": true,
+          "platform": "linux",
+          "version": "159.0",
+          "minimumContrast": 13.029518796809686,
+          "options": 105,
+          "leftPan": true,
+          "rightOrbit": true,
+          "rightTilt": true,
+          "middleOrbit": true,
+          "altDrag": true,
+          "padVertical": true,
+          "padHorizontal": true,
+          "padDiagonal": true,
+          "shiftScrollOrbit": true,
+          "wheelZoom": true,
+          "tiltWheelPan": true,
+          "lineWheel": true,
+          "optionalSideButtons": true,
+          "preferencesSaved": true
+        }
+      }
+    },
+    {
+      "profile": "webkit-controls",
+      "passed": 33,
+      "failed": 0,
+      "finished": "2026-12-13T13:23:44.192Z",
+      "cases": [
+        "city28/connected-transit-and-lighting",
+        "city28/direct-car-fire-and-train",
+        "city28/airfield-upgrade-flight",
+        "dispatch/depot-quick-controls",
+        "dispatch/touch-train-6-phone",
+        "dispatch/impact-from-depot-and-reverse-gap",
+        "dispatch/contact-tow-cut-and-no-false-impact",
+        "dispatch/pad-secondary-and-level-stroke",
+        "drive/cars-bus-boats-and-subway",
+        "drive/car-stop-in-backup-map",
+        "drive/fire-convoy-and-crane",
+        "mouse/railplay/camera-and-rail",
+        "mouse/town/camera-and-rail",
+        "mouse/rail/camera-and-rail",
+        "mouse/empty/camera-and-rail",
+        "emergency/accept-queue-and-release",
+        "emergency/request-before-station",
+        "bridge/street-first-rail-first-and-train",
+        "metro/3d-build-from-toolbar-and-run",
+        "metro/2d-build-from-toolbar-and-run",
+        "monuments/tablet-styles-and-save",
+        "monuments/map-without-webgl",
+        "map/contrast-mouse-trackpad",
+        "rail/manual-clear-track-and-reimpact",
+        "rail/reverse-impact",
+        "rail/context-encounter-and-yard",
+        "rail/property-impact-and-fire",
+        "emergency/two-trucks-occupied-crossing-hoses",
+        "emergency/moving-train-crossing",
+        "city/railplay/frontages-and-train-actions",
+        "city/town/frontages-and-train-actions",
+        "city/rail/frontages-and-train-actions",
+        "city/empty/frontages-and-train-actions"
+      ],
+      "checks": {
+        "city28/connected-transit-and-lighting": {
+          "result": {
+            "through": true,
+            "platform": "tramstop",
+            "missing": {
+              "tram": [],
+              "bus": []
+            },
+            "start": {
+              "tram": [
+                [
+                  0,
+                  0,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  0,
+                  11
+                ]
+              ]
+            },
+            "moved": {
+              "tram": [
+                [
+                  2.0798399999999986,
+                  0,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  1.7669209600000029,
+                  11
+                ]
+              ]
+            },
+            "returned": {
+              "tram": [
+                [
+                  2.4472000000000023,
+                  1,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  8.376245759999852,
+                  11
+                ]
+              ]
+            },
+            "reloaded": {
+              "tram": [
+                [
+                  2.5392000000000032,
+                  1,
+                  "running"
+                ]
+              ],
+              "bus": [
+                [
+                  1,
+                  8.43473535999985,
+                  11
+                ]
+              ]
+            }
+          },
+          "bus": "bus/1/1",
+          "lamps": 7
+        },
+        "city28/direct-car-fire-and-train": {
+          "car": "car/537,522",
+          "fire": "fire/1/1",
+          "trucks": 2,
+          "labels": [
+            "Conducir",
+            "Circular",
+            "Accidente",
+            "Playón",
+            "Seguir",
+            "Acelerar",
+            "Frenar",
+            "Detener",
+            "Invertir",
+            "Cámara",
+            "Mantener",
+            "Auto"
+          ],
+          "separate": true
+        },
+        "city28/airfield-upgrade-flight": {
+          "built": {
+            "ok": true,
+            "start": 999998370,
+            "progress": 0.1750612244897965,
+            "spaces": 83
+          },
+          "air": {
+            "ok": true,
+            "after": 999995020,
+            "old": 0.1750612244897965,
+            "loaded": 0.1750612244897965,
+            "type": "airport",
+            "street": "road"
+          },
+          "plane": "air/498,536",
+          "result": {
+            "height": 4.7,
+            "landed": 0,
+            "gone": true,
+            "back": true
+          }
+        },
+        "dispatch/depot-quick-controls": {
+          "icons": 13,
+          "forcedWithOccupiedTrack": true
+        },
+        "dispatch/touch-train-6-phone": {
+          "touch": true,
+          "portrait": true,
+          "landscape": true,
+          "throttle": true
+        },
+        "dispatch/impact-from-depot-and-reverse-gap": {
+          "impact": {
+            "stage": "burning",
+            "kind": "alcance",
+            "ids": [
+              3,
+              6
+            ],
+            "derailed": true
+          },
+          "reverseCar": 2
+        },
+        "dispatch/contact-tow-cut-and-no-false-impact": {
+          "cut": [
+            {
+              "stage": "burning",
+              "kind": "vía cortada",
+              "ids": [
+                2
+              ],
+              "derailed": true
+            }
+          ],
+          "rear": 2,
+          "restored": "running",
+          "impact": [
+            {
+              "stage": "burning",
+              "kind": "alcance",
+              "ids": [
+                2,
+                3
+              ],
+              "derailed": true
+            }
+          ]
+        },
+        "dispatch/pad-secondary-and-level-stroke": {
+          "secondary": true,
+          "cells": 55,
+          "railAndStreet": true,
+          "ground": {
+            "mixedCells": 81,
+            "vertices": true,
+            "reloaded": true,
+            "belowZero": true
+          }
+        },
+        "drive/cars-bus-boats-and-subway": {
+          "car": "car/537,522",
+          "bus": "bus/1/1",
+          "boat": "boat/1",
+          "metro": "metro/1/0"
+        },
+        "drive/car-stop-in-backup-map": {
+          "renderer": "Canvas 2D",
+          "car": "car/537,522",
+          "stoppedAcrossFrames": true
+        },
+        "drive/fire-convoy-and-crane": {
+          "fire": "fire/1",
+          "crane": "crane/1"
+        },
+        "mouse/railplay/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5,
+          "trainDragAndClick": true
+        },
+        "mouse/town/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5
+        },
+        "mouse/rail/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5
+        },
+        "mouse/empty/camera-and-rail": {
+          "leftPan": true,
+          "rightOrbit": true,
+          "explicitOrbit": true,
+          "inspectorPan": true,
+          "release": true,
+          "quickNavigation": true,
+          "railCells": 5
+        },
+        "map/contrast-mouse-trackpad": {
+          "autoZoom": [
+            -53,
+            -80,
+            -96,
+            100,
+            120,
+            150,
+            40,
+            -42
+          ],
+          "acceleratingPadPan": true,
+          "controlPinch": true,
+          "nativePinch": true,
+          "platform": "linux",
+          "version": "27.2",
+          "minimumContrast": 5.370786878347294,
+          "options": 105,
+          "leftPan": true,
+          "rightOrbit": true,
+          "rightTilt": true,
+          "middleOrbit": true,
+          "altDrag": true,
+          "padVertical": true,
+          "padHorizontal": true,
+          "padDiagonal": true,
+          "shiftScrollOrbit": true,
+          "wheelZoom": true,
+          "tiltWheelPan": true,
+          "lineWheel": true,
+          "optionalSideButtons": true,
+          "preferencesSaved": true
+        }
+      }
+    },
+    {
+      "profile": "native-msedge",
+      "passed": 1,
+      "failed": 0,
+      "finished": "2026-12-13T12:43:05.263Z",
+      "cases": [
+        "map/contrast-mouse-trackpad"
+      ],
+      "checks": {
+        "map/contrast-mouse-trackpad": {
+          "autoZoom": [
+            -53,
+            -80,
+            -96,
+            100,
+            120,
+            150,
+            40,
+            -42
+          ],
+          "acceleratingPadPan": true,
+          "controlPinch": true,
+          "nativePinch": true,
+          "platform": "win32",
+          "version": "158.0.4370.61",
+          "minimumContrast": 5.370786878347294,
+          "options": 105,
+          "leftPan": true,
+          "rightOrbit": true,
+          "rightTilt": true,
+          "middleOrbit": true,
+          "altDrag": true,
+          "padVertical": true,
+          "padHorizontal": true,
+          "padDiagonal": true,
+          "shiftScrollOrbit": true,
+          "wheelZoom": true,
+          "tiltWheelPan": true,
+          "lineWheel": true,
+          "optionalSideButtons": true,
+          "preferencesSaved": true
+        }
+      }
+    },
+    {
+      "profile": "native-chrome",
+      "passed": 1,
+      "failed": 0,
+      "finished": "2026-12-13T12:43:10.171Z",
+      "cases": [
+        "map/contrast-mouse-trackpad"
+      ],
+      "checks": {
+        "map/contrast-mouse-trackpad": {
+          "autoZoom": [
+            -53,
+            -80,
+            -96,
+            100,
+            120,
+            150,
+            40,
+            -42
+          ],
+          "acceleratingPadPan": true,
+          "controlPinch": true,
+          "nativePinch": true,
+          "platform": "darwin",
+          "version": "158.0.8127.108",
+          "minimumContrast": 5.370786878347294,
+          "options": 105,
+          "leftPan": true,
+          "rightOrbit": true,
+          "rightTilt": true,
+          "middleOrbit": true,
+          "altDrag": true,
+          "padVertical": true,
+          "padHorizontal": true,
+          "padDiagonal": true,
+          "shiftScrollOrbit": true,
+          "wheelZoom": true,
+          "tiltWheelPan": true,
+          "lineWheel": true,
+          "optionalSideButtons": true,
+          "preferencesSaved": true
+        }
+      }
+    }
+  ],
+  "source_commit": "12c56866afa48b73f6d45df33b18f80e2c041db4",
+  "workflow_run": 49110882242,
+  "workflow_url": "https://github.com/lastlabforcriticalai/liam-city/actions/runs/49110882242"
+}

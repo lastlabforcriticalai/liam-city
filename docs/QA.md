@@ -1,5 +1,43 @@
 # Verificación de Liam City
 
+## RC28 · Iluminación, conducción y transporte
+
+La [compilación de RC28](https://github.com/lastlabforcriticalai/liam-city/commit/12c56866afa48b73f6d45df33b18f80e2c041db4) superó **168 de 168 casos** en la [rama de revisión](https://github.com/lastlabforcriticalai/liam-city/actions/runs/49110882242). El [informe de pruebas](qa/rc28-summary.json) separa estos casos de los ensayos adicionales de Chromium local.
+
+| Entorno | Casos aprobados | Alcance |
+| --- | ---: | --- |
+| Chromium en Linux | 56 | 22 de juego y PWA, 34 de interacción y simulación |
+| Firefox en Linux | 55 | 22 de juego y PWA, 33 de interacción y simulación |
+| WebKit en Linux | 55 | 22 de juego y PWA, 33 de interacción y simulación |
+| Edge en Windows | 1 | Menús, cámara y controles de entrada |
+| Chrome en macOS 15 | 1 | Menús, cámara y controles de entrada |
+
+### Comprobaciones
+
+- En los tres motores de Linux se abrió cada modalidad con vistas de 1366 × 900, 390 × 844, 844 × 390, 768 × 1024 y 1024 × 768. Se probó apertura sin conexión, rechazo de una actualización incompleta y activación de una completa.
+- El ensayo de dos paradas empezó con la red cortada. Se completó durante la pausa, se comprobó avance del colectivo y viaje de ida y vuelta del tranvía, y se reabrió la ciudad sin duplicar las líneas. Se conservó la parada al cruzarla con una calle.
+- Se comparó el mismo barrio al mediodía y a las 22. Se abrió la vista nocturna en los dos estilos. En la revisión visual se identificaron áreas de luz, ventanas, faros, el número de línea, las luces de los trenes y las balizas de pista.
+- Se pulsó directamente sobre el auto, la segunda autobomba, el colectivo y el avión. Se verificaron detención, aceleración y retorno al control automático. El panel del tren muestra doce rótulos y deja libre el control de etiquetas en horizontal.
+- Una parcela se amplió por $3.350 sin alterar la calle ni la posición del vuelo al guardar y cargar. El avión se elevó, aterrizó y reapareció al deshacer la demolición.
+- En pruebas adicionales de Chromium con entrada táctil emulada, se tocó también la lancha, el subte, la grúa y la primera autobomba. En las cuatro modalidades se hizo circular el tranvía y el colectivo y se accionaron los frenos y el acelerador desde el panel del tranvía. Una partida de RC27 conservó la vía, la calle y los ocho trenes al reabrir sin conexión después de actualizar. La línea preparada sumó un tranvía.
+- En Chromium se verificaron los ocho modelos ferroviarios y las cinco embarcaciones de la galería, con selección táctil, detención y aceleración. También se seleccionó un taxi en marcha, se lo detuvo y se comprobó un giro a la derecha en la próxima esquina disponible.
+- En una ciudad a 8×, el reloj hizo la transición desde la mañana hasta la noche y de vuelta al día. Se comprobó que el alumbrado cambiara con el ciclo en modo automático.
+- También se probó una actualización directa desde RC26. El mismo tren tenía [tres botones antes](qa/rc28-antes.png) y [doce al reabrir la partida sin conexión en RC28](qa/rc28-despues.png).
+- La revisión frontal con una línea de prueba de tres cifras detectó el cartel del colectivo en espejo. Tras corregirlo se leyó 159 en ambos sentidos del recorrido. La prueba de geometría comprueba las cuatro orientaciones del cartel, aparte de la etiqueta del mapa.
+- Una ejecución previa en WebKit agotó el tiempo al abrir **Otros vehículos**. La prueba ahora da el mismo margen a esa pestaña que al botón **Mandos** y verifica que quede activa antes de conducir.
+- Al probar el choque desde el playón en Chromium, el plazo de 4,5 segundos venció dos veces con el panel visible en la captura. La prueba espera el dibujo de la ciudad importada antes del clic, usa el plazo habitual de los controles y exige que se vean el número de tren y sus doce mandos. Se verificó el choque entre las formaciones 3 y 6. El total de la tabla cuenta una sola vez cada caso del resultado final.
+- En la primera ejecución de la matriz final de Chromium, la actualización válida simulada no apareció en el plazo de 30 segundos tras rechazar el paquete incompleto. La versión instalada se mantuvo operativa. En la repetición de la matriz en GitHub y en tres ensayos locales se verificaron el rechazo, la activación del paquete completo y la conservación de datos al reabrir sin conexión.
+- La primera tanda final de controles de WebKit agotó el plazo al pulsar **Accidente** y alcanzó el límite de 25 minutos de la tarea. En la repetición completó los 33 casos sin cambios en el juego ni en las pruebas.
+- Las pruebas de pantalla y tacto son emuladas. Falta verificar teléfonos, tablets, pads físicos y Safari de Apple. Consultá los [límites y pendientes](ISSUES.md).
+
+### Capturas del juego
+
+[De día](qa/rc28-day.png) · [De noche](qa/rc28-night.png) · [Aeropuerto](qa/rc28-airport.png) · [Mandos del tren](qa/rc28-controls.png) · [Pantalla horizontal](qa/rc28-horizontal.png) · [Segunda autobomba](qa/rc28-fire.png) · [Colectivo de ida](qa/rc28-colectivo-ida.png) · [Colectivo de vuelta](qa/rc28-colectivo-vuelta.png)
+
+### Publicación
+
+La [prueba de la dirección pública](https://github.com/lastlabforcriticalai/liam-city/actions/runs/49115089006) comparó la huella de la página con la de la compilación verificada. Se instaló la PWA en un perfil de Chrome y se reabrió una ciudad en ventana independiente sin conexión. [Informe de instalación](qa/rc28-published.json).
+
 ## RC27 · Salida del playón, conducción y terreno
 
 La [versión probada](https://github.com/lastlabforcriticalai/liam-city/commit/20ff4da35a7af21c9cce23e2420bedaf0a43adca) superó **159 de 159 casos** en la [rama de revisión](https://github.com/lastlabforcriticalai/liam-city/actions/runs/49072315168). El [registro por entorno](qa/rc27-summary.json) incluye los casos, los resultados de los mandos y la huella del juego. Cada caso cuenta una vez por entorno.
