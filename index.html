@@ -686,7 +686,15 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #step29BuildingChoices{display:grid;grid-template-columns:1fr;gap:5px}
 .step29-building{font:inherit;text-align:left;border:1px solid rgba(155,210,192,.34);border-radius:9px;background:rgba(69,120,109,.22);color:#edf8f1;padding:9px;min-height:36px;cursor:pointer}
 .step29-building:disabled{opacity:.45;cursor:default}
-</style><meta name="liam-city-build" content="1.0.0-rc.30" />
+
+#nameDialog29{width:min(92vw,420px);max-height:90dvh;overflow:auto;background:#172934;color:#eaf5f0;border:1px solid #87b8bb;border-radius:14px;padding:18px}
+#nameDialog29::backdrop{background:#07162180}
+.name-editor{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#nameInput29{min-width:0;padding:12px;background:#10222c;color:#fff;border:1px solid #72969c;border-radius:8px;font:16px system-ui}
+#nameError33{color:#ffcf91;font-size:14px}
+.name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
+</style><meta name="liam-city-build" content="1.0.0-rc.33" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1789,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.31';
+const GAME_BUILD='1.0.0-rc.33';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1965,10 +1973,52 @@ function openName29(x,z,underground){
  if(underground&&metroTiles.get(k)!=='station'){if(metroEntrances.has(k)){const near=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>key(x+dx,z+dz)).filter(a=>metroTiles.get(a)==='station');if(near.length===1)k=near[0];else return msg('🏷️ Tocá el círculo de la estación.');}else return msg('🏷️ Tocá una estación de subte.');}
  if(!underground){k=plotOwner(x,z)||k;if(!world.get(k))return msg('🏷️ Elegí una calle, estación o edificio.');}
  const t=world.get(k),map=underground?metroNames29:names,initial=underground?metroName29(k):surfaceName29(k,t);
- let d=$('nameDialog29');if(!d){d=document.createElement('dialog');d.id='nameDialog29';d.style.cssText='width:min(92vw,420px);max-width:92vw;background:#172934;color:#eaf5f0;border:1px solid #87b8bb;border-radius:14px;padding:18px;z-index:10000';d.innerHTML='<form method="dialog" style="display:grid;gap:12px"><strong id="nameTitle29">🏷️ Cambiar nombre</strong><label for="nameInput29">Nombre</label><input id="nameInput29" maxlength="60" required style="min-width:0;padding:12px;background:#10222c;color:white;border:1px solid #72969c;border-radius:8px;font-size:16px"><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn active" value="save">Guardar nombre</button></div></form>';document.body.appendChild(d);}
- $('nameTitle29').textContent='🏷️ '+(underground?'Estación de subte':by[t]?.name||'Construcción');$('nameInput29').value=initial;d.returnValue='';
- const save=label=>{label=label?.trim();if(!label)return;remember();map.set(k,label);if(underground)metroLabels29=true;else labelsVisible=true;updateLabelsButton();updateStationMenus();refreshBusStops();refreshMetroPanel();msg('🏷️ Nombre guardado.');};
- d.onclose=()=>{if(d.returnValue==='save')save($('nameInput29').value);};if(typeof d.showModal==='function'){if(!d.open)d.showModal();$('nameInput29').focus();$('nameInput29').select();}else save(prompt('Nombre',initial));
+ // A button must also work when this file runs in a preview without form submission.
+ let d=$('nameDialog29');
+ if(!d){
+  d=document.createElement('dialog');d.id='nameDialog29';d.setAttribute('aria-labelledby','nameTitle29');
+  d.innerHTML=`<div class="name-editor">
+   <strong id="nameTitle29"></strong>
+   <label for="nameInput29">Nombre</label>
+   <input id="nameInput29" maxlength="60" autocomplete="off" enterkeyhint="done" aria-describedby="nameError33">
+   <span id="nameError33" role="alert" hidden></span>
+   <div class="name-actions"><button class="btn" type="button" value="cancel">Cancelar</button>
+    <button class="btn active" type="button" value="save">Guardar nombre</button></div>
+  </div>`;
+  document.body.appendChild(d);
+ }
+ const input=$('nameInput29'),error=$('nameError33');
+ $('nameTitle29').textContent='🏷️ '+(underground?'Estación de subte':by[t]?.name||'Construcción');
+ input.value=initial;error.hidden=true;input.removeAttribute('aria-invalid');
+ const dismiss=()=>{if(d.open)d.close();};
+ const commitName=raw=>{
+  const label=raw?.trim();
+  if(!label){
+   error.textContent='Escribí un nombre antes de guardar.';error.hidden=false;
+   input.setAttribute('aria-invalid','true');input.focus();return;
+  }
+  if(map!==(underground?metroNames29:names)||(underground?metroTiles.get(k)!=='station':world.get(k)!==t)){
+   dismiss();msg('La ciudad cambió. Volvé a elegir la estación o el edificio.');return;
+  }
+  if(map.get(k)!==label){remember();map.set(k,label);}
+  if(underground)metroLabels29=true;else labelsVisible=true;
+  dismiss();
+  updateLabelsButton();updateStationMenus();refreshBusStops();refreshMetroPanel();
+  meshdirt=true;
+  const backedUp=saveRecovery('cambio de nombre');
+  msg('🏷️ '+label+' · '+(backedUp?'Nombre guardado.':'Cambio aplicado. Exportá la ciudad para conservarlo.'));
+ };
+ d.querySelector('[value="save"]').onclick=()=>commitName(input.value);
+ d.querySelector('[value="cancel"]').onclick=dismiss;
+ input.oninput=()=>{error.hidden=true;input.removeAttribute('aria-invalid');};
+ d.onkeydown=e=>{
+  e.stopPropagation();if(e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();dismiss();}
+  if(e.key==='Enter'&&e.target===input){e.preventDefault();commitName(input.value);}
+ };
+ if(typeof d.showModal==='function'){if(!d.open)d.showModal();input.focus();input.select();}
+ else {const label=prompt('Nombre',initial);if(label?.trim())commitName(label);}
+
 }
 const METRO_COLORS=['#e4b324','#d44154','#1b8a91','#6d58c7','#4ba15f','#ec874a'];
 let metroAuto29=true,metroBlocked29=new Set(),metroAutoRevision29=-1,metroEdit29=null;
@@ -5729,7 +5779,7 @@ function roadAxisAt(x,z){
 // Los vehículos de carretera siguen representados de forma ligera; la red no simula conductores individuales completos.
 const ROAD22_CYCLE=20000;
 const ROAD22_DRIVE_SIDE='right';
-let road22SignalCache=[],road22CacheAt=-1e9,road22CacheSize=-1,road22CarHeld=new Set(),road22BusHeld=new Set(),road22PriorityMarked=new Map(),road22RouteNotice=new Map(),road22CarState=new Map(),road22Last2D=0;
+let road22SignalCache=[],road22CacheAt=-1e9,road22CacheSize=-1,road32SignalRevision=-1,road22CarHeld=new Set(),road22BusHeld=new Set(),road22PriorityMarked=new Map(),road22RouteNotice=new Map(),road22CarState=new Map(),road22Last2D=0;
 function road22LaneOffset(angle,width=.12){const side=ROAD22_DRIVE_SIDE==='right'?1:-1;return{x:-Math.sin(angle)*width*side,z:Math.cos(angle)*width*side};}
 function road22SignalPlacement(x,z,dx,dz){
  const angle=Math.atan2(-dz,-dx);
@@ -5746,14 +5796,15 @@ function road22SignalPlacement(x,z,dx,dz){
 function road22Junction(x,z){
  const t=read(x,z),o=overlayAt(x,z);
  if(!['road','avenue','grandavenue','busstop'].includes(t)&&!['road','avenue','grandavenue'].includes(o))return false;
- const links=roadLinksAt(x,z,'street');
- return links.length>=3&&links.some(([dx])=>dx!==0)&&links.some(([,dz])=>dz!==0);
+ const links=roadLinksAt(x,z,'street').filter(([dx,dz])=>isBusRoad(x+dx,z+dz));
+ const major=(xx,zz)=>['avenue','grandavenue'].includes(read(xx,zz))||['avenue','grandavenue'].includes(overlayAt(xx,zz));
+ return isBusRoad(x,z)&&links.length>=3&&links.some(([dx])=>dx!==0)&&links.some(([,dz])=>dz!==0)&&(major(x,z)||links.length===4||links.some(([dx,dz])=>major(x+dx,z+dz)));
 }
 function road22Signals(force=false){
- if(!force&&road22CacheAt>=0&&sim-road22CacheAt<3200&&road22CacheSize===world.size)return road22SignalCache;
+ if(!force&&road22CacheAt>=0&&road32SignalRevision===trackRevision&&road22CacheSize===world.size)return road22SignalCache;
  road22SignalCache=[];
  for(const [kk] of world){const [x,z]=parse(kk);if(road22Junction(x,z))road22SignalCache.push({x,z,k:kk});}
- road22CacheAt=sim;road22CacheSize=world.size;
+ road22CacheAt=sim;road22CacheSize=world.size;road32SignalRevision=trackRevision;
  return road22SignalCache;
 }
 function road22CarRoute(c){
@@ -5773,17 +5824,28 @@ function road22CarRoute(c){
 function road22CarAdvance(c,delta,trafficFactor){
  const route=c.route;if(!route||route.length<2)return null;
  const kk=key(c.x,c.z),limit=route.length-1;
- if(road22CarState.size>700)road22CarState.clear();
+
  let st=road22CarState.get(kk);
- if(!st){st={pos:Math.min(limit-.01,c.seed*2.4),dir:1,held:false};road22CarState.set(kk,st);}
+ if(sim<c.start)return null;
+ if(!st){st={pos:0,dir:1,held:false};road22CarState.set(kk,st);}
+ if(st.arrivedAt!==undefined)return null;
  st.pos=Math.max(0,Math.min(limit,st.pos));
- if(st.pos>=limit){st.dir=-1;st.pos=limit-.001;}else if(st.pos<=0){st.dir=1;st.pos=.001;}
+ if(st.pos>=limit&&st.dir>0){
+  if(ride27?.vehicle===c){ride27.power=0;return carPose27(c);}
+  st.arrivedAt=sim;return null;
+ }
+ if(st.pos<=0){st.dir=1;st.pos=.001;}
  const dir=st.dir,origin=dir>0?Math.floor(st.pos):Math.ceil(st.pos),targetIdx=origin+dir;
  const src=route[Math.max(0,Math.min(limit,origin))],dst=route[Math.max(0,Math.min(limit,targetIdx))];
  const gate=levelCrossingAt(dst[0],dst[1])&&gateCloseAmount(dst[0],dst[1])>.17;
  const red=road22ApproachBlocked(dst[0],dst[1],src[0],src[1]);
  const blocked=gate||red||!isBusRoad(dst[0],dst[1]);
- const proposed=st.pos+dir*delta*(.10+c.seed*.06)*trafficFactor;
+ let proposed=st.pos+dir*delta*(.10+c.seed*.06)*trafficFactor;
+ const myPose=carPose27(c);
+ if(myPose)for(const other of carSites){if(other===c)continue;const p=carPose27(other);if(!p)continue;
+  const dx=p.x-myPose.x,dz=p.z-myPose.z,forward=dx*Math.cos(myPose.angle)+dz*Math.sin(myPose.angle),lateral=Math.abs(-dx*Math.sin(myPose.angle)+dz*Math.cos(myPose.angle));
+  if(forward>0&&forward<.8&&lateral<.17&&Math.cos(p.angle-myPose.angle)>.9)proposed=st.pos;
+ }
  const stop=dir>0?origin+.69:origin-.69;
  if(blocked&&(dir>0?proposed>=stop:proposed<=stop)){
   st.pos=stop;
@@ -5791,7 +5853,10 @@ function road22CarAdvance(c,delta,trafficFactor){
   st.held=true;
  }else{st.pos=proposed;st.held=false;}
  st.pos=Math.max(0,Math.min(limit,st.pos));
- if(st.pos>=limit)st.dir=-1;
+ if(st.pos>=limit){
+  if(ride27?.vehicle===c){ride27.power=0;msg('Llegaste. Podés invertir la marcha o volver a automático.');return carPose27(c);}
+  st.arrivedAt=sim;return null;
+ }
  if(st.pos<=0)st.dir=1;
  const i=Math.min(limit-1,Math.max(0,Math.floor(st.pos))),fraction=st.pos-i,a=route[i],b=route[i+1];
  const moveAngle=Math.atan2((b[1]-a[1])*st.dir,(b[0]-a[0])*st.dir);
@@ -5889,7 +5954,11 @@ function road22DrawSignals2D(c,at,sc){
   c.restore();
  }
 }
-function road22ClearCaches(){road22SignalCache=[];road22CacheAt=-1e9;road22CacheSize=-1;road22CarHeld.clear();road22BusHeld.clear();road22PriorityMarked.clear();road22RouteNotice.clear();road22CarState.clear();road22Last2D=0;}
+function resetTrips33(){
+ actorSites=[];carSites=[];lastActorsBuild=0;road32ActorRevision=-1;
+ ride27=null;rideRefresh27=-Infinity;road22CarState.clear();road22ClearCaches();
+}
+function road22ClearCaches(){road22SignalCache=[];road22CacheAt=-1e9;road22CacheSize=-1;road22CarHeld.clear();road22BusHeld.clear();road22PriorityMarked.clear();road22RouteNotice.clear();road22Last2D=0;}
 
 function avenuePathAt(x,z,type){
  const links=roadLinksAt(x,z,'street');
@@ -9373,30 +9442,54 @@ function cityTimeLabel(){const c=cityClockParts();return `Día ${c.day} · ${Str
 function activityFactor(){const h=cityHour();return h>=7&&h<9?0.78:h>=9&&h<17?.45:h>=17&&h<21?.85:h>=21||h<6?.08:.38;}
 function currentPopulation(){let p=0;for(const [kk,t] of world)p+=effectivePopulation(kk,t);return p;}
 function mobilityCount(){const p=currentPopulation(),n=[...world.values()].filter(t=>t==='road'||t==='avenue'||t==='grandavenue').length,quality=[...roadUpgrades.values()].reduce((a,b)=>a+b,0);return{p,roads:n,quality,capacity:n*3+quality*2,carTarget:Math.min(95,Math.floor(p*.13*activityFactor())),walkerTarget:Math.min(85,Math.floor(p*.085*activityFactor()))};}
-function refreshActorSites(){actorSites=[];carSites=[];
- const act=mobilityCount(),walkers=act.walkerTarget,vehicles=act.carTarget;
- const sites=[],streets=[];
- for(const [kk,type] of world){const [x,z]=parse(kk);
-  if(['house','villa','apt1','apt2','apt3','office','school','university','clinic','hospital','police','fire','park','garden','parkmedium','parklarge','beach','bus','station','central'].includes(type) && isAccessibleBuilding(x,z,type)){
-   const role=type==='police'?'police':type==='clinic'||type==='hospital'?'doctor':type==='office'||type==='university'?'office':type==='park'?'pet':'neighbor';
-   const count=role==='doctor'?2:1;
-   for(let i=0;i<count;i++)sites.push({x,z,role,i,kind:'parcel',seed:rng(x*27+z*19+i*7),phase:rng(i*11+x+z)*6.28});
-  }
-  if(type==='road'||type==='avenue'||type==='grandavenue'||type==='pedestrian'){
-   const v=hasType(x,z-1,'road')||hasType(x,z+1,'road');const h=hasType(x-1,z,'road')||hasType(x+1,z,'road');
-   if(v||h)streets.push({x,z,role:'neighbor',i:0,kind:'street',orientation:v&&!h?'v':h&&!v?'h':rng(x*13+z*9)>.5?'v':'h',seed:rng(x*13+z*29),phase:rng(x*3+z)*6.28});
+// RC32: bounded trips between accessible buildings; no road-tile spawners.
+let road32ActorRevision=-1;
+function road32Path(start,goal,walk){
+ const pass=(x,z)=>walk?accessibleRoadCell(x,z):isBusRoad(x,z);
+ if(!pass(...start)||!pass(...goal)||key(...start)===key(...goal))return null;
+ const q=[start],prev=new Map([[key(...start),null]]),target=key(...goal);
+ for(let i=0;i<q.length&&i<3500;i++){
+  const [x,z]=q[i],k=key(x,z);if(k===target){const out=[];let p=k;while(p!==null){out.push(parse(p));p=prev.get(p);}return out.reverse();}
+  for(const [dx,dz] of [[1,0],[0,1],[-1,0],[0,-1]]){const a=x+dx,b=z+dz,n=key(a,b);if(valid(a,b)&&!prev.has(n)&&pass(a,b)){prev.set(n,k);q.push([a,b]);}}
+ }return null;
+}
+function refreshActorSites(){
+ const act=mobilityCount(),near=v=>Math.abs(v.x-tx)<27&&Math.abs(v.z-tz)<27;
+ const changed=road32ActorRevision!==trackRevision;road32ActorRevision=trackRevision;
+ const sites=[];
+ for(const [kk,type] of world){
+  if(!HOME_TYPES.has(type)&&!['office','factory','school','university','clinic','hospital','police','fire','park','garden','parkmedium','parklarge','beach','bus','station','central'].includes(type))continue;
+  const [x,z]=parse(kk),a=roadAccessDetails25(x,z,type);if(!a.ok)continue;
+  sites.push({x,z,type,access:[a.roadX,a.roadZ],seed:rng(x*27+z*19),role:type==='police'?'police':type==='clinic'||type==='hospital'?'doctor':type==='office'?'office':'neighbor'});
+ }
+ const lookup=new Map(sites.map(v=>[key(v.x,v.z),v]));
+ const keep=(v,walk)=>lookup.has(v.origin)&&lookup.has(v.destination)&&(!changed||v.route.every(([x,z])=>walk?accessibleRoadCell(x,z):isBusRoad(x,z)));
+ actorSites=actorSites.filter(v=>keep(v,true)&&sim<v.end+v.rest);
+ carSites=carSites.filter(v=>keep(v,false)&&(!road22CarState.get(key(v.x,v.z))?.arrivedAt||sim-road22CarState.get(key(v.x,v.z)).arrivedAt< v.rest));
+ const live=new Set(carSites.map(v=>key(v.x,v.z)));
+ for(const k of road22CarState.keys())if(!live.has(k))road22CarState.delete(k);
+ if(ride27?.kind==='car'&&!carSites.includes(ride27.vehicle)){releaseRide27();msg('El recorrido del auto quedó interrumpido.');}
+ const homes=sites.filter(v=>HOME_TYPES.has(v.type)&&near(v));
+ const destinations=sites.filter(near);
+ function fill(list,target,walk){
+  const occupied=new Set(list.map(v=>key(v.x,v.z)));
+  for(const home of homes){if(list.length>=target)break;
+   const k=key(...home.access);if(occupied.has(k))continue;
+   const choices=destinations.filter(v=>v!==home&&key(...v.access)!==k).sort((a,b)=>Number(HOME_TYPES.has(a.type))-Number(HOME_TYPES.has(b.type))||rng(a.x*11+a.z*17+Math.floor(sim/30000))-rng(b.x*11+b.z*17+Math.floor(sim/30000)));
+   for(const dest of choices.slice(0,12)){
+    const route=road32Path(home.access,dest.access,walk);if(!route||route.length<2)continue;
+    const seed=home.seed, start=sim+(!walk&&!list.length?0:1000+seed*6000), duration=(route.length-1)*(2500+seed*1800),rest=12000+seed*18000;
+    const v={x:home.access[0],z:home.access[1],origin:key(home.x,home.z),destination:key(dest.x,dest.z),route,role:home.role,i:Math.floor(seed*4),kind:'street',seed,phase:seed*6.28,start,end:start+duration,rest};
+    list.push(v);occupied.add(k);if(!walk)road22CarState.delete(k);break;
+   }
   }
  }
- sites.sort((a,b)=>rng(a.x*21+a.z*13)-rng(b.x*21+b.z*13));
- streets.sort((a,b)=>rng(a.x*31+a.z*7)-rng(b.x*31+b.z*7));
- const near=(v)=>Math.abs(v.x-tx)<27&&Math.abs(v.z-tz)<27;
- const nearbySites=sites.filter(near),nearbyStreets=streets.filter(near);
- const walkerN=Math.min(walkers,nearbySites.length+nearbyStreets.length);
- const local=Math.min(Math.floor(walkerN*.45),nearbySites.length);
- actorSites=nearbySites.slice(0,local).concat(nearbyStreets.slice(0,Math.max(0,walkerN-local)));
- const carStreets=nearbyStreets.filter(v=>read(v.x,v.z)!=='pedestrian');const n=Math.min(vehicles,carStreets.length);carSites=carStreets.slice(0,n).map(v=>{const car={...v,seed:rng(v.x*19+v.z*31)};car.route=road22CarRoute(car);return car;});
+ fill(actorSites,Math.min(act.walkerTarget,45),true);fill(carSites,Math.min(act.carTarget,51),false);
  lastActorsBuild=sim;
 }
+function road32WalkProgress(a){return clamp((sim-a.start)/(a.end-a.start),0,1);}
+function road32WalkVisible(a){return sim>=a.start&&sim<a.end;}
+
 function limbBetween(arr,a,b,width,color){
   const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],length=Math.hypot(dx,dy,dz)||.01;
   const dir=[dx/length,dy/length,dz/length];
@@ -9407,28 +9500,26 @@ function limbBetween(arr,a,b,width,color){
   for(let i=0;i<4;i++)quad(arr,lo[i],lo[(i+1)%4],hi[(i+1)%4],hi[i],mulColor(clr, i%2?.82:1));
 }
 function walkwayPoint(site,t){
-  if(site.kind==='street'){
-    if(site.orientation==='v'){ const side=site.seed>.5?.08:.92; return {x:site.x+side,z:site.z+.12+t*.76}; }
-    if(site.orientation==='h'){ const side=site.seed>.5?.08:.92; return {x:site.x+.12+t*.76,z:site.z+side}; }
-  }
-  const left=site.x+.08, right=site.x+.92, top=site.z+.08, bottom=site.z+.92;
-  const loop=[[left,top],[right,top],[right,bottom],[left,bottom],[left,top]];
-  let seg=(t*4)%4, i=Math.floor(seg), f=seg-i, a=loop[i], b=loop[i+1];
-  return {x:a[0]+(b[0]-a[0])*f, z:a[1]+(b[1]-a[1])*f};
+ const route=site.route,n=route.length-1,p=clamp(t,0,1)*n,i=Math.min(n-1,Math.floor(p)),f=p-i;
+ // Fixed corner offset at each vertex; continuous at turns.
+ const a=route[i],b=route[i+1],side=site.seed>.5?.16:.84;
+ return {x:a[0]+side+(b[0]-a[0])*f,z:a[1]+side+(b[1]-a[1])*f};
 }
+
 function makePeopleMeshes(arr){
  if(!animatePeople)return;
- if(!lastActorsBuild||sim-lastActorsBuild>4000||meshdirt)refreshActorSites();
+ if(!lastActorsBuild||sim-lastActorsBuild>4000||road32ActorRevision!==trackRevision)refreshActorSites();
  let drawn=0;
  for(const a of actorSites){
-  if(Math.abs(a.x-tx)>20||Math.abs(a.z-tz)>20)continue;
+  if(!road32WalkVisible(a))continue;
+   const current=walkwayPoint(a,road32WalkProgress(a));
+   if(Math.abs(current.x-tx)>20||Math.abs(current.z-tz)>20)continue;
   if(drawn++>44)break;
   const time=sim*.001;
-  const duration=10+a.seed*4, cycle=(time+a.seed*11)%duration;
-  const moveWindow=duration*.62, moving=cycle<moveWindow;
-  const walkProg=((Math.min(cycle,moveWindow)/moveWindow)*.68+a.seed*.25)%1;
+  if(!road32WalkVisible(a))continue;
+  const moving=true,walkProg=road32WalkProgress(a);
   const pt=walkwayPoint(a,walkProg);
-  const pt2=walkwayPoint(a,(walkProg+.02)%1);
+  const pt2=walkwayPoint(a,Math.min(1,walkProg+.02));
   const xx=pt.x, zz=pt.z, dx=pt2.x-pt.x, dz=pt2.z-pt.z;
   const heading=Math.atan2(dz||.001,dx||.001),dir=[Math.cos(heading),Math.sin(heading)],side=[-dir[1],dir[0]];
   const phase=moving?time*(6+a.seed*2)+a.i*1.7:0;
@@ -9471,7 +9562,7 @@ function makePeopleMeshes(arr){
  }
 }
 function makeCarsMeshes(arr){
- if(!lastActorsBuild||sim-lastActorsBuild>4000||meshdirt)refreshActorSites();
+ if(!lastActorsBuild||sim-lastActorsBuild>4000||road32ActorRevision!==trackRevision)refreshActorSites();
  let drawn=0,time=sim*.001;
  const deltaCar=Math.max(0,Math.min(.08,(sim-lastCarTime)/1000)); lastCarTime=sim;
  for(const c of cars27()){
@@ -10761,7 +10852,7 @@ function ridePosition27(r){
  return emergencyRoadPose(v,0,true);
 }
 function carPose27(c){
- const st=road22CarState.get(key(c.x,c.z));if(!st||c.route.length<2)return null;
+ const st=road22CarState.get(key(c.x,c.z));if(!st||st.arrivedAt!==undefined||c.route.length<2)return null;
  const n=clamp(st.pos,0,c.route.length-1),i=Math.min(c.route.length-2,Math.floor(n)),p=c.route[i],q=c.route[i+1];
  const angle=Math.atan2((q[1]-p[1])*st.dir,(q[0]-p[0])*st.dir),lane=road22LaneOffset(angle,.11);
  return {x:p[0]+.5+(q[0]-p[0])*(n-i)+lane.x,z:p[1]+.5+(q[1]-p[1])*(n-i)+lane.z,angle};
@@ -11855,9 +11946,24 @@ function drawSubwayOverlay(c,at,scale){
   path(at(cx-radius,cz+i),at(cx+radius,cz+i),'#b6ecfa24',1);
  }
  const stations=[],entranceCells=new Set();
+ // Screen-space rows keep names clear of platforms and entrances as the map rotates.
+ const labelRows=new Map();
+ function labelBox(x,y,w,h,reserve){
+  const left=x-w/2,right=x+w/2;
+  for(let i=Math.floor((y-h/2)/10);i<=Math.floor((y+h/2)/10);i++){
+   const row=labelRows.get(i);
+   if(reserve){if(row)row.push([left,right]);else labelRows.set(i,[[left,right]]);}
+   else if(row?.some(([a,b])=>left<b&&right>a))return false;
+  }
+  return true;
+ }
  for(const [kk,t] of metroTiles){
   const [x,z]=parse(kk),p=center(x,z);if(!visible(p))continue;
   if(t==='station')stations.push([x,z,p,kk]);
+  if(metroLabels29){
+   const size=t==='station'?stroke*1.8+6:stroke*.9;
+   labelBox(p.x,p.y,size,size,true);
+  }
   if(!metroHasNeighbor(kk))mark(p,stroke*.52,'#e08e49','#fff2c9');
   for(const [dx,dz] of [[1,0],[0,1]]){
    if(!metroLinked30(kk,key(x+dx,z+dz)))continue;
@@ -11880,7 +11986,6 @@ function drawSubwayOverlay(c,at,scale){
   }
   mark(p,stroke*.74+2,accessible?'#38d5ac':'#ffb643','#09283c');const served=metroLinesAt30(k);if(served.length>1){c.beginPath();c.arc(p.x,p.y,stroke*.9+3,0,Math.PI*2);c.strokeStyle='#ffffff';c.lineWidth=2;c.stroke();}else if(accessible&&!served.length){c.beginPath();c.arc(p.x,p.y,stroke*.9+3,0,Math.PI*2);c.strokeStyle='#ffce69';c.lineWidth=2;c.stroke();}
   mark(p,stroke*.34,'#f4f9ff','#244460');
-  if(metroLabels29){const label=metroName29(k);c.font='bold 12px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#09283c';c.strokeText(label,p.x,p.y-stroke-6);c.fillStyle='#fcfefe';c.fillText(label,p.x,p.y-stroke-6);}
  }
  for(const k of entranceCells){
   const [x,z]=parse(k);
@@ -11888,6 +11993,7 @@ function drawSubwayOverlay(c,at,scale){
  }
  for(const k of metroEntrances){
   const [x,z]=parse(k),p=center(x,z);if(!visible(p))continue;
+  if(metroLabels29)labelBox(p.x,p.y,stroke*1.9,stroke*1.9,true);
   if(cell(x,z,.12)){c.strokeStyle='#aafce1';c.lineWidth=2;c.stroke();}
   const size=clamp(stroke*.4,4,8);c.fillStyle='#9cf9d6';
   for(let j=0;j<3;j++)c.fillRect(p.x-size+j*size*.52,p.y+size*.4-j*size*.46,size*.65,2);
@@ -11902,6 +12008,24 @@ function drawSubwayOverlay(c,at,scale){
   c.beginPath();c.roundRect(-d,-d*.55,2*d,d*1.1,3);c.fill();c.stroke();
   c.fillStyle=doorOpenAmount(v,'metro')>.3?'#d48b1f':l.color;c.fillRect(-d*.58,-d*.30,d*1.16,d*.60);
   c.fillStyle='#fff2af';c.fillRect((v.dir<0?-.92:.69)*d,-.31*d,.23*d,.62*d);c.restore();
+ }
+ if(metroLabels29){
+  c.font='bold 12px system-ui';c.textAlign='center';c.textBaseline='middle';
+  for(const [,,p,k] of stations){
+   if(p.x<0||p.x>W||p.y<0||p.y>H)continue;
+   const label=metroName29(k),w=Math.min(W-12,244,Math.ceil(c.measureText(label).width)+14);
+   const x=clamp(p.x,w/2+5,W-w/2-5),dy=stroke+17;
+   const candidates=[];
+   for(let n=0;n<=4;n++)for(const side of [-1,1])candidates.push(p.y+side*(dy+n*22));
+   const fits=y=>y>=12&&y<=H-12;
+   const y=candidates.find(y=>fits(y)&&labelBox(x,y,w+4,21,false))??candidates.find(fits);
+   if(y===undefined)continue;
+   labelBox(x,y,w+4,21,true);
+   const side=Math.sign(y-p.y);
+   path({x:p.x,y:p.y+side*(stroke+2)},{x,y:y-side*9},'#adeae9',1.25);
+   c.beginPath();c.roundRect(x-w/2,y-10,w,20,6);c.fillStyle='#092638ed';c.fill();
+   c.fillStyle='#f3ffff';c.fillText(label,x,y,w-10);
+  }
  }
  c.restore();
 }
@@ -12217,7 +12341,7 @@ function render2D(){
   c.fillStyle='#316e95';c.fillRect(ep.x+sc*.29,ep.y+sc*.01,sc*.42,sc*.17);c.fillStyle='white';c.textAlign='center';c.font=`bold ${Math.max(8,sc*.13)}px sans-serif`;c.fillText('SUBTE',ep.x+sc*.50,ep.y+sc*.14);c.restore();
  }
  // Visible city traffic follows current population and time of day.
- if(!lastActorsBuild||sim-lastActorsBuild>4000)refreshActorSites();
+ if(!lastActorsBuild||sim-lastActorsBuild>4000||road32ActorRevision!==trackRevision)refreshActorSites();
  const carColors=['#c84f40','#4c82b3','#e5b84a','#e5e5e3','#4b9984'];
  const delta2D=Math.max(0,Math.min(.08,(sim-road22Last2D)/1000));road22Last2D=sim;
  // Manual traffic advances in the simulation only, even after a renderer switch.
@@ -12232,7 +12356,8 @@ function render2D(){
   c.fillStyle='#1f252b'; if(east){c.fillRect(-sc*.22,sc*.07,sc*.10,sc*.04);c.fillRect(sc*.12,sc*.07,sc*.10,sc*.04);} else {c.fillRect(-sc*.07,-sc*.22,sc*.04,sc*.10);c.fillRect(-sc*.07,sc*.12,sc*.04,sc*.10);} c.restore();
  }
  if(animatePeople)for(const a of actorSites){if(a.x<minX||a.x>maxX||a.z<minZ||a.z>maxZ)continue;
-  const t=(sim*.000026+a.seed)%1,loc=walkwayPoint(a,t),p=at(loc.x,loc.z);
+  if(!road32WalkVisible(a))continue;
+  const t=road32WalkProgress(a),loc=walkwayPoint(a,t),p=at(loc.x,loc.z);
   c.fillStyle=a.role==='doctor'?'#f0f3e8':a.role==='police'?'#294b78':a.role==='pet'?'#a98863':'#d58659';
   c.beginPath();c.arc(p.x,p.y,Math.max(1.2,sc*.055),0,Math.PI*2);c.fill();
  }
@@ -12250,7 +12375,7 @@ function render2D(){
  for(const f of demolitionFX){if(f.x<minX||f.x>maxX||f.z<minZ||f.z>maxZ)continue;const v=at(f.x,f.z);c.fillStyle=f.kind==='fire'?'#ff741c':f.kind==='spark'?'#ffcb49':f.kind==='smoke'?'#66676d':f.kind==='debris'?'#534c47':'#c1b9ab';c.globalAlpha=Math.max(.14,1-f.life/f.max);c.beginPath();c.arc(v.x,v.y-f.y*sc*.35,Math.max(1.2,Math.min(15,f.size*sc)),0,Math.PI*2);c.fill();}c.globalAlpha=1;
  // Names retained from the same world model.
  c.font='bold 12px sans-serif';c.textAlign='center';let nLabels=0;
- for(const [k,label] of (labelsVisible?names:[])){if(nLabels++>65)break;const [x,z]=parse(k);if(x<minX||x>maxX||z<minZ||z>maxZ)continue;const v=at(x+.5,z+.08),w=Math.min(220,c.measureText(label).width+12);if(quickLabelExcluded(v.x,v.y-8,w,18))continue;c.fillStyle='#fffaf0dd';c.fillRect(v.x-w/2,v.y-16,w,18);c.fillStyle='#29473f';c.fillText(label,v.x,v.y-3)}
+ for(const [k,label] of (labelsVisible&&!metroVisible?names:[])){const [x,z]=parse(k);if(x<minX||x>maxX||z<minZ||z>maxZ)continue;if(nLabels++>65)break;const v=at(x+.5,z+.08),w=Math.min(220,c.measureText(label).width+12);if(quickLabelExcluded(v.x,v.y-8,w,18))continue;c.fillStyle='#fffaf0dd';c.fillRect(v.x-w/2,v.y-16,w,18);c.fillStyle='#29473f';c.fillText(label,v.x,v.y-3)}
  if(cursor){const p=at(cursor.x,cursor.z);c.strokeStyle='#efc34a';c.lineWidth=2;c.strokeRect(p.x,p.y,sc,sc)}
  // Canvas 2D fallback gets a lightweight atmospheric tint; gameplay remains unchanged.
  {
@@ -12741,7 +12866,7 @@ function verifySavePayload(s){
  if(s.rescue21Stats!==undefined&&(!s.rescue21Stats||typeof s.rescue21Stats!=='object'||Array.isArray(s.rescue21Stats)))throw Error('Indicadores de rescate inválidos');
  return s;
 }
-function load(slot=STORAGE){closeTrainActions();try{const loadKey=typeof slot==='string'?slot:STORAGE;let r=typeof slot==='object'&&slot!==null?JSON.stringify(slot):localStorage.getItem(loadKey);if(!r)return msg('Todavía no hay una partida guardada.');let s=verifySavePayload(JSON.parse(r));service27Invalidate();liam26RailFree=!!s.liam26RailFree;step29State={...DEFAULT_STEP29(),...(s.progression29||{})};liam26AccidentsEnabled=!!s.liam26AccidentsEnabled;liam26NeighborhoodMetrics=s.liam26NeighborhoodMetrics||{walk:0,transit:0,road:0,homes:0,localService:0};labelsVisible=s.labelsVisible===undefined?!liam26RailFree:!!s.labelsVisible;if(typeof updateLabelsButton==='function')updateLabelsButton();liam26SyncModeUI();$('trainFrequency').value=String(s.trainFrequency||12);trainDispatchClock=trainIntervalMs();activeTerrainPreset=s.activeTerrainPreset||'flat';boats=s.boats||[];nextBoatId=s.nextBoatId||Math.max(1,...boats.map(b=>b.id+1));world=new Map(s.world||[]);railSwitches=new Map(s.railSwitches||[]);railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();metroTiles=new Map(s.metroTiles||[]);metroEntrances=new Set(s.metroEntrances||[]);metroLines=s.metroLines||[];metroEdges30=Array.isArray(s.metroEdges30)?new Set(s.metroEdges30.filter(e=>e.split('|').every(k=>metroTiles.has(k)))):metroLegacyEdges30(metroTiles,metroLines);metroPick30=null;metroVisible=!!s.metroVisible;nextMetroId=s.nextMetroId||1;labelsVisible=s.labelsVisible!==false;updateLabelsButton();setMetroView(metroVisible);plots=new Map(s.plots||[]);gateState=new Map();carPhase=new Map();road22ClearCaches();lastCarTime=0;elev=new Map(s.elev||[]);leveled27=new Set(s.leveled27||[]);overpasses=new Map(s.overpasses||[]);roadUpgrades=new Map(s.roadUpgrades||[]);upgradeLevels=new Map(s.upgradeLevels||[]);construction31=construction31Restore(s.construction31);names=new Map(s.names||[]);metroNames29=new Map(s.metroNames29||[...metroTiles].filter(([k,t])=>t==='station'&&names.has(k)).map(([k])=>[k,names.get(k)]));metroLabels29=s.metroLabels29!==false;metroAuto29=s.metroAuto29!==false;metroBlocked29=new Set(Array.isArray(s.metroBlocked29)?s.metroBlocked29:[]);metroAutoRevision29=trackRevision;metroCancelEdit29();$('metroAuto29').checked=metroAuto29;updateLabelsButton();for(const [k,t] of world)if(SURFACE_NAMES29[t])surfaceName29(k,t);stationTrackTiles=new Set(s.stationTrackTiles||[key(497,501),key(541,501)]);groundCrossings=new Set(s.groundCrossings||[]);buildingFronts=new Map((s.buildingFronts||[]).filter(([k,v])=>world.has(k)&&[1,2,3].includes(v)));money=s.money;lastBuild=s.lastBuild||{x:500,z:500};tx=s.tx;tz=s.tz;distance=s.distance;yaw=s.yaw;pitch=s.pitch;syncFlights28(s.flights28);ride27=null;rideRefresh27=-Infinity;trainList=(s.vehicles||[]).map(t=>({...t,railCurrentSpeed:Number.isFinite(t.railCurrentSpeed)?t.railCurrentSpeed:0,railSignal:t.railSignal||'verde',origin:(t.origin||'').replace('|',','),destination:(t.destination||'').replace('|',','),at:(t.at||'').replace('|',','),status:t.status||'parked',model:t.model||t.type}));nextTrainId=s.nextTrainId||Math.max(1,...trainList.map(t=>t.id+1));incidents=s.incidents||[];damagedSites=s.damagedSites||[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0,...(s.rescue21Stats||{})};railSafetyEvents=s.railSafetyEvents||0;railStopSignals=s.railStopSignals||0;railHoldSeconds=s.railHoldSeconds||0;nextIncidentId=incidents.reduce((n,a)=>Math.max(n,Number(a.id)+1||1),s.nextIncidentId||1);rescueRetryMs=0;accidentClock=s.accidentClock||0;for(const t of trainList){if(t.status==='crashed'&&!incidents.some(a=>a.trainIds?.includes(t.id))){const p=headPoint(t);incidentAt(p.x,p.z,'train',[t.id],`Tren #${t.id} siniestrado`);}}refreshIncidents();for(const tr of trainList){
+function load(slot=STORAGE){closeTrainActions();try{const loadKey=typeof slot==='string'?slot:STORAGE;let r=typeof slot==='object'&&slot!==null?JSON.stringify(slot):localStorage.getItem(loadKey);if(!r)return msg('Todavía no hay una partida guardada.');let s=verifySavePayload(JSON.parse(r));service27Invalidate();liam26RailFree=!!s.liam26RailFree;step29State={...DEFAULT_STEP29(),...(s.progression29||{})};liam26AccidentsEnabled=!!s.liam26AccidentsEnabled;liam26NeighborhoodMetrics=s.liam26NeighborhoodMetrics||{walk:0,transit:0,road:0,homes:0,localService:0};labelsVisible=s.labelsVisible===undefined?!liam26RailFree:!!s.labelsVisible;if(typeof updateLabelsButton==='function')updateLabelsButton();liam26SyncModeUI();$('trainFrequency').value=String(s.trainFrequency||12);trainDispatchClock=trainIntervalMs();activeTerrainPreset=s.activeTerrainPreset||'flat';boats=s.boats||[];nextBoatId=s.nextBoatId||Math.max(1,...boats.map(b=>b.id+1));world=new Map(s.world||[]);railSwitches=new Map(s.railSwitches||[]);railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();metroTiles=new Map(s.metroTiles||[]);metroEntrances=new Set(s.metroEntrances||[]);metroLines=s.metroLines||[];metroEdges30=Array.isArray(s.metroEdges30)?new Set(s.metroEdges30.filter(e=>e.split('|').every(k=>metroTiles.has(k)))):metroLegacyEdges30(metroTiles,metroLines);metroPick30=null;metroVisible=!!s.metroVisible;nextMetroId=s.nextMetroId||1;labelsVisible=s.labelsVisible!==false;updateLabelsButton();setMetroView(metroVisible);plots=new Map(s.plots||[]);gateState=new Map();carPhase=new Map();resetTrips33();lastCarTime=0;elev=new Map(s.elev||[]);leveled27=new Set(s.leveled27||[]);overpasses=new Map(s.overpasses||[]);roadUpgrades=new Map(s.roadUpgrades||[]);upgradeLevels=new Map(s.upgradeLevels||[]);construction31=construction31Restore(s.construction31);names=new Map(s.names||[]);metroNames29=new Map(s.metroNames29||[...metroTiles].filter(([k,t])=>t==='station'&&names.has(k)).map(([k])=>[k,names.get(k)]));metroLabels29=s.metroLabels29!==false;metroAuto29=s.metroAuto29!==false;metroBlocked29=new Set(Array.isArray(s.metroBlocked29)?s.metroBlocked29:[]);metroAutoRevision29=trackRevision;metroCancelEdit29();$('metroAuto29').checked=metroAuto29;updateLabelsButton();for(const [k,t] of world)if(SURFACE_NAMES29[t])surfaceName29(k,t);stationTrackTiles=new Set(s.stationTrackTiles||[key(497,501),key(541,501)]);groundCrossings=new Set(s.groundCrossings||[]);buildingFronts=new Map((s.buildingFronts||[]).filter(([k,v])=>world.has(k)&&[1,2,3].includes(v)));money=s.money;lastBuild=s.lastBuild||{x:500,z:500};tx=s.tx;tz=s.tz;distance=s.distance;yaw=s.yaw;pitch=s.pitch;syncFlights28(s.flights28);ride27=null;rideRefresh27=-Infinity;trainList=(s.vehicles||[]).map(t=>({...t,railCurrentSpeed:Number.isFinite(t.railCurrentSpeed)?t.railCurrentSpeed:0,railSignal:t.railSignal||'verde',origin:(t.origin||'').replace('|',','),destination:(t.destination||'').replace('|',','),at:(t.at||'').replace('|',','),status:t.status||'parked',model:t.model||t.type}));nextTrainId=s.nextTrainId||Math.max(1,...trainList.map(t=>t.id+1));incidents=s.incidents||[];damagedSites=s.damagedSites||[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0,...(s.rescue21Stats||{})};railSafetyEvents=s.railSafetyEvents||0;railStopSignals=s.railStopSignals||0;railHoldSeconds=s.railHoldSeconds||0;nextIncidentId=incidents.reduce((n,a)=>Math.max(n,Number(a.id)+1||1),s.nextIncidentId||1);rescueRetryMs=0;accidentClock=s.accidentClock||0;for(const t of trainList){if(t.status==='crashed'&&!incidents.some(a=>a.trainIds?.includes(t.id))){const p=headPoint(t);incidentAt(p.x,p.z,'train',[t.id],`Tren #${t.id} siniestrado`);}}refreshIncidents();for(const tr of trainList){
   if(tr.status==='parked'&&tr.autoService!==false&&tr.at!==DEPOT_STATION){tr.status='terminalWait';tr.terminalWait=2500;}
   if(!Array.isArray(tr.intermediateStops)){
     initializeTrainStops(tr);
@@ -13020,7 +13145,7 @@ function reset(mode="town",budget="normal",terrainPreset='flat'){
  mapPinchGesture=null;mapPinchConsumed=false;setFootprintPreview(null);
  syncMoveAndOrbitButtons();
  canvas.style.cursor='grab';
- trainDispatchClock=trainIntervalMs();labelsVisible=mode!=='railplay';if(typeof updateLabelsButton==='function')updateLabelsButton();boats=[];nextBoatId=1;activeTerrainPreset=terrainPreset;metroTiles=new Map();metroEdges30=new Set();metroPick30=null;metroEntrances=new Set();metroNames29=new Map();metroLabels29=true;metroAuto29=true;metroBlocked29=new Set();metroAutoRevision29=-1;metroCancelEdit29();$('metroAuto29').checked=true;metroLines=[];metroVisible=false;setMetroView(false);nextMetroId=1;metroCancelEdit29();metro24ScanAt=-1e9;metro24LastPanelAt=-1e9;incidents=[];nextIncidentId=1;accidentClock=0;damagedSites=[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0};railSafetyEvents=0;railStopSignals=0;railHoldSeconds=0;operations=DEFAULT_OPERATIONS();road22ClearCaches();railSwitches=new Map();railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();traffic.computedAt=-1e8;departureWindowReported=false;trafficClock=0;world=new Map();buildingFronts=new Map();plots=new Map();elev=new Map();leveled27=new Set();overpasses=new Map();stationTrackTiles=new Set();groundCrossings=new Set();roadUpgrades=new Map();upgradeLevels=new Map();construction31=new Map();names=new Map();money=liam26RailFree?1000000000:budget==='creative'?1000000000:budget==='hard'?4000:12000;rideCount=0;government=DEFAULT_GOVERNMENT();fiscalElapsed=0;cityLife=DEFAULT_CITY_LIFE();neighborhoodOccupancy=new Map();passengerQueues=new Map();passengerEvents=[];passengerClock=0;passengerDemandCache.clear();passengerDemandCacheAt=-100000;passengerTerminalCache=null;passengerTerminalCacheTime=-100000;$('governorName').value='';$('mayorName').value='';trainList=[];busLines=[];nextBusId=1;selectedBusId=null;showTransitLines=false;manualDrive=null;trainCameraFollow=true;pendingManualTrainId=null;demolitionFX=[];crashFlash=0;crashFlashAt=null;gateState=new Map();carPhase=new Map();road22ClearCaches();lastCarTime=0;nextTrainId=1;selectedFleetId=null;tx=493;tz=501;distance=27;yaw=.78;pitch=.72;lastBuild={x:497,z:501};undo=[];if(mode!=='empty')seed();refreshIncidents();
+ trainDispatchClock=trainIntervalMs();labelsVisible=mode!=='railplay';if(typeof updateLabelsButton==='function')updateLabelsButton();boats=[];nextBoatId=1;activeTerrainPreset=terrainPreset;metroTiles=new Map();metroEdges30=new Set();metroPick30=null;metroEntrances=new Set();metroNames29=new Map();metroLabels29=true;metroAuto29=true;metroBlocked29=new Set();metroAutoRevision29=-1;metroCancelEdit29();$('metroAuto29').checked=true;metroLines=[];metroVisible=false;setMetroView(false);nextMetroId=1;metroCancelEdit29();metro24ScanAt=-1e9;metro24LastPanelAt=-1e9;incidents=[];nextIncidentId=1;accidentClock=0;damagedSites=[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0};railSafetyEvents=0;railStopSignals=0;railHoldSeconds=0;operations=DEFAULT_OPERATIONS();road22ClearCaches();railSwitches=new Map();railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();traffic.computedAt=-1e8;departureWindowReported=false;trafficClock=0;world=new Map();buildingFronts=new Map();plots=new Map();elev=new Map();leveled27=new Set();overpasses=new Map();stationTrackTiles=new Set();groundCrossings=new Set();roadUpgrades=new Map();upgradeLevels=new Map();construction31=new Map();names=new Map();money=liam26RailFree?1000000000:budget==='creative'?1000000000:budget==='hard'?4000:12000;rideCount=0;government=DEFAULT_GOVERNMENT();fiscalElapsed=0;cityLife=DEFAULT_CITY_LIFE();neighborhoodOccupancy=new Map();passengerQueues=new Map();passengerEvents=[];passengerClock=0;passengerDemandCache.clear();passengerDemandCacheAt=-100000;passengerTerminalCache=null;passengerTerminalCacheTime=-100000;$('governorName').value='';$('mayorName').value='';trainList=[];busLines=[];nextBusId=1;selectedBusId=null;showTransitLines=false;manualDrive=null;trainCameraFollow=true;pendingManualTrainId=null;demolitionFX=[];crashFlash=0;crashFlashAt=null;gateState=new Map();carPhase=new Map();resetTrips33();lastCarTime=0;nextTrainId=1;selectedFleetId=null;tx=493;tz=501;distance=27;yaw=.78;pitch=.72;lastBuild={x:497,z:501};undo=[];if(mode!=='empty')seed();refreshIncidents();
   applyTerrainPreset(terrainPreset,mode);
   if(mode==='rail'){
     // El escenario ferroviario conserva sólo las vías, estaciones, depósito y nombres ferroviarios.
@@ -13737,6 +13862,11 @@ if(new URLSearchParams(location.search).has('liam_qa')||window.__LIAM_TEST_MODE_
   grade27:(x,z)=>{
    const vertices=[];mountainMesh(vertices,x,z,gradedCorner27);
    return {leveled:leveled27.has(key(x,z)),base:tileHeight(x,z),vertices:vertices.filter((_,i)=>i%6===1)};
+  },
+  construction33:dt=>construction31Tick(dt),
+  height33:type=>{
+   const mesh=[];drawPlotBuilding(mesh,type,605,0,600);let top=0;
+   for(let i=1;i<mesh.length;i+=6)top=Math.max(top,mesh[i]);return top;
   },
   hour28:(hour,style)=>{
    lightPreset='auto';sim=((Math.round(hour*60)-GAME_START_MINUTE+GAME_DAY_MINUTES)%GAME_DAY_MINUTES)*GAME_MINUTE_MS;

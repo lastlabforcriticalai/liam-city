@@ -1,5 +1,13 @@
 # Pendientes y límites
 
+## RC33
+
+- El nuevo nombre se aplica en la ciudad abierta y se intenta crear un respaldo de recuperación. Para actualizar el espacio de guardado elegido, guardá la ciudad. Almacenamiento y respaldos dependen de los permisos del navegador.
+- En un plano con alta densidad de estaciones, acercá el zoom para leer nombres largos. Se conservan los nombres completos en el panel de líneas.
+- Falta validar la actualización sobre una tablet física con una partida extensa.
+
+## Otras comprobaciones
+
 Quedan pendientes las comprobaciones siguientes.
 
 - Los vehículos respetan los recorridos de su red. Los autos admiten giros en calles conectadas. Las autobombas se seleccionan por separado y comparten el control del convoy. Falta el manejo independiente de cada camión durante un operativo.

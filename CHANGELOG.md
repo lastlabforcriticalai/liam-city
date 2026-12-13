@@ -1,5 +1,13 @@
 # Historial
 
+## RC33 · Edificios, circulación y estaciones
+
+- Integra las construcciones de RC31 y los viajes urbanos de RC32.1 sobre la red de subte de RC30.
+- Guardar nombre, Cancelar, Intro y Escape funcionan sin enviar un formulario. Se actualizan plano, listas y respaldo de recuperación. Las etiquetas se apartan de las entradas y de otras estaciones cuando hay espacio.
+- La primera salida de auto queda disponible al abrir una ciudad con viajes posibles, incluso en pausa. En conducción manual, el auto espera al final del trayecto para poder invertir la marcha o volver a automático.
+- Los trayectos se reconstruyen al cambiar de ciudad. Se conservan las partidas, los espacios locales y el mecanismo de actualización sin conexión.
+- Se verifican las líneas automáticas en los dos motores de dibujo. Se agregan pruebas de nombres, recorridos paralelos, edición de líneas, alturas y obras.
+
 ## RC30 — Candidata: topología y líneas de subte
 
 - Los túneles conservan conexiones explícitas; las vías paralelas no se unen automáticamente por proximidad.

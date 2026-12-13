@@ -1,5 +1,15 @@
 # Verificación de Liam City
 
+## RC33 · Integración
+
+El paquete `1.0.0-rc.33` se prepara con `npm run release -- 1.0.0-rc.33` y se comprueba con `npm run check`. La batería de navegador corre con `npm test`.
+
+- Chromium en Linux, cuatro modalidades y cinco tamaños de pantalla. Se probaron la apertura sin conexión, el rechazo de una actualización incompleta y la activación de una completa.
+- Se reprodujo el fallo de RC32.1 en un visor que permite ejecutar scripts y bloquea los formularios. En esas mismas condiciones, RC33 aplicó el nuevo nombre, descartó la siguiente edición y recuperó el nombre original de esa prueba después de guardar y cargar.
+- `tests/integration33.cjs` prueba dos vías paralelas de trece casillas, dos servicios activos, cinco estaciones, escritura, cancelación y lectura de nombres, y el cambio de extremos de una línea con una parada intermedia. También mide los modelos de las torres y verifica que una obra sobrevive a una recarga y se completa.
+- Prueba local de migración con los recursos de la rama principal en `faeca40` y un perfil descartable. La ciudad de prueba conservó las 532 casillas, los nueve trenes de superficie, el subte de nueve casillas y el nombre del espacio. Después de actualizar se cambió una estación, se guardó la ciudad y se reabrió sin conexión.
+- Las vistas de tablet y teléfono se emularon en navegador. El ensayo local no cubre dispositivos físicos.
+
 ## RC28 · Iluminación, conducción y transporte
 
 La [compilación de RC28](https://github.com/lastlabforcriticalai/liam-city/commit/12c56866afa48b73f6d45df33b18f80e2c041db4) superó **168 de 168 casos** en la [rama de revisión](https://github.com/lastlabforcriticalai/liam-city/actions/runs/49110882242). El [informe de pruebas](qa/rc28-summary.json) separa estos casos de los ensayos adicionales de Chromium local.

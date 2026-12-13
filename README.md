@@ -1,6 +1,6 @@
 # Liam City
 
-Simulación ferroviaria y urbana de **LAST Lab**. En RC30 podés conducir con un toque en el mapa, crear servicios urbanos con dos paradas y hacer volar aviones. El alumbrado sigue el reloj de la ciudad.
+Simulación ferroviaria y urbana de **LAST Lab**. En RC33 podés conducir con un toque en el mapa, crear servicios urbanos con dos paradas y hacer volar aviones. El alumbrado sigue el reloj de la ciudad.
 
 **[▶ Abrir Liam City](https://lastlabforcriticalai.github.io/liam-city/)** · [Pruebas y capturas](docs/QA.md)
 
@@ -75,6 +75,8 @@ En **Terreno**, elegí **Elevar terreno** o **Bajar terreno**. El selector **Sup
 
 ## Edificios y esculturas
 
+Las ampliaciones avanzan durante varios días del juego. Las grúas señalan las obras en curso y la pausa detiene su avance. Guardar la ciudad conserva el tiempo pendiente. La escala vertical de las torres usa una unidad cada 20 metros.
+
 La fachada de cada edificio nuevo mira hacia la calle que ya bordea su parcela. En una esquina se elige el lado con mayor frente a la calle. Al construir una casa primero, conserva su orientación inicial aunque después se agreguen calles.
 
 Para construir las esculturas, abrí **Terreno** en la barra inferior. En Diorama, acercá la cámara para ver los detalles. Si el navegador usa el motor de respaldo 2D, el mapa muestra miniaturas de las mismas esculturas. [Capturas y pruebas de RC24](docs/QA.md) · [Modelos y créditos](docs/SCULPTURES.md).
@@ -96,7 +98,9 @@ Abrí **Vista subte** o entrá desde **Vías → Vías de subte con túnel**. En
 
 El plano muestra las líneas en colores y los trenes en movimiento. Tocá **Nombre** y luego el círculo de una estación para renombrarla; en superficie usá **Etiquetar**. Los nombres del subsuelo y la superficie se guardan por separado. Si el reloj está en pausa, tocá **Reanudar**. Pulsá **×** para volver a la superficie. Para quitar un tramo sin demoler la calle, usá **Inspeccionar** y después **Menú → Subterráneos → Retirar túnel marcado**.
 
-### Vías paralelas y líneas (RC30)
+En el editor, **Guardar nombre** o **Intro** actualiza el plano y las listas. **Cancelar** o **Escape** descarta la edición. Para conservar el cambio en la partida elegida, guardá la ciudad desde el menú.
+
+### Vías paralelas y líneas
 
 - Arrastrá desde una vía existente para conectarla con un tramo nuevo. Los trazados paralelos son independientes. Para unir o separar dos casillas contiguas, usá **Desvío**, tocá ambas y confirmá.
 - **Línea en mapa**: tocá la estación de origen y la de destino, revisá el recorrido resaltado y confirmá. Para modificar una línea existente, abrí **Líneas → Editar línea → Elegir extremos en mapa**. También se mantienen los selectores manuales.

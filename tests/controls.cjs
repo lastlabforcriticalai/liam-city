@@ -93,6 +93,7 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   });
  }
  if(process.env.RUN_SCOPE!=='desktop'){
+  await require('./integration33.cjs')({scene,browserName,output});
   await require('./dispatch28.cjs')({scene,fixture,pick,browserName,output});
   await require('./dispatch27.cjs')({scene,fixture,pick,browserName,output});
   await mouse26.construction({scene,fixture,pick,browserName,output});
