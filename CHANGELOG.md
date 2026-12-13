@@ -1,5 +1,12 @@
 # Historial
 
+## RC29 — Candidata de subte y etiquetas
+
+- Nombres iniciales únicos, editor directo y separación entre subsuelo y superficie.
+- Líneas automáticas por corredor, extensión y edición manual de destinos, color y formaciones.
+- Bocas de subte en veredas de edificios sin demoler las parcelas.
+- Migración compatible con partidas anteriores; validación de navegador pendiente.
+
 ## 1.0.0-rc.28
 
 - El ciclo del reloj enciende ventanas, luminarias, ópticas, luces de posición, señalización y balizas. Las señales mantienen su color. El mapa de respaldo usa iluminación simplificada.

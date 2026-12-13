@@ -90,11 +90,11 @@ Abrí **Vista subte** o entrá desde **Vías → Vías de subte con túnel**. En
 | Paso | Qué hacer | Costo en el juego |
 | --- | --- | --- |
 | 1 Vías | Arrastrá sobre el plano. Podés pasar por debajo de una calle. Cada tramo incluye el túnel. | $34 por casilla |
-| 2 Estación | Colocá dos estaciones sobre el trayecto. El recorrido tiene que ocupar al menos tres casillas. | $260 por estación |
-| 3 Entrada | Para cada estación, tocá una casilla dorada libre junto a una calle. Así los pasajeros llegan al andén. | $90 por entrada |
-| 4 Línea | Elegí el origen y el destino, y tocá **Crear línea de subte**. | Sin cargo adicional |
+| 2 Estación | Colocá dos estaciones sobre el trayecto; reciben un nombre automático editable. El recorrido tiene que ocupar al menos tres casillas. | $260 por estación |
+| 3 Entrada | Para cada estación, tocá una casilla dorada junto a una calle, incluso en el borde de la parcela de un edificio. Así los pasajeros llegan al andén. | $90 por entrada |
+| 4 Línea | La línea se crea automáticamente cuando hay dos estaciones accesibles y conectadas. Podés desactivar la automatización, crear una línea manual o editar una existente (nombre, color, extremos y cantidad de trenes). | Sin cargo adicional |
 
-El plano muestra la línea en color y los trenes en movimiento. Si el reloj está en pausa, tocá **Reanudar**. Pulsá **×** para volver a la superficie. Para quitar un tramo sin demoler la calle, usá **Inspeccionar** y después **Menú → Subterráneos → Retirar túnel marcado**.
+El plano muestra las líneas en colores y los trenes en movimiento. Tocá **Nombre** y luego el círculo de una estación para renombrarla; en superficie usá **Etiquetar**. Los nombres del subsuelo y la superficie se guardan por separado. Si el reloj está en pausa, tocá **Reanudar**. Pulsá **×** para volver a la superficie. Para quitar un tramo sin demoler la calle, usá **Inspeccionar** y después **Menú → Subterráneos → Retirar túnel marcado**.
 
 ## Bomberos
 
