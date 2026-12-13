@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const version = '1.0.0-rc.29';
+  const version = '1.0.0-rc.30';
   const panel = document.createElement('div');
   panel.className = 'pwa-tools';
   panel.innerHTML = '<span id="pwaStatus" role="status">Preparando juego sin conexión…</span>' +

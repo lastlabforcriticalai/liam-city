@@ -1,5 +1,15 @@
 # Historial
 
+## RC30 — Candidata: topología y líneas de subte
+
+- Los túneles conservan conexiones explícitas; las vías paralelas no se unen automáticamente por proximidad.
+- Herramienta Desvío para conectar o separar dos casillas contiguas.
+- Búsqueda de itinerarios alternativos evitando tramos de otras líneas; extensión automática de corredores y andenes laterales.
+- Selección de extremos directamente en el mapa, vista previa, confirmación y diagnóstico de estaciones sin servicio.
+- Combinación entre líneas en estaciones compartidas con colas de pasajeros agregadas.
+- Migración de partidas anteriores: se infieren conexiones, conservando recorridos guardados; los enlaces ambiguos pueden corregirse con Desvío.
+- Comprobaciones de lógica y sintaxis realizadas; validación completa de navegador pendiente.
+
 ## RC29 — Candidata de subte y etiquetas
 
 - Nombres iniciales únicos, editor directo y separación entre subsuelo y superficie.

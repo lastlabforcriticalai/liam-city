@@ -1,6 +1,6 @@
 # Liam City
 
-Simulación ferroviaria y urbana de **LAST Lab**. En RC28 podés conducir con un toque en el mapa, crear servicios urbanos con dos paradas y hacer volar aviones. El alumbrado sigue el reloj de la ciudad.
+Simulación ferroviaria y urbana de **LAST Lab**. En RC30 podés conducir con un toque en el mapa, crear servicios urbanos con dos paradas y hacer volar aviones. El alumbrado sigue el reloj de la ciudad.
 
 **[▶ Abrir Liam City](https://lastlabforcriticalai.github.io/liam-city/)** · [Pruebas y capturas](docs/QA.md)
 
@@ -95,6 +95,13 @@ Abrí **Vista subte** o entrá desde **Vías → Vías de subte con túnel**. En
 | 4 Línea | La línea se crea automáticamente cuando hay dos estaciones accesibles y conectadas. Podés desactivar la automatización, crear una línea manual o editar una existente (nombre, color, extremos y cantidad de trenes). | Sin cargo adicional |
 
 El plano muestra las líneas en colores y los trenes en movimiento. Tocá **Nombre** y luego el círculo de una estación para renombrarla; en superficie usá **Etiquetar**. Los nombres del subsuelo y la superficie se guardan por separado. Si el reloj está en pausa, tocá **Reanudar**. Pulsá **×** para volver a la superficie. Para quitar un tramo sin demoler la calle, usá **Inspeccionar** y después **Menú → Subterráneos → Retirar túnel marcado**.
+
+### Vías paralelas y líneas (RC30)
+
+- Arrastrá desde una vía existente para conectarla con un tramo nuevo. Los trazados paralelos son independientes. Para unir o separar dos casillas contiguas, usá **Desvío**, tocá ambas y confirmá.
+- **Línea en mapa**: tocá la estación de origen y la de destino, revisá el recorrido resaltado y confirmá. Para modificar una línea existente, abrí **Líneas → Editar línea → Elegir extremos en mapa**. También se mantienen los selectores manuales.
+- Los recorridos automáticos pueden ampliarse, respetando las líneas manuales. Las estaciones con combinación tienen un anillo blanco; las accesibles sin servicio, uno dorado. El panel de líneas informa los motivos.
+- Las partidas anteriores migran conservando las rutas guardadas. Si una unión heredada no era intencional, usá Desvío para quitarla. Exportá una copia de la ciudad antes de actualizar.
 
 ## Bomberos
 
