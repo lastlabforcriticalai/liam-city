@@ -1669,7 +1669,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 <div class="formgrid" style="margin-top:9px"><label>Estación de origen<select id="metroFrom"></select></label><label>Estación de destino<select id="metroTo"></select></label><label>Nombre de línea<input id="metroLineName" value="Línea B" maxlength="40"></label><label>Trenes por línea<input id="metroCount" type="number" min="1" max="4" value="2"></label></div>
 <div class="row" style="margin-top:9px"><button class="btn active" id="metroCreate">＋ Crear línea de subte</button><button class="btn active" id="metroMap">🚇 Ver red de subtes</button><button class="btn" id="metroHide">Ocultar subtes</button><button class="btn" id="metro24Check">🔍 Comprobar conexiones</button><button class="btn" id="metro24RemoveTile">🧹 Retirar túnel marcado</button></div>
 <div id="metroList" class="call" style="margin-top:8px">Todavía no hay líneas subterráneas.</div>
-<div class="small" id="metro24Note" style="margin-top:7px">Cada tramo de vías incluye el túnel. Colocá dos estaciones en ese recorrido. Para cada una, elegí una casilla dorada junto a la calle para construir su entrada. Después elegí los destinos y creá la línea. Las estaciones intermedias con entrada también reciben pasajeros.</div>
+<div class="small" id="metro24Note" style="margin-top:7px">Cada tramo de vías incluye el túnel. Colocá dos estaciones en ese recorrido. Para cada una, elegí una casilla dorada junto a la calle o la vereda de un edificio para construir su entrada. Después elegí los destinos y creá la línea. Las estaciones intermedias con entrada también reciben pasajeros.</div>
 <div class="small" style="margin-top:7px">Para quitar un tramo bajo tierra, marcalo con Inspeccionar y usá «Retirar túnel marcado». El servicio se reanuda al reparar la conexión.</div></div>
 <div class="panel" id="special24Panel"><div class="section" style="margin-top:0">🚝 🚄 Monorriel y alta velocidad · servicios propios</div>
 <div class="small">Construí vías y al menos dos estaciones compatibles. Las dos redes son independientes del ferrocarril convencional. Podés despachar directamente desde una estación del sistema elegido, sin pasar por el depósito de Puerto Azul.</div>
@@ -3265,9 +3265,16 @@ function metroHasNeighbor(kk){
  return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>metroTiles.has(key(x+dx,z+dz)));
 }
 function isSubwayTool(t){return ['metroRail','metroStation','metroEntrance'].includes(t);}
+function metroSidewalk29(x,z){
+ const k=key(x,z),t=read(x,z),owner=plotOwner(x,z),base=owner?world.get(owner):t;
+ if(!base||!by[base]||INFRASTRUCTURE_TYPES.has(base)||['water','beach','plot','airfield','airport','yard'].includes(base)||accessibleRoadCell(x,z))return null;
+ const origin=owner?parse(owner):[x,z], [w,h]=footprintAt(base);
+ for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(accessibleRoadCell(x+dx,z+dz)&&((dx===1&&x===origin[0]+w-1)||(dx===-1&&x===origin[0])||(dz===1&&z===origin[1]+h-1)||(dz===-1&&z===origin[1])))return {dx,dz};
+ return null;
+}
+function metroEntranceRect29(x,z){const side=metroSidewalk29(x,z);if(!side)return [0,0,1,1];return side.dx?[side.dx>0?.76:0,.08,.24,.84]:[.08,side.dz>0?.76:0,.84,.24];}
 function validMetroEntrance(x,z){
- return valid(x,z)&&!read(x,z)&&!overlayAt(x,z)&&!plots.has(key(x,z))&&
-  !metroEntrances.has(key(x,z))&&metroEntranceHasRoad(x,z)&&hasMetroPlatformNear(x,z);
+ return valid(x,z)&&!metroEntrances.has(key(x,z))&&metroEntranceHasRoad(x,z)&&hasMetroPlatformNear(x,z)&&((!read(x,z)&&!overlayAt(x,z)&&!plots.has(key(x,z)))||!!metroSidewalk29(x,z));
 }
 function updateMetroGuide(){
  const bar=$('subwayTools');if(!bar||!metroVisible)return;
@@ -5026,7 +5033,7 @@ if(!valid(x,z)){if(!silent)buildExplanation('La parcela está fuera del mapa. El
  if(t==='metroRail'||t==='metroStation'||t==='metroEntrance'){
   if(t==='metroEntrance'){
     if(metroEntrances.has(kk))return false;
-    if(old || overlayAt(x,z) || plots.has(kk))return !silent?(buildExplanation('🚇 La boca necesita una casilla de superficie libre; puede estar al lado de la calle, pero no encima de un edificio o calzada.'),false):false;
+    if((old||overlayAt(x,z)||plots.has(kk))&&!metroSidewalk29(x,z))return !silent?(buildExplanation('🚇 Elegí una vereda de edificio junto a la calle o una casilla libre. No se puede ocupar la calzada ni el interior de una parcela.'),false):false;
     if(!metroEntranceHasRoad(x,z))return !silent?(buildExplanation('🚧 La boca del subte necesita tocar una calle en alguno de sus cuatro lados.'),false):false;
     if(!hasMetroPlatformNear(x,z))return !silent?(buildExplanation('🚧 Construí primero un andén de subte debajo de esta casilla o en una de las cuatro casillas vecinas.'),false):false;
     if(money<by[t].price)return !silent?(buildExplanation('Fondos insuficientes para la boca de subte.'),false):false;
@@ -9799,12 +9806,12 @@ function trainMeshes(){trainHitBegin();let arr=[];marine25DrawRoutes3D(arr);
   }
  }
  // Bocas de acceso: hueco oscuro, peldaños descendentes y pasamanos visibles aun con el plano oculto.
- for(const kk of metroEntrances){const [x,z]=parse(kk);if(Math.abs(x-tx)>48||Math.abs(z-tz)>48)continue;const yy=tileHeight(x,z);
- cube(arr,x+.14,yy+.025,z+.14,.72,.055,.72,'#c8cbca');
- cube(arr,x+.23,yy+.07,z+.19,.54,.012,.62,'#293947');
- for(let i=0;i<7;i++){const inset=i*.055;cube(arr,x+.265,yy+.071-i*.007,z+.225+inset,.46,.018,.055,'#adb6bb');}
- for(const xx of [x+.22,x+.76]){cube(arr,xx,yy+.07,z+.15,.025,.41,.025,'#6a818a');cube(arr,xx,yy+.07,z+.78,.025,.41,.025,'#6a818a');cube(arr,xx,yy+.47,z+.15,.025,.035,.66,'#b9cdd2');}
- cube(arr,x+.29,yy+.12,z+.80,.42,.43,.055,'#346d91');cube(arr,x+.36,yy+.22,z+.856,.27,.21,.025,'!#e8eff1');
+ for(const kk of metroEntrances){const [x,z]=parse(kk);if(Math.abs(x-tx)>48||Math.abs(z-tz)>48)continue;const yy=tileHeight(x,z);const [ox,oz,sx,sz]=metroEntranceRect29(x,z);const ec=(a,xx,yy,zz,w,h,d,c)=>cube(a,x+ox+(xx-x)*sx,yy,z+oz+(zz-z)*sz,w*sx,h,d*sz,c);
+ ec(arr,x+.14,yy+.025,z+.14,.72,.055,.72,'#c8cbca');
+ ec(arr,x+.23,yy+.07,z+.19,.54,.012,.62,'#293947');
+ for(let i=0;i<7;i++){const inset=i*.055;ec(arr,x+.265,yy+.071-i*.007,z+.225+inset,.46,.018,.055,'#adb6bb');}
+ for(const xx of [x+.22,x+.76]){ec(arr,xx,yy+.07,z+.15,.025,.41,.025,'#6a818a');ec(arr,xx,yy+.07,z+.78,.025,.41,.025,'#6a818a');ec(arr,xx,yy+.47,z+.15,.025,.035,.66,'#b9cdd2');}
+ ec(arr,x+.29,yy+.12,z+.80,.42,.43,.055,'#346d91');ec(arr,x+.36,yy+.22,z+.856,.27,.21,.025,'!#e8eff1');
  }
  drawCrashDebrisMeshes(arr);
  drawRailSignalLamps(arr);
@@ -11858,12 +11865,12 @@ function render2D(){
  // Actual train formations from the original simulation, with every car separately shown.
  for(const tr of trainList){for(let idx=tr.cars;idx>=0;idx--){const p=carPoint(tr,idx);if(!p||p.x<minX-2||p.x>maxX+2||p.z<minZ-2||p.z>maxZ+2)continue;const q=tr.status==='crashed'?derailedCarPose(tr,idx):p;recordTrainHit(tr,q,idx,sc);const v=at(q.x,q.z);const a=q.angle||0;c.save();c.translate(v.x,v.y);c.rotate(a);const bodyW=tr.type==='doubledecker'?sc*1.10:sc*1.12, bodyH=tr.type==='doubledecker'?sc*.20:sc*.18; c.fillStyle=tr.status==='crashed'?'#4c4441':tr.type==='roca_toshiba'?'#e0ded7':tr.type==='roca_csr'?'#e3ecef':tr.type==='doubledecker'?'#c7d7e7':'#d9e8ed';c.fillRect(-bodyW/2,-bodyH/2,bodyW,bodyH);c.fillStyle='#30383f';c.fillRect(-bodyW/2,-bodyH/2-sc*.01,sc*.05,bodyH+sc*.02);c.fillRect(bodyW/2-sc*.05,-bodyH/2-sc*.01,sc*.05,bodyH+sc*.02);c.fillStyle=tr.status==='crashed'?'#8d3831':'#287da5';c.fillRect(-bodyW*.43,-bodyH*.16,bodyW*.86,sc*.045);if(tr.type==='doubledecker')c.fillRect(-bodyW*.43,bodyH*.02,bodyW*.86,sc*.038);c.fillStyle='#49687c';const wn=tr.type==='doubledecker'?4:5;for(let i=0;i<wn;i++){const ww=sc*.10,off=(-((wn-1)/2)+i)*sc*.22;c.fillRect(off-ww/2,-bodyH*.38,ww,sc*.042);if(tr.type==='doubledecker')c.fillRect(off-ww/2,bodyH*.03,ww,sc*.038);}for(const wx of [-bodyW*.32,bodyW*.32]){c.fillStyle='#2f536a';c.fillRect(wx-sc*.013,-bodyH*.48,sc*.026,bodyH*.96);}if(doorOpenAmount(tr,'rail')>.15){const op=doorOpenAmount(tr,'rail');c.fillStyle='#1a333f';c.fillRect(sc*.10,-bodyH*.46,sc*.17,bodyH*.92);c.fillStyle='#d2e9ec';for(const side of [-1,1])c.fillRect(sc*(.19+side*(.045+.042*op)), -bodyH*.42,sc*.065,bodyH*.84);}if(tr.status==='crashed'){c.fillStyle='#ed5e23';c.beginPath();c.arc(0,0,sc*.17,0,Math.PI*2);c.fill()}c.restore();}}
  // Bocas de subte visibles siempre, incluso con el plano subterráneo desactivado.
- for(const kk of metroEntrances){const [ex,ez]=parse(kk);if(ex<minX||ex>maxX||ez<minZ||ez>maxZ)continue;const ep=at(ex,ez);
+ for(const kk of metroEntrances){const [ex,ez]=parse(kk);if(ex<minX||ex>maxX||ez<minZ||ez>maxZ)continue;const ep=at(ex,ez),[ox,oz,sx,sz]=metroEntranceRect29(ex,ez);c.save();c.translate(ep.x+sc*ox,ep.y+sc*oz);c.scale(sx,sz);c.translate(-ep.x,-ep.y);
   c.fillStyle='#c6cbce';c.fillRect(ep.x+sc*.10,ep.y+sc*.09,sc*.80,sc*.82);
   c.fillStyle='#293e4d';c.fillRect(ep.x+sc*.20,ep.y+sc*.16,sc*.60,sc*.68);
   for(let j=0;j<7;j++){c.fillStyle=j%2?'#8da0ab':'#b5c2c7';c.fillRect(ep.x+sc*.25,ep.y+sc*(.22+j*.075),sc*.50,sc*.05);}
   c.strokeStyle='#dde8ee';c.lineWidth=Math.max(1,sc*.035);for(const xx of [.18,.82]){c.beginPath();c.moveTo(ep.x+sc*xx,ep.y+sc*.13);c.lineTo(ep.x+sc*xx,ep.y+sc*.85);c.stroke();}
-  c.fillStyle='#316e95';c.fillRect(ep.x+sc*.29,ep.y+sc*.01,sc*.42,sc*.17);c.fillStyle='white';c.textAlign='center';c.font=`bold ${Math.max(8,sc*.13)}px sans-serif`;c.fillText('SUBTE',ep.x+sc*.50,ep.y+sc*.14);
+  c.fillStyle='#316e95';c.fillRect(ep.x+sc*.29,ep.y+sc*.01,sc*.42,sc*.17);c.fillStyle='white';c.textAlign='center';c.font=`bold ${Math.max(8,sc*.13)}px sans-serif`;c.fillText('SUBTE',ep.x+sc*.50,ep.y+sc*.14);c.restore();
  }
  // Visible city traffic follows current population and time of day.
  if(!lastActorsBuild||sim-lastActorsBuild>4000)refreshActorSites();
