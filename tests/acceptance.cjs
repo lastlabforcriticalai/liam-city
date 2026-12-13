@@ -177,6 +177,7 @@ async function run(name,fn){
   try{
    await page.goto(base+'?liam_qa=1');await page.waitForFunction(()=>window.__liamPWA?.getState().ready);
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+   assert(await page.locator('#pwaUpdate').isHidden(),'initial installation offered as an update');
    await page.evaluate(()=>localStorage.setItem('liam-qa-update-sentinel','preserve-me'));
    nextVersion=true;failUpdate=true;
    await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
@@ -184,9 +185,11 @@ async function run(name,fn){
    assert.equal(await page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),false,'broken update became installable');
    failUpdate=false;
    await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
-   await page.waitForFunction(()=>!document.querySelector('#pwaUpdate').hidden);
-   page.once('dialog',d=>d.accept());
+   await page.waitForFunction(()=>window.__liamPWA.getState().waiting&&!document.querySelector('#pwaUpdate').hidden);
+   let accepted=false;
+   page.once('dialog',async d=>{accepted=true;await d.accept();});
    await page.locator('#pwaUpdate').click();
+   assert(accepted,'the update confirmation did not open');
    await page.waitForFunction(v=>window.__liamPWA?.version===v,trialVersion,{timeout:30000});
    await page.waitForFunction(()=>window.__liamPWA?.getState().ready);
    assert.equal(await page.evaluate(()=>localStorage.getItem('liam-qa-update-sentinel')),'preserve-me');

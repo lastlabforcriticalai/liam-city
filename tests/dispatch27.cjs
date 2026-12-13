@@ -6,7 +6,8 @@ module.exports=async function qa27({scene,fixture,pick,browserName,output}){
  const tick=(page,n=0)=>page.evaluate(n=>{const q=window.__liamQA;if(n)q.simulate(n);q.forceDraw();return q.transport27()},n);
  const closeTip=async p=>{if(await p.locator('#liam30TipClose').isVisible())await p.locator('#liam30TipClose').click()};
  const take=async(p,kind)=>{
-  if(!await p.locator('#roadTab27').isVisible())await p.locator('#mobileTrain').click();
+  if(!await p.locator('#roadTab27').isVisible())await p.locator('#mobileTrain').click({timeout:browserName==='webkit'?60000:20000});
+  assert(await p.locator('#roadTab27').isVisible());
   await p.locator('#roadTab27').click();
   const opts=await p.locator('#vehicleList27 option').evaluateAll(all=>all.map(o=>o.value));
   const id=opts.find(id=>id.startsWith(kind+'/'));assert(id,JSON.stringify({kind,opts}));
@@ -59,6 +60,8 @@ module.exports=async function qa27({scene,fixture,pick,browserName,output}){
   await shot(p,'phone');
   await p.locator('#quickTrainDrive').tap();const s=await tick(p,105);
   assert(s.trains[0].owned&&s.trains[0].stage==='running',JSON.stringify(s.trains));
+  const appearance=await p.locator('#hudTrainSelect').evaluate(el=>getComputedStyle(el).appearance);
+  assert.equal(appearance,'none','the closed field must use the contrasting game palette');
   for(const [width,height] of [[390,844],[844,390]]){
    await p.setViewportSize({width,height});
    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));

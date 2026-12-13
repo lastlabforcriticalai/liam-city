@@ -36,7 +36,10 @@
     status.textContent = 'Para instalar y jugar sin conexión, abrí Liam City desde su dirección web HTTPS.';
     return;
   }
-  function showUpdate() {update.hidden = !registration?.waiting;}
+  function showUpdate() {
+    // During the first installation the worker may briefly be "waiting".
+    update.hidden = !registration?.active || registration.waiting?.state !== 'installed';
+  }
   async function confirmOfflineReady() {
     const current = await navigator.serviceWorker.ready;
     const worker = current.active;
@@ -45,7 +48,7 @@
         if (worker.state === 'activated') {worker.removeEventListener('statechange', changed); resolve();}
       });
     });
-    ready = true; refresh();
+    ready = true; refresh(); showUpdate();
   }
   update.addEventListener('click', () => {
     const candidate = registration?.waiting;
@@ -72,6 +75,7 @@
   });
   async function register() {
     try {
+      const returning = !!navigator.serviceWorker.controller;
       registration = await navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'});
       showUpdate();
       registration.addEventListener('updatefound', () => {
@@ -79,7 +83,7 @@
         worker?.addEventListener('statechange', () => {if (worker.state === 'installed') showUpdate();});
       });
       await confirmOfflineReady();
-      if (navigator.onLine) registration.update().catch(() => {});
+      if (returning && navigator.onLine && !registration.waiting && !registration.installing) registration.update().catch(() => {});
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && navigator.onLine) registration.update().catch(() => {});
       });
