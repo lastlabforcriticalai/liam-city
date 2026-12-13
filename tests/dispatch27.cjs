@@ -42,6 +42,40 @@ module.exports=async function qa27({scene,fixture,pick,browserName,output}){
   assert(s.trains[1].owned||s.incidents.some(i=>i.ids.includes(5)),JSON.stringify(s.trains));
   return {icons:13,forcedWithOccupiedTrack:true};
  },{viewport:{width:1024,height:768},hasTouch:true});
+ await scene('dispatch/touch-train-6-phone',async p=>{
+  // Use the depot from the city, with a clear exit so the player can keep driving.
+  const at=await p.evaluate(()=>{
+   const b=window.__liam31Bridge,s=b.exportSource().value,q=window.__liamQA;
+   s.vehicles=s.vehicles.filter(t=>t.id===6);s.vehicles[0].status='depot';
+   b.importPayload(s);document.querySelector('#timeToggle').click();document.querySelector('#autoTrains').checked=false;
+   document.querySelector('#liam30Tip').hidden=false;
+   q.step23SetCamera({tx:495,tz:501.5,distance:19,pitch:1.12,yaw:.3});q.forceDraw();
+   return q.scene23().picks.find(t=>t.id===6&&t.hit===6&&document.elementFromPoint(t.x,t.y)?.id==='scene');
+  });
+  assert(at,'touch the sixth train on the depot track');
+  await p.touchscreen.tap(at.x,at.y);
+  await p.locator('#quickTrainDrive').waitFor({state:'visible'});
+  assert(!await p.locator('#liam30Tip').isVisible());
+  await shot(p,'phone');
+  await p.locator('#quickTrainDrive').tap();const s=await tick(p,105);
+  assert(s.trains[0].owned&&s.trains[0].stage==='running',JSON.stringify(s.trains));
+  for(const [width,height] of [[390,844],[844,390]]){
+   await p.setViewportSize({width,height});
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+   const checks=await p.evaluate(()=>{
+    const rect=id=>document.getElementById(id).getBoundingClientRect(),r=rect('trainDriveHUD'),l=rect('toggleLabels');
+    return {tip:rect('liam30Tip').width>0,labels:r.left<l.right&&r.right>l.left&&r.top<l.bottom&&r.bottom>l.top,
+     available:['hudAccel','hudBrake','hudStop','hudReverse'].every(id=>{
+      const b=rect(id);return b.width>0&&document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.id===id;
+     })};
+   });
+   assert.deepEqual(checks,{tip:false,labels:false,available:true},width+' '+JSON.stringify(checks));
+  }
+  await p.locator('#hudStop').tap();assert.equal((await tick(p,4)).trains[0].speed,0);
+  await p.locator('#hudAccel').tap();assert((await tick(p,4)).trains[0].speed>0);
+  await shot(p,'landscape');
+  return {touch:true,portrait:true,landscape:true,throttle:true};
+ },{viewport:{width:390,height:844},hasTouch:true});
  await scene('dispatch/impact-from-depot-and-reverse-gap',async p=>{
   await closeTip(p);
   await p.evaluate(()=>{

@@ -11,7 +11,7 @@
   const status = panel.querySelector('#pwaStatus');
   const install = panel.querySelector('#pwaInstall');
   const update = panel.querySelector('#pwaUpdate');
-  let prompt = null, registration = null, ready = false, restarting = false;
+  let prompt = null, registration = null, ready = false;
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -48,15 +48,27 @@
     ready = true; refresh();
   }
   update.addEventListener('click', () => {
-    if (!registration?.waiting) return;
+    const candidate = registration?.waiting;
+    if (!candidate || update.disabled) return;
     if (!confirm('La nueva versión está lista. Se reiniciará esta pestaña de Liam City. Guardá o exportá tu ciudad antes de continuar. ¿Actualizar ahora?')) return;
     // This control is on the start screen. Existing game saves remain untouched.
-    restarting = true;
-    registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});
+    // Follow the specific worker we approved. controllerchange can arrive
+    // before activation finishes or the registration reflects its new worker.
+    update.disabled = true;
+    function finish() {
+      if (!['activated', 'redundant'].includes(candidate.state)) return;
+      candidate.removeEventListener('statechange', finish);
+      if (candidate.state === 'activated') { location.reload(); return; }
+      update.disabled = false;
+      showUpdate();
+      status.textContent = buildLabel + ' · La actualización se interrumpió. Tu partida se conserva.';
+    }
+    candidate.addEventListener('statechange', finish);
+    candidate.postMessage({type:'ACTIVATE_UPDATE'});
+    finish();
   });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (restarting) confirmOfflineReady().then(() => location.reload()).catch(() => {});
-    else confirmOfflineReady().catch(() => {});
+    if (!update.disabled) confirmOfflineReady().catch(() => {});
   });
   async function register() {
     try {

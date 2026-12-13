@@ -1313,6 +1313,27 @@ select option:disabled{color:#54696d!important}
 #trainActions button:hover:not(:disabled){filter:brightness(1.28)}
 #trainDriveHUD #vehicleList27,#grade27 select{color:#f1ffff;background:#12333d;border:1px solid #638e92;border-radius:8px}
 #trainDriveHUD #vehicleList27 option,#grade27 option{color:#12333d;background:#f5ffff}
+/* Reserve the bottom area for the active tool, including on first launch. */
+body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:not([hidden])) #liam30Tip{display:none!important}
+#trainDriveHUD[data-driving=false] #mobileTrainMore{display:none!important}
+@media(max-width:490px){
+ body.mobile-hud-open #trainDriveHUD{bottom:calc(113px + env(safe-area-inset-bottom,0px))!important;max-height:min(430px,calc(100dvh - var(--rc13-height,110px) - 205px))!important}
+}
+@media(max-height:485px) and (min-width:550px){
+ body.mobile-hud-open #trainDriveHUD{width:min(54vw,450px)!important;max-width:calc(100vw - 24px)!important;padding:6px 8px!important}
+ #trainDriveHUD .hud-header{border:0;padding:0;position:absolute;top:7px;right:8px}
+ #trainDriveHUD .hud-header b,#trainDriveHUD .hud-header .pill{display:none}
+ #trainDriveHUD #fleetTabs27{margin:0 49px 4px 0;padding:2px}
+ #trainDriveHUD #fleetTabs27 button{min-height:36px}
+ #trainDriveHUD .hud-select-label{display:block;font-size:0!important;margin:0}
+ #trainDriveHUD .hud-select-label select{font-size:12px!important;min-height:34px!important;margin:0}
+ #trainDriveHUD #hudRailSignal,#trainDriveHUD #hudTrain,#trainDriveHUD #rideState27{font-size:10px!important;line-height:1.2!important;min-height:0;margin:3px 0!important}
+ #trainDriveHUD .hud-controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #trainDriveHUD .hud-controls button{min-width:0;min-height:36px!important;padding:4px!important;font-size:11px!important}
+ #trainDriveHUD .hud-controls .hud-full{grid-column:1/-1}
+ #trainDriveHUD :is(#hudRun27,#hudCrash27,#hudContinue,#hudYard,[data-ride=auto],[data-ride=follow]){grid-column:span 2}
+ #trainDriveHUD[data-driving=true] :is(#hudAccel,#hudBrake,#hudStop,#hudReverse){order:-1}
+}
 </style>
 </head><body><div id="startScreen" class="start-screen" role="dialog" aria-modal="true" aria-labelledby="startTitle">
  <div class="start-modal">
@@ -4401,7 +4422,7 @@ function refreshQuick27(t){
  bar.dataset.state=state;
  const note=$('trainState27');note.textContent=why|| (waiting?'Saliendo del playón…':'');note.hidden=!note.textContent;
  for(const b of bar.querySelectorAll('button:not(.close-action)')){
-  b.disabled=!!why;
+  b.disabled=!!why||(['depot','staging','ready'].includes(t.status)&&['brake','stop','reverse'].includes(b.dataset.cmd));
   if(b.id==='quickTrainYard')yardButton(b,t);
   if(b.id==='quickTrainCamera')b.title=trainCameraFollow&&manualDrive?.id===t.id?'Liberar cámara':'Seguir tren';
  }
@@ -9912,7 +9933,7 @@ function positionTrainActions(anchor){
  const bar=$('trainActions'),r=bar.getBoundingClientRect(),view=canvas.getBoundingClientRect(),margin=6;
  const bounds={left:view.left+margin,top:Math.max(view.top,document.querySelector('#rc13Header')?.getBoundingClientRect().bottom||0)+margin,
   right:Math.min(innerWidth,view.right)-margin,bottom:Math.min(innerHeight,view.bottom)-margin};
- const obstacles=['#cityQuickHUD','#rescueBar','#bottomToolDock','#toolDock','#trainDriveHUD','#mini25Wrap','#buildCategoryPanel']
+ const obstacles=['#cityQuickHUD','#rescueBar','#bottomToolDock','#toolDock','#trainDriveHUD','#mini25Wrap','#buildCategoryPanel','#toggleLabels']
   .map(sel=>document.querySelector(sel)?.getBoundingClientRect()).filter(b=>b?.width&&b.height);
  for(const hit of trainHitFrame)if(hit.id===Number(bar.dataset.trainId)){
   const center=hitCenterCSS(hit);
@@ -10360,8 +10381,8 @@ function takeTrainFromCockpit(){
  if(['depot','staging','ready'].includes(t.status)){
    return launch27(t,'manual');
  }
- if(t.progress>=t.route.length-1-.03)t.manualDirection=-1;
  if(!Array.isArray(t.route)||t.route.length<2){msg('🚧 El tren no tiene un recorrido válido.');return false;}
+ if(t.progress>=t.route.length-1-.03)t.manualDirection=-1;
  pendingManualTrainId=null;
  if(manualDrive&&manualDrive.kind==='train'&&manualDrive.id!==t.id)returnToAuto(false);
  selectedFleetId=t.id;
@@ -12471,6 +12492,7 @@ function openMobileTrain(force){
  $('mobileTrain').classList.toggle('mobile-train-open',opening);
  if(opening){switchPanel27(!!ride27);renderFleet();refreshTrainHUD();}
  const hud=$('trainDriveHUD');
+ if(opening)hud.scrollTop=0;
  hud.classList.remove('is-collapsed');
  $('hudCollapse').textContent='⌄';
  $('hudCollapse').setAttribute('aria-expanded','true');
