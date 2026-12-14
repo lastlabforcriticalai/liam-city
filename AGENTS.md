@@ -2,6 +2,7 @@
 
 - Este repositorio es la fuente principal del juego. Usar main como base, no archivos antiguos de conversaciones. El paquete RC22 original está respaldado en backup/rc22-original.
 - Dirección de publicación: https://lastlabforcriticalai.github.io/liam-city/; GitHub Pages usa main y la carpeta raíz. Mantener esa dirección para nuevas versiones.
+- En Work, cada actualización solicitada de Liam City incluye, una vez superadas las pruebas, la publicación en esa dirección y la verificación del juego publicado. Proceder sin pedir otra confirmación, salvo que se indique lo contrario para esa entrega.
 - No modificar otros repositorios de LAST Lab.
 - Conservar las cuatro modalidades: Mini ciudad ferroviaria, Ciudad con desafíos, Ciudad ferroviaria y Ciudad desde cero. Conservar Clásico y Diorama, construcción, conducción, guardado, importación y exportación.
 - Priorizar celular y tablet, controles táctiles, cámara visible y ausencia de superposiciones. El objetivo visual es un diorama ferroviario semirrealista.

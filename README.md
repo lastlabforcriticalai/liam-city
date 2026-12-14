@@ -1,8 +1,14 @@
 # Liam City
 
-Simulación ferroviaria y urbana de **LAST Lab**. En RC34, las calles siguen el relieve y las parcelas se nivelan al construir. Podés conducir con un toque en el mapa, crear servicios urbanos con dos paradas y hacer volar aviones. El alumbrado sigue el reloj de la ciudad.
+Simulación ferroviaria y urbana de **LAST Lab**. En RC35 podés armar playas y organizar salidas desde el puerto. Las calles siguen el relieve y las parcelas se nivelan al construir. Podés conducir con un toque en el mapa, crear servicios urbanos con dos paradas y hacer volar aviones. El alumbrado sigue el reloj de la ciudad.
 
 **[▶ Abrir Liam City](https://lastlabforcriticalai.github.io/liam-city/)** · [Pruebas y capturas](docs/QA.md)
+
+## Playas y puerto
+
+En **Turismo y ocio** elegí **Playa de palmeras** o **Balneario con casetas**. Cada módulo ocupa 4 × 4 casillas y se orienta al agua. Podés combinar ambos sobre arena o terreno libre.
+
+Construí el **Puerto deportivo** en un espacio de 6 × 4 junto al agua. Conectá una calle en cualquiera de sus lados, a tres casillas como máximo y con el paso libre. En **Turismo → Puertos y barcos** elegí una unidad libre por $0 o comprá una. Si elegís el mismo puerto como origen y destino, el barco sale de excursión y regresa. Con dos puertos podés organizar una línea. Para comprar una excursión directamente, elegí una embarcación del catálogo y tocá el puerto. Tocar agua libre mantiene la navegación independiente.
 
 ## Controles
 

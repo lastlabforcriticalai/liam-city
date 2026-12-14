@@ -1,5 +1,14 @@
 # Verificación de Liam City
 
+## RC35 · Costa
+
+[Resultados de las siete pruebas](qa/rc35-summary.json). En Chromium para Linux pasaron los cuatro casos de costa y los tres de terreno de RC34. Se revisaron los errores de consola y de página, las imágenes de las playas y el muelle en 3D y el panel de salidas en la vista de respaldo.
+
+- En el perfil de tablet, una lancha libre se asignó sin cargo, salió del puerto, recuperó su posición al volver a cargar y regresó al origen.
+- En el perfil de teléfono se construyó un balneario sobre arena, se retiró y se deshizo la demolición.
+- Se comprobó la conexión entre dos puertos y el guardado del servicio. En canales con distintas orientaciones se verificó el rumbo y la continuidad del agua para los cinco modelos.
+- La selección se limitó a la costa y el terreno. Para comprobar toda la matriz se mantiene el flujo de pruebas de las ramas de versión.
+
 ## RC34 · Calles y terreno
 
 [Resultados de la verificación local](qa/rc34-summary.json). La batería de Chromium pasó 62 de 62 casos durante el desarrollo, con cuatro modalidades, cinco tamaños de pantalla, mandos, construcción y actualización sin conexión. La última corrección amplió la propagación de las pendientes en desniveles pronunciados. Para esa revisión se repitieron los casos indicados en la tabla.

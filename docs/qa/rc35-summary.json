@@ -1,0 +1,152 @@
+{
+  "version": "1.0.0-rc.35",
+  "browser": "Chromium en Linux",
+  "tests": [
+    {
+      "name": "coast35/beaches-and-existing-boat",
+      "passed": true,
+      "details": {
+        "travel": 539.22,
+        "restored": 539.22,
+        "returned": true,
+        "beaches": [
+          "palmBeach",
+          "lido"
+        ]
+      }
+    },
+    {
+      "name": "coast35/phone-sand-and-undo",
+      "passed": true,
+      "details": {
+        "built": "lido",
+        "cleared": "beach",
+        "undo": "lido"
+      }
+    },
+    {
+      "name": "coast35/ports-and-save",
+      "passed": true,
+      "details": {
+        "scene": {
+          "ports": [
+            {
+              "key": "470,520",
+              "dock": [
+                472,
+                525
+              ],
+              "access": true
+            },
+            {
+              "key": "535,520",
+              "dock": [
+                541,
+                533
+              ],
+              "access": true
+            }
+          ],
+          "routeLength": 96,
+          "queues": [
+            [
+              "470,520",
+              4
+            ],
+            [
+              "535,520",
+              4
+            ]
+          ]
+        },
+        "started": {
+          "ok": true,
+          "boats": [
+            {
+              "id": 1,
+              "path": 96,
+              "onboard": 4
+            }
+          ],
+          "money": 54532
+        },
+        "save": {
+          "before": [
+            [
+              "470,520",
+              4
+            ],
+            [
+              "535,520",
+              8
+            ]
+          ],
+          "after": [
+            [
+              "470,520",
+              4
+            ],
+            [
+              "535,520",
+              8
+            ]
+          ],
+          "amount": 1,
+          "loaded": 1,
+          "hand": true
+        }
+      }
+    },
+    {
+      "name": "coast35/fleet-and-four-shores",
+      "passed": true,
+      "details": [
+        [
+          "boatlaunch",
+          true,
+          true,
+          "Navegando"
+        ],
+        [
+          "boatsail",
+          true,
+          true,
+          "Navegando"
+        ],
+        [
+          "boatcat",
+          true,
+          true,
+          "Navegando"
+        ],
+        [
+          "boatferry",
+          true,
+          true,
+          "Navegando"
+        ],
+        [
+          "boatcruise",
+          true,
+          true,
+          "Navegando"
+        ]
+      ]
+    },
+    {
+      "name": "terrain34/dip-hill-bend-and-crossing",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "terrain34/buildings-runway-and-undo",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "terrain34/phone-brush-and-road",
+      "passed": true,
+      "details": null
+    }
+  ]
+}

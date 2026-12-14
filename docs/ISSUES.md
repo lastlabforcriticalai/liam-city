@@ -1,5 +1,11 @@
 # Pendientes y límites
 
+## RC35
+
+- Los puertos nuevos requieren una franja libre hasta el agua. Los de partidas anteriores conservan la búsqueda de agua a distancia si ya no hay espacio para el muelle.
+- El control del muelle comprueba la separación al zarpar. La navegación en mar abierto no tiene un sistema de control de tráfico entre barcos.
+- La prueba táctil se hizo en un navegador con perfiles emulados. Queda comprobar el rendimiento en una tablet física.
+
 ## RC34
 
 - La pendiente se ve en 3D con WebGL. El plano 2D conserva su proyección vertical. Queda pendiente una comprobación en tablet y teléfono físicos.

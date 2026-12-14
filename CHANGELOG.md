@@ -1,5 +1,11 @@
 # Historial
 
+## RC35 · Costa
+
+- Dos playas combinables, con vegetación, sombrillas, reposeras, casetas, pasarela y puesto de guardavidas. Tanto el puerto como las playas están disponibles desde el nivel 1.
+- El puerto deportivo tiene una terminal, un faro y un muelle orientado al agua. Se puede tender la calle de acceso sobre la arena.
+- El panel de salidas permite asignar barcos propios sin volver a comprarlos. Los barcos del servicio giran con el recorrido en 3D y en el plano.
+
 ## RC34 · Calles en pendiente y parcelas niveladas
 
 - Las calles se unen a la misma altura en los bordes de las casillas. Las curvas, veredas, marcas viales y luminarias siguen el trazado. Los autos y colectivos se inclinan en las subidas y bajadas.
