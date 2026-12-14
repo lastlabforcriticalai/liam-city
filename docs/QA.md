@@ -1,5 +1,20 @@
 # Verificación de Liam City
 
+## RC34 · Calles y terreno
+
+[Resultados de la verificación local](qa/rc34-summary.json). La batería de Chromium pasó 62 de 62 casos durante el desarrollo, con cuatro modalidades, cinco tamaños de pantalla, mandos, construcción y actualización sin conexión. La última corrección amplió la propagación de las pendientes en desniveles pronunciados. Para esa revisión se repitieron los casos indicados en la tabla.
+
+| Motor en Linux | Casos finales | Cobertura |
+| --- | ---: | --- |
+| Chromium con WebGL | 5/5 | Terreno, nivelación por arrastre, puente y cruce ferroviario |
+| WebKit con WebGL | 4/4 | Terreno y nivelación por arrastre |
+| Firefox con Canvas 2D | 3/3 | Datos del terreno, guardado, construcción y controles del plano |
+
+- La prueba de la avenida abrió un mapa previo con una casilla hundida y otra elevada. Conservó los niveles originales y eliminó las dos discontinuidades. En una loma con curvas y cruce ferroviario se comprobaron 138 pares de alturas en los extremos de bordes contiguos. La diferencia máxima fue cero. En otra calle de 41 casillas, la altura aumentó cuatro unidades sin superar 0,22 unidades por casilla entre centros.
+- Se verificaron una vivienda con dos casillas, la restitución del presupuesto y el relieve al deshacer, el rechazo de una obra superpuesta y una pista horizontal de 84 casillas. El perfil de teléfono de 390 × 844 permitió nivelar con un toque y trazar una calle en la ladera.
+- En un perfil de prueba se actualizó la PWA de RC33 a RC34. El espacio 2 conservó 544 casillas, nueve trenes, nueve casillas de subte y su línea. Se cambió el nombre de una estación y se comprobó al reabrir sin red.
+- La batería emplea perfiles de escritorio, teléfono y tablet. Falta comprobar el rendimiento en un dispositivo móvil físico.
+
 ## RC33 · Integración
 
 La [ejecución de GitHub](https://github.com/lastlabforcriticalai/liam-city/actions/runs/49159880499) aprobó **175 de 177 casos**. Los dos restantes superaron los 20 segundos al hacer clic en WebKit. Ambos pasaron con el mismo código y límite en dos repeticiones locales, con WebKit 27.2 sin ventana y con WebKit 27.2 en Xvfb. La ejecución original sigue marcada como fallida. El [registro de pruebas](qa/rc33-summary.json) conserva los resultados por entorno y los detalles de ambas repeticiones.

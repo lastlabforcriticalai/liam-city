@@ -1,5 +1,11 @@
 # Pendientes y límites
 
+## RC34
+
+- La pendiente se ve en 3D con WebGL. El plano 2D conserva su proyección vertical. Queda pendiente una comprobación en tablet y teléfono físicos.
+- Los cruces ferroviarios fijan la altura de la calzada. Los puentes conservan sus rampas. Dos cruces fijos muy cercanos y a diferentes alturas pueden dar lugar a una subida pronunciada. La corrección vial no rediseña la pendiente de las vías férreas.
+- Conviene evaluar el rendimiento en ciudades con redes muy extensas. El perfil se reutiliza al mover la cámara y se recalcula al editar la red.
+
 ## RC33
 
 - El nuevo nombre se aplica en la ciudad abierta y se intenta crear un respaldo de recuperación. Para actualizar el espacio de guardado elegido, guardá la ciudad. Almacenamiento y respaldos dependen de los permisos del navegador.
@@ -15,7 +21,7 @@ Quedan pendientes las comprobaciones siguientes.
 - Probar ampliaciones del recorrido de un tranvía ya en servicio, ramales, más de dos terminales y servicios simultáneos en redes grandes. La creación inicial exige una vía o calle continua entre las dos paradas.
 - Revisar el costo gráfico de muchas luces en ciudades extensas. El mapa de respaldo 2D usa puntos de luz simplificados.
 - Falta ampliar las pruebas de salidas simultáneas, desvíos complejos y remolques que encuentren la vía interrumpida. Si la vía se corta, el remolque necesita que se reconstruya para continuar.
-- El terreno conserva la cuadrícula de construcción. El arrastre nivela la superficie elegible en una pasada. Queda por evaluar el empalme de franjas sobre laderas pronunciadas y en los bordes de costas y edificios.
+- Queda pendiente probar en dispositivos móviles los trazados largos junto a acantilados y puentes con varios niveles superpuestos.
 - Instalación y uso prolongado en teléfonos y tablets físicos, incluido un iPad con Safari. Los gestos del pad se ejercitan con eventos de navegador. Falta probarlos con un panel táctil físico.
 - Los navegadores pueden comunicar la misma señal para una rueda de alta resolución y un panel táctil. Si el modo automático confunde ambos, se puede elegir Mouse o Pad en Cámara y velocidad. Faltan pruebas con ruedas físicas de precisión y con distintos controladores de panel táctil.
 - Puentes sobre desniveles naturales, bifurcaciones, trazados en curva y rampas con poco espacio. La verificación de continuidad en RC25 cubre tramos rectos en terreno plano. Los cruces antiguos sin tramos elevados identificables a ambos lados pueden necesitar volver a trazar la parte elevada.

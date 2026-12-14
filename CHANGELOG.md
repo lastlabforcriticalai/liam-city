@@ -1,5 +1,12 @@
 # Historial
 
+## RC34 · Calles en pendiente y parcelas niveladas
+
+- Las calles se unen a la misma altura en los bordes de las casillas. Las curvas, veredas, marcas viales y luminarias siguen el trazado. Los autos y colectivos se inclinan en las subidas y bajadas.
+- La altura del terreno guía el cursor y la cámara en las laderas. La herramienta **Aplanar terreno** copia la altura inicial del arrastre. Se conservan los anchos de trabajo y la opción de deshacer.
+- Las parcelas y pistas se nivelan al construir. En linderos con alturas distintas se dibujan muros de contención.
+- Las partidas anteriores usan el perfil nuevo al abrirse. La simulación mantiene los niveles guardados y recalcula el pavimento al editar el mapa.
+
 ## RC33 · Edificios, circulación y estaciones
 
 - Integra las construcciones de RC31 y los viajes urbanos de RC32.1 sobre la red de subte de RC30.

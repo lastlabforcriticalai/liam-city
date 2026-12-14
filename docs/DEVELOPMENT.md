@@ -8,6 +8,14 @@ El código recibido se conserva íntegro en la rama `backup/rc22-original`, comm
 
 ## Versiones
 
+### RC34
+
+El perfil de las calles se deriva del mapa en memoria. `streetPlan34` calcula las alturas de los centros conectados, suaviza picos aislados y propaga los límites de pendiente entre vecinos. Los cruces ferroviarios fijan la cota. Cada esquina de la cuadrícula tiene una sola altura compartida por los tramos que se encuentran allí.
+
+`gradeY34` y `fitPavement34` usan la misma diagonal que la malla de suelo. En casillas no coplanares se dividen los triángulos que cruzan la diagonal para evitar que el asfalto tape la pintura. La marcha de los vehículos se apoya en la cota de sus ejes. El puntero busca la primera intersección con el terreno visible.
+
+Las parcelas nuevas y el pincel de nivelación reutilizan `elev` y `leveled27`. El historial conserva el estado previo y se mantiene el formato de guardado. En partidas anteriores, las casillas secundarias de cada edificio usan la altura de su origen. El cálculo de las calles no escribe elevaciones en la partida.
+
 ### RC28
 
 Los materiales nocturnos de las mallas se codifican en el mismo atributo de color que ya usaban los monumentos. El sombreador usa el reloj del juego y distingue ventanas, ópticas y pavimento. La lista de postes se reinicia al reconstruir la malla. En Canvas 2D se usa una capa de iluminación simplificada.

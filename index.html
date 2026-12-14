@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.33" />
+</style><meta name="liam-city-build" content="1.0.0-rc.34" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.33';
+const GAME_BUILD='1.0.0-rc.34';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1930,7 +1930,7 @@ const tools=[
 {id:'boatcat',name:'Catamarán · navegar',ic:'⛵',price:1450,lv:3,group:'tourism'},
 {id:'boatferry',name:'Ferry turístico · navegar',ic:'🚢',price:2300,lv:3,group:'tourism'},
 {id:'boatcruise',name:'Crucero turístico · navegar',ic:'🛳️',price:6500,lv:5,group:'tourism'},
-{id:'raise',name:'Elevar terreno',ic:'⛰️',price:12,lv:1,group:'terrain'}, {id:'lower',name:'Bajar terreno',ic:'🕳️',price:12,lv:1,group:'terrain'}, {id:'hill',name:'Crear loma',ic:'🌄',price:220,lv:1,group:'terrain'}, {id:'ridge',name:'Crear sierra',ic:'⛰️',price:420,lv:2,group:'terrain'}, {id:'mountain',name:'Montaña grande',ic:'🏔️',price:900,lv:2,group:'terrain'}, {id:'water',name:'Crear agua (sin playa)',ic:'💧',price:18,lv:1,group:'terrain'}, {id:'beach',name:'Crear playa / arena',ic:'🏖️',price:14,lv:1,group:'terrain'},
+{id:'flatten',name:'Aplanar terreno',ic:'📏',price:12,lv:1,group:'terrain'}, {id:'raise',name:'Elevar terreno',ic:'⛰️',price:12,lv:1,group:'terrain'}, {id:'lower',name:'Bajar terreno',ic:'🕳️',price:12,lv:1,group:'terrain'}, {id:'hill',name:'Crear loma',ic:'🌄',price:220,lv:1,group:'terrain'}, {id:'ridge',name:'Crear sierra',ic:'⛰️',price:420,lv:2,group:'terrain'}, {id:'mountain',name:'Montaña grande',ic:'🏔️',price:900,lv:2,group:'terrain'}, {id:'water',name:'Crear agua (sin playa)',ic:'💧',price:18,lv:1,group:'terrain'}, {id:'beach',name:'Crear playa / arena',ic:'🏖️',price:14,lv:1,group:'terrain'},
 
 // PASO 29 · Nueve infraestructuras colectivas para los tres caminos de progreso.
 {id:'careCenter',name:'Centro barrial de cuidados',ic:'🤲',price:170,lv:1,group:'civic'},
@@ -3363,7 +3363,7 @@ function step29Metrics(life,q){
   const [x,z]=parse(kk);
   if(pop[t]>0)homes.push({x,z,n:Math.max(1,effectivePopulation(kk,t)),accessible:isAccessibleBuilding(x,z,t)});
   if(['road','avenue','grandavenue','highway','roadbridge','highwaybridge'].includes(t))paved++;
-  if(!['plot','water','beach','garden','park','parkmedium','parklarge','communityGarden','nativeNursery','raise','lower','hill','ridge','mountain','road','avenue','grandavenue','pedestrian','highway','roadbridge','highwaybridge'].includes(t) && !['rail','tram','mono','hsr','bridge','tunnel'].includes(t))builtSurface+=Math.min(24,(FOOTPRINTS[t]?.[0]||1)*(FOOTPRINTS[t]?.[1]||1));
+  if(!['plot','water','beach','garden','park','parkmedium','parklarge','communityGarden','nativeNursery','flatten','raise','lower','hill','ridge','mountain','road','avenue','grandavenue','pedestrian','highway','roadbridge','highwaybridge'].includes(t) && !['rail','tram','mono','hsr','bridge','tunnel'].includes(t))builtSurface+=Math.min(24,(FOOTPRINTS[t]?.[0]||1)*(FOOTPRINTS[t]?.[1]||1));
   if(t==='factory')industrySites++;
   const kind=['clinic','hospital'].includes(t)?'salud':['school','schoollarge','university','popularLibrary'].includes(t)?'educacion':['careCenter','communityKitchen'].includes(t)?'cuidados':['park','garden','parkmedium','parklarge','communityGarden','nativeNursery'].includes(t)?'verde':['station','central','tramstop','busstop','monostation','hsrstation','bikeStation','transferHub'].includes(t)?'movilidad':null;
   if(kind&&isAccessibleBuilding(x,z,t))facilities.push({x,z,kind});
@@ -3467,7 +3467,7 @@ function buildingVisible(t){
  const kind=$('buildingFunction')?.value||'all';
  return kind==='all'||buildingFunction(t)===kind;
 }
-function landmarkVisible(t){const select=document.getElementById('landmarkRegion'),r=select?.value||'all';if(r==='all')return true;const terrainTools=new Set(['raise','lower','hill','ridge','mountain','water','beach']);return r==='terrain'?terrainTools.has(t.id):LANDMARK_REGIONS[r]?.has(t.id)||false;}
+function landmarkVisible(t){const select=document.getElementById('landmarkRegion'),r=select?.value||'all';if(r==='all')return true;const terrainTools=new Set(['flatten','raise','lower','hill','ridge','mountain','water','beach']);return r==='terrain'?terrainTools.has(t.id):LANDMARK_REGIONS[r]?.has(t.id)||false;}
 const DOCK_LABELS={infra:'🛤️ Calles, ferrocarriles y transporte',houses:'🏘️ Viviendas y edificios',civic:'🏥 Servicios públicos',tourism:'🏨 Turismo, gastronomía, cultura y deportes',terrain:'🏙️ Monumentos y terreno',tools:'🏷️ Etiquetado y herramientas'};
 let activeDock=null;
 const dockContainers={};
@@ -3607,7 +3607,7 @@ function subwayControls(){
 }
 
 let lastToolUIKey='';
-function makeToolUI(){const lv=level(),uiKey=[lv,tool,$('buildingFunction')?.value||'all',$('landmarkRegion')?.value||'all'].join('|');if(lastToolUIKey===uiKey)return;lastToolUIKey=uiKey;for(const group of ['infra','houses','civic','tourism','terrain','tools']){$(group).replaceChildren();for(const t of tools.filter(t=>t.group===group&&(group!=='terrain'||landmarkVisible(t))&&(group!=='houses'||buildingVisible(t)))){let b=document.createElement('button');b.className='tool'+(tool===t.id?' active':'')+(lv<t.lv?' locked':'');b.innerHTML=`<span class="ico">${sculptureIcon(t)}</span><span class="meta"><b>${t.name}</b><small>${t.price?'$'+t.price:'Gratis'} · Nivel ${t.lv}${FOOTPRINTS[t.id]?' · '+FOOTPRINTS[t.id].join(' × ')+' casillas':''}${pop[t.id]?' · 👥 '+pop[t.id]:''}${TOURISM_BEDS[t.id]?' · 🛏️ '+TOURISM_BEDS[t.id]:''}${jobs[t.id]?' · 💼 '+jobs[t.id]:''}${tourism[t.id]?' · ⭐ '+tourism[t.id]:''}</small></span>`;b.dataset.tool=t.id;b.onclick=()=>{if(isSubwayTool(t.id))return chooseSubwayTool(t.id);if(level()<t.lv)return buildExplanation(`🔒 ${t.name} se habilita en nivel ${t.lv}. Estás en nivel ${level()}. Tocá «Ver objetivos» para saber qué mejorar.`);if(metroVisible&&!['inspect','name','erase'].includes(t.id))setMetroView(false);tool=t.id;panMode=false;orbitMode=false;syncMoveAndOrbitButtons();footprintPreview=null;refreshFootprintButton();makeToolUI();msg(`Herramienta: <b>${t.name}</b>${BOAT_TYPES[t.id]?' · hacé clic sobre el agua para colocar la embarcación':''}${FOOTPRINTS[t.id]?' · requiere '+FOOTPRINTS[t.id].join(' × ')+' casillas libres':''}. ${['rail','metroRail','road','tram','mono','hsr','highway','bridge','roadbridge','highwaybridge','yard','water','beach'].includes(t.id)?'Arrastrá para trazar recto; soltá para construir.':'Tocá una casilla para construir o editar.'}${['roadbridge','highwaybridge'].includes(t.id)?' Podés hacer curvas formando una L. Para subir y bajar, conectá 3 casillas de '+(t.id==='roadbridge'?'Calle':'Autopista')+' en cada extremo: se dibujan las rampas automáticamente.':''}`)};$(group).appendChild(b)}}}
+function makeToolUI(){const lv=level(),uiKey=[lv,tool,$('buildingFunction')?.value||'all',$('landmarkRegion')?.value||'all'].join('|');if(lastToolUIKey===uiKey)return;lastToolUIKey=uiKey;for(const group of ['infra','houses','civic','tourism','terrain','tools']){$(group).replaceChildren();for(const t of tools.filter(t=>t.group===group&&(group!=='terrain'||landmarkVisible(t))&&(group!=='houses'||buildingVisible(t)))){let b=document.createElement('button');b.className='tool'+(tool===t.id?' active':'')+(lv<t.lv?' locked':'');b.innerHTML=`<span class="ico">${sculptureIcon(t)}</span><span class="meta"><b>${t.name}</b><small>${t.price?'$'+t.price:'Gratis'} · Nivel ${t.lv}${FOOTPRINTS[t.id]?' · '+FOOTPRINTS[t.id].join(' × ')+' casillas':''}${pop[t.id]?' · 👥 '+pop[t.id]:''}${TOURISM_BEDS[t.id]?' · 🛏️ '+TOURISM_BEDS[t.id]:''}${jobs[t.id]?' · 💼 '+jobs[t.id]:''}${tourism[t.id]?' · ⭐ '+tourism[t.id]:''}</small></span>`;b.dataset.tool=t.id;b.onclick=()=>{if(isSubwayTool(t.id))return chooseSubwayTool(t.id);if(level()<t.lv)return buildExplanation(`🔒 ${t.name} se habilita en nivel ${t.lv}. Estás en nivel ${level()}. Tocá «Ver objetivos» para saber qué mejorar.`);if(metroVisible&&!['inspect','name','erase'].includes(t.id))setMetroView(false);tool=t.id;panMode=false;orbitMode=false;syncMoveAndOrbitButtons();footprintPreview=null;refreshFootprintButton();makeToolUI();if(t.id==='flatten')return msg('📏 Elegí el ancho y arrastrá desde la altura que querés copiar. Se cobran $12 por casilla modificada.');msg(`Herramienta: <b>${t.name}</b>${BOAT_TYPES[t.id]?' · hacé clic sobre el agua para colocar la embarcación':''}${FOOTPRINTS[t.id]?' · requiere '+FOOTPRINTS[t.id].join(' × ')+' casillas libres':''}. ${['rail','metroRail','road','tram','mono','hsr','highway','bridge','roadbridge','highwaybridge','yard','water','beach'].includes(t.id)?'Arrastrá para trazar recto; soltá para construir.':'Tocá una casilla para construir o editar.'}${['roadbridge','highwaybridge'].includes(t.id)?' Podés hacer curvas formando una L. Para subir y bajar, conectá 3 casillas de '+(t.id==='roadbridge'?'Calle':'Autopista')+' en cada extremo: se dibujan las rampas automáticamente.':''}`)};$(group).appendChild(b)}}}
 
 function parkArea(){let total=0;for(const t of world.values()){if(t==='park')total+=1;else if(['garden','parkmedium','parklarge','communityGarden','nativeNursery'].includes(t)){const [w,h]=FOOTPRINTS[t];total+=w*h;}}return total;}
 function qualityOfLife(){
@@ -3661,7 +3661,7 @@ const CITY_STATS_CATEGORIES=[
  ['🌳 Plazas y parques',['park','garden','parkmedium','parklarge']],
  ['🏨 Turismo y ocio',tools.filter(t=>t.group==='tourism'&&!BOAT_TYPES[t.id]).map(t=>t.id)],
  ['🏛️ Torres y edificios famosos',tools.filter(t=>t.group==='houses'&&!['house','villa','apt1','apt2','apt3','office','officebank','officefintech','officecorporate','officeconsult',...ARCH31_HOMES].includes(t.id)).map(t=>t.id)],
- ['🗽 Monumentos',tools.filter(t=>t.group==='terrain'&&!['raise','lower','hill','ridge','mountain','water','beach'].includes(t.id)).map(t=>t.id)],
+ ['🗽 Monumentos',tools.filter(t=>t.group==='terrain'&&!['flatten','raise','lower','hill','ridge','mountain','water','beach'].includes(t.id)).map(t=>t.id)],
  ['🛣️ Vías y estaciones (casillas)',['road','avenue','grandavenue','pedestrian','highway','rail','yard','station','central','tram','tramstop','mono','monostation','hsr','hsrstation','bridge','roadbridge','highwaybridge','tunnel','busstop']],
  ['🚇 Subtes',['metroRail','metroStation','metroEntrance']],
  ['⛵ Embarcaciones',tools.filter(t=>BOAT_TYPES[t.id]).map(t=>t.id)]
@@ -4513,8 +4513,8 @@ function renderEmergencyMeshes(arr){
  limbBetween(arr,base,tip,.10,'#d9a82e');if(working){limbBetween(arr,tip,[tip[0],y+.5,tip[2]],.018,'#4a5158');}
  }
 
- for(const a of incidents){if(a.stage==='resolved')continue;if(a.stage==='enroute'||a.stage==='noAccess'||a.stage==='assessing'||a.stage==='deploying'||a.stage==='extinguish'||a.stage==='regroup'||a.stage==='craneEnroute'||a.stage==='crane'||a.stage==='craneReturning'||a.stage==='returning'){const trucks=emergencyVehiclePositions(a);for(const v of trucks){const y=tileHeight(Math.floor(v.x),Math.floor(v.z));drawBocaTruck(v,y);} 
-   if(a.stage==='deploying'||a.stage==='extinguish'||a.stage==='regroup')for(const [i,pt] of fireCrewPositions(a).entries()){const gy=tileHeight(Math.floor(pt.x),Math.floor(pt.z));firefighter(pt.x,gy+.02,pt.z,i%2?1:-1);}
+ for(const a of incidents){if(a.stage==='resolved')continue;if(a.stage==='enroute'||a.stage==='noAccess'||a.stage==='assessing'||a.stage==='deploying'||a.stage==='extinguish'||a.stage==='regroup'||a.stage==='craneEnroute'||a.stage==='crane'||a.stage==='craneReturning'||a.stage==='returning'){const trucks=emergencyVehiclePositions(a);for(const v of trucks){const start=arr.length,y=streetY34(v.x,v.z);drawBocaTruck(v,y);pitchVehicle34(arr,start,v.x,v.z,Math.atan2(v.uz,v.ux),y,.22);}
+   if(a.stage==='deploying'||a.stage==='extinguish'||a.stage==='regroup')for(const [i,pt] of fireCrewPositions(a).entries()){const gy=streetY34(pt.x,pt.z);firefighter(pt.x,gy+.02,pt.z,i%2?1:-1);}
    if(a.stage==='extinguish'){
      const crews=fireCrewPositions(a);
      const truckPositions=emergencyVehiclePositions(a);
@@ -4522,7 +4522,7 @@ function renderEmergencyMeshes(arr){
        if(crew.pair!==1||crew.index%2!==0)continue; // una pareja de ataque por autobomba, los demás operan bomba / rescate
        const truck=truckPositions[crew.truckIndex]||truckPositions[0];
        const hose=fireHoseSegments(truck,crew);
-       const ground=h=>tileHeight(Math.floor(h.x),Math.floor(h.z));
+       const ground=h=>streetY34(h.x,h.z);
        const hosePoint=(h,k)=>[h.x,ground(h)+(k===0?.21:k===hose.length-1?.26:.085),h.z];
        for(let j=1;j<hose.length;j++)
         limbBetween(arr,hosePoint(hose[j-1],j-1),hosePoint(hose[j],j),.086,'#f1b447');
@@ -4533,7 +4533,7 @@ function renderEmergencyMeshes(arr){
        }
      }
    }
-   if(['craneEnroute','crane','craneReturning'].includes(a.stage)){const p=a.stage==='craneEnroute'?pointAlongFireRoute(a.routePoints,a.elapsed,a.craneTravelTime||9000):a.stage==='craneReturning'?pointAlongFireRoute([...a.routePoints].reverse(),a.elapsed,a.craneTravelTime||9000):(a.roadFinish||{x:a.x,z:a.z});const y=tileHeight(Math.floor(p.x),Math.floor(p.z));drawCrane(a,y);}
+   if(['craneEnroute','crane','craneReturning'].includes(a.stage)){const p=a.stage==='craneEnroute'?pointAlongFireRoute(a.routePoints,a.elapsed,a.craneTravelTime||9000):a.stage==='craneReturning'?pointAlongFireRoute([...a.routePoints].reverse(),a.elapsed,a.craneTravelTime||9000):(a.roadFinish||{x:a.x,z:a.z});const y=streetY34(p.x,p.z);drawCrane(a,y);}
  }} }
 
 function drawEmergencies2D(c,at,sc){for(const a of incidents){if(a.stage==='resolved')continue;const p=at(a.x,a.z);if(a.fireActive!==false&&(a.stage==='burning'||a.stage==='enroute'||a.stage==='deploying'||a.stage==='extinguish')){const flame=4+Math.sin(sim*.009)*2;c.fillStyle='#ff6b1f';c.beginPath();c.arc(p.x,p.y,Math.max(3,sc*.20+flame),0,Math.PI*2);c.fill();c.fillStyle='#4c4c50';c.beginPath();c.arc(p.x+sc*.13,p.y-sc*.16,Math.max(3,sc*.15),0,Math.PI*2);c.fill();}
@@ -5338,12 +5338,12 @@ if(t==='erase'){
   x=targetX;z=targetZ;
 }
 else if(['hill','ridge','mountain'].includes(t)){if(money<by[t].price)return false;remember();money-=by[t].price;let changed=terrainBrush(x,z,t);if(!silent)msg(`🏔️ ${by[t].name}: ${changed} casillas modificadas. Acercate y girá la cámara para apreciar las laderas.`);}
-else if(t==='raise'||t==='lower')return plateau27(x,z,t,silent);
+else if(t==='flatten'||t==='raise'||t==='lower')return plateau27(x,z,t,silent);
 else if(t==='water'||t==='beach'){ if(old && !['water','beach'].includes(old)){if(!silent)buildExplanation('🌊 Este terreno ya tiene una construcción; no podés convertirlo directamente en playa o agua.');return false;} if(money<by[t].price){if(!silent)buildExplanation('💰 Necesitás más dinero para modificar la costa.');return false;} remember(); money-=by[t].price; if(t==='water')createWaterTile(x,z); else createBeachTile(x,z);if(!silent)msg(t==='water'?'💧 Agua construida sin crear playa automáticamente.':'🏖️ Playa creada por separado. '+(isAccessibleBuilding(x,z,'beach')?'Hay acceso desde la calle.':'Para recibir visitantes debe tocar una calle por algún borde.')); }
 else{
  if(level()<by[t].lv){if(!silent)buildExplanation(`🔒 ${by[t].name} requiere nivel ${by[t].lv}; estás en nivel ${level()}. Podés seguir construyendo otras herramientas. Tocá el objetivo para saber cómo avanzar.`);return false;}
  if(money<by[t].price){if(!silent)buildExplanation(`💰 Fondos insuficientes: ${by[t].name} cuesta $${by[t].price.toLocaleString('es')} y tenés $${money.toLocaleString('es')}. Elegí algo más económico o esperá ingresos fiscales.`);return false;}
- if(FOOTPRINTS[t]){const space=canPlacePlot(x,z,t);if(airSite28(t)&&space.ok&&plotCells(x,z,t).some(([i,j])=>levelAt(x,z)!==levelAt(i,j))){if(!silent)msg('Nivelá la parcela de 14 × 6 para la pista.');return false;}if(!space.ok){if(!silent)msg(`🏗️ ${by[t].name} requiere ${space.w} × ${space.h} casillas (${space.w*space.h} en total), completamente libres. Encontré ${space.bad.length} casillas ocupadas o fuera del mapa.`);return false;}remember();money-=by[t].price;world.set(kk,t);reservePlot(x,z,t);placeStreetFront(x,z,t);setBuilt(x,z);if(airSite28(t)){
+ if(FOOTPRINTS[t]){const space=canPlacePlot(x,z,t);if(!space.ok){if(!silent)msg(`🏗️ ${by[t].name} requiere ${space.w} × ${space.h} casillas (${space.w*space.h} en total), completamente libres. Encontré ${space.bad.length} casillas ocupadas o fuera del mapa.`);return false;}remember();money-=by[t].price;levelPad34(x,z,t);world.set(kk,t);reservePlot(x,z,t);placeStreetFront(x,z,t);setBuilt(x,z);if(airSite28(t)){
  syncFlights28(flightsSave28());
  if(!silent){stats();msg((footprintAccess(x,z,t)?'✈️ Vuelos en marcha. ':'Conectá una calle para empezar a volar. ')+(t==='airfield'?'Para ampliarlo, elegí Aeropuerto internacional y tocá la pista.':'Tocá el avión para pilotearlo.'));}
  return true;
@@ -5412,7 +5412,7 @@ else{
      const cross=crossingKind(old,t);if(!cross || overlayAt(x,z)){if(!silent)buildExplanation('🏗️ Casilla ocupada por '+(by[old]?.name||old)+'. Probá una casilla libre o usá Borrar para despejarla.');return false;}remember();money-=by[t].price;overpasses.set(kk,t);if(!silent)msg(cross==='level'?'🚦 Paso a nivel construido: barreras para calles comunes.':'🌉 Cruce a distinto nivel: la autopista o puente pasa por arriba.');
    }
  }
- else {remember();money-=by[t].price;world.set(kk,t);roadUpgrades.delete(kk)}
+ else {remember();money-=by[t].price;if(buildingSite34(t))levelPad34(x,z,t);world.set(kk,t);roadUpgrades.delete(kk)}
  }
 if(t==='tramstop')stationTrackTiles.add(kk);
 if(read(x,z)===t)placeStreetFront(x,z,t);
@@ -5531,7 +5531,7 @@ if(!gl.getProgramParameter(shadowProg,gl.LINK_STATUS))throw Error(gl.getProgramI
 const shadowPosLoc=gl.getAttribLocation(shadowProg,'aPos'),shadowExtraLoc=gl.getAttribLocation(shadowProg,'aExtra');
 const shadowVPLoc=gl.getUniformLocation(shadowProg,'uVP'),shadowCastLoc=gl.getUniformLocation(shadowProg,'uCast'),shadowOpacityLoc=gl.getUniformLocation(shadowProg,'uOpacity');
 const shadowBuffer=gl.createBuffer();let shadowCount=0,shadowBytes=0;
-const shadowExclude=new Set(['rail','yard','station','tram','tramstop','mono','monostation','hsr','hsrstation','tunnel','bridge','road','avenue','grandavenue','pedestrian','highway','roadbridge','highwaybridge','busstop','park','garden','parkmedium','parklarge','water','beach','marina','boatsail','boatcat','boatcruise','boatferry','boatcargo','upgradeRoad','erase','raise','lower','hill','ridge','mountain']);
+const shadowExclude=new Set(['rail','yard','station','tram','tramstop','mono','monostation','hsr','hsrstation','tunnel','bridge','road','avenue','grandavenue','pedestrian','highway','roadbridge','highwaybridge','busstop','park','garden','parkmedium','parklarge','water','beach','marina','boatsail','boatcat','boatcruise','boatferry','boatcargo','upgradeRoad','erase','flatten','raise','lower','hill','ridge','mountain']);
 function shadowFootprintHeight(t,w,d){
  if(t==='house'||t==='villa')return 1.8;
  if(t==='apt1'||t==='apt2'||t==='apt3')return t==='apt3'?5.0:3.5;
@@ -5598,6 +5598,7 @@ function street28(arr,x,y,z,type){
  const ew=links.some(a=>a[0]);
  const px=x+(ew?.5:.12),pz=z+(ew?.12:.5),dx=ew?0:.22,dz=ew?.22:0;
  const height=stop?1.05:type==='yard'?1.42:.84;
+ if(pavement34.has(type))y=streetY34(px,pz);
  cube(arr,px-.019,y+.03,pz-.019,.038,height,.038,'#4e6066');
  cube(arr,px-.016,y+height,pz-.016,.04+dx,.041,.04+dz,'#536467');
  cube(arr,px+dx-.069,y+height-.048,pz+dz-.05,.14,.056,.10,'!#ffebb9');
@@ -5650,7 +5651,7 @@ function drawNumbers28(c,project,scale){
  if(metroVisible)return;
  c.save();c.textAlign='center';c.textBaseline='middle';
  for(const l of busLines)for(const v of l.vehicles){
-  const p=busPosition(v,l),h=tileHeight(Math.floor(p.x),Math.floor(p.z));
+  const p=busPosition(v,l),h=streetY34(p.x+.305*Math.cos(p.angle),p.z+.305*Math.sin(p.angle));
   const f=project(p.x+Math.cos(p.angle)*.305,h+.54,p.z+Math.sin(p.angle)*.305);
   if(!f||f.x<0||f.x>W||f.y<0||f.y>H)continue;
   const k=W/(canvas.clientWidth||W);
@@ -5909,10 +5910,10 @@ function road22DrawSignals3D(arr){
  let drawn=0;
  for(const j of road22Signals()){
   if(Math.abs(j.x-tx)>27||Math.abs(j.z-tz)>27||drawn++>=38)continue;
-  const y=tileHeight(j.x,j.z),h=qualityTier===0?.90:1.18;
+  const h=qualityTier===0?.90:1.18;
   const links=roadLinksAt(j.x,j.z,'street');
   for(const [dx,dz] of links){
-   const place=road22SignalPlacement(j.x,j.z,dx,dz),sig=road22Signal(j.x,j.z,place.axis);
+   const place=road22SignalPlacement(j.x,j.z,dx,dz),y=streetY34(place.x,place.z),sig=road22Signal(j.x,j.z,place.axis);
    cube(arr,place.x-.025,y+.10,place.z-.025,.05,h,.05,'#58646a');
    const armX=Math.cos(place.angle)*.11,armZ=Math.sin(place.angle)*.11;
    cube(arr,place.x-Math.min(.03,Math.abs(armX)*.4),y+h+.04,place.z-Math.min(.03,Math.abs(armZ)*.4),Math.max(.06,Math.abs(armX))+.035,.05,Math.max(.06,Math.abs(armZ))+.035,'#344349');
@@ -5992,7 +5993,7 @@ function roadCenterMark3D(arr,x,h,z,type){
  const path=avenuePathAt(x,z,type);
  if(!path)return;
  const width=type==='avenue'?.074:.038, col=rgb('#e7d28e');
- const top=h+.108;
+ const start=arr.length,top=h+.108;
  for(let i=1;i<path.length;i++){
    // The segments approximate a smooth curved paint stripe on bends.
    if(type==='grandavenue'&&Math.floor(i/2)%2===1)continue;
@@ -6000,6 +6001,7 @@ function roadCenterMark3D(arr,x,h,z,type){
    const nx=dz/l*width/2,nz=-dx/l*width/2;
    quad(arr,[x+a[0]-nx,top,z+a[1]-nz],[x+b[0]-nx,top,z+b[1]-nz],[x+b[0]+nx,top,z+b[1]+nz],[x+a[0]+nx,top,z+a[1]+nz],col);
  }
+ fitPavement34(arr,start,streetGrade34(x,z),h);
 }
 function roadCenterMark2D(c,p,sc,x,z,type){
  const path=avenuePathAt(x,z,type);
@@ -6014,6 +6016,7 @@ function addRoad(arr,x,y,z,type){
  for(let i=start;i<arr.length;i+=18)if(arr[i+1]<y+.21&&arr[i+3]>=0&&arr[i+9]>=0&&arr[i+15]>=0){
   for(let j=i+3;j<i+18;j+=6)arr[j]=-10-arr[j];
  }
+ fitPavement34(arr,start,streetGrade34(x,z),tileHeight(x,z));
 }
 function roadSurface28(arr,x,y,z,type){
  const high=type==='highway'||type==='highwaybridge';
@@ -8279,7 +8282,7 @@ case 'university':{
 case 'clinic':case 'hospital':buildingCube(type==='clinic'?1.9:4.4,'#d8e8e3');windows(arr,bx,y,bz,.76,.76,type==='clinic'?1.9:4.4,type==='clinic'?3:7,'#a2d5df');cube(arr,bx+.33,y+(type==='clinic'?1.2:3.2),bz+.765,.12,.42,.04,'#bf4545');cube(arr,bx+.18,y+(type==='clinic'?1.35:3.35),bz+.765,.42,.12,.04,'#bf4545');break;
 case 'police':cube(arr,bx+.05,y,bz+.08,.66,1.55,.58,'#879db4');windows(arr,bx+.05,y,bz+.08,.66,.58,1.55,3,'#c0e2ea');cube(arr,bx+.23,y,bz-.01,.30,.72,.10,'#94a9bc');tileTop(arr,x+.23,y+.02,z+.79,.54,.07,'#d8dde1');break;
 case 'fire':cube(arr,bx+.04,y,bz+.08,.68,1.45,.56,'#b99683');windows(arr,bx+.04,y+.28,bz+.08,.68,.56,.72,1,'#b6dde7');cube(arr,bx+.12,y,bz+.78,.48,1.05,.05,'#aa453b');cube(arr,bx+.14,y+1.45,bz+.12,.44,.08,.42,'#eee2c6');break;
-case 'busstop':addRoad(arr,x,y,z,'road');cube(arr,x+.10,y+.025,z+.10,.09,.86,.09,'#72858e');cube(arr,x+.08,y+.84,z+.07,.50,.10,.22,'#e4b74f');break;
+case 'busstop':addRoad(arr,x,y,z,'road');y=streetY34(x+.145,z+.145);cube(arr,x+.10,y+.025,z+.10,.09,.86,.09,'#72858e');cube(arr,x+.08,y+.84,z+.07,.50,.10,.22,'#e4b74f');break;
 case 'bus':cube(arr,bx,y,bz,.78,.12,.78,'#b7bdb8');for(let k of [.1,.66])for(let j of [.1,.66])cube(arr,bx+k,y+.12,bz+j,.055,.88,.055,'#7c8e8e');cube(arr,bx,y+1,bz,.78,.10,.78,'#e4bd6d');break;
 case 'station':
  if(diorama){
@@ -8671,7 +8674,7 @@ function slab(arr,x,z,y0,y1,axis,width,color){
 }
 function elevatedRoadApproach(arr,x,y,z,kind){
  const r=elevRampAt(x,z,kind);if(!r)return false;
- const forward=r.dx+r.dz>0;
+ const start=arr.length,forward=r.dx+r.dz>0;
  const a=y+(forward?r.from:r.to),b=y+(forward?r.to:r.from);
  slab(arr,x,z,a+.025,b+.025,r.axis,.94,'#b4c0c5');
  slab(arr,x,z,a+.085,b+.085,r.axis,kind==='highway'?.80:.61,kind==='highway'?'#536672':'#707c80');
@@ -8679,6 +8682,7 @@ function elevatedRoadApproach(arr,x,y,z,kind){
  const edge=kind==='highway'?.45:.37;
  if(r.axis==='east')for(const zz of [z+.5-edge,z+.5+edge])quad(arr,[x,a+.13,zz],[x+1,b+.13,zz],[x+1,b+.23,zz],[x,a+.23,zz],rgb('#c8d2d6'));
  else for(const xx of [x+.5-edge,x+.5+edge])quad(arr,[xx,a+.13,z],[xx,a+.13,z+1],[xx,b+.23,z+1],[xx,a+.23,z],rgb('#c8d2d6'));
+ fitPavement34(arr,start,streetGrade34(x,z),y);
  return true;
 }
 function addViaduct(arr,x,y,z,type,base){
@@ -8824,16 +8828,237 @@ function buildYard(arr,x,y,z){
   cube(arr,x+.92,y+.10,z+.25,.035,.27,.52,'#e0d1a0');
  }
 }
-function worldGround(x,z){let dx=x-500,dz=z-500;if(Math.abs(dx)<35&&Math.abs(dz)<35)return 0;let n=Math.sin(x*.12)*Math.cos(z*.11)*.24+Math.sin(x*.035+z*.05)*.38;return Math.max(-.2,n)}
-function tileHeight(x,z){
- if(flights28.size){
-  const owner=plots.get(key(x,z));
-  if(owner&&flights28.has(owner)){
-   const plane=flights28.get(owner);x=plane.x;z=plane.z;
+// Terrain is the saved survey. Street grades are a derived mesh, including for
+// older saves. Rebuild on edits, never on camera movement or on each frame.
+const pavement34=new Set(['road','avenue','grandavenue','highway','pedestrian','busstop']);
+let gradeCache34=null;
+function streetPlan34(){
+ const old=gradeCache34;
+ if(old&&old.world===world&&old.top===overpasses&&old.size===world.size&&
+    old.elev===elev&&old.rev===trackRevision&&old.style===visualMode)return old;
+ const cells=new Map(),corners=new Map();
+ for(const [k,base] of world){
+  const top=overpasses.get(k),cross=groundCrossings.has(k);
+  if(!pavement34.has(base)&&!pavement34.has(top)&&!cross)continue;
+  const [x,z]=parse(k),h=tileHeight(x,z);
+  // Preserve track elevations, platforms and elevated crossings. The street
+  // approaching them absorbs the change in height.
+  const fixed=cross||!!top&&top!=='bridge'&&base!=='bridge';
+  cells.set(k,{x,z,h,fixed,adj:[],type:pavement34.has(base)?base:top});
+ }
+ // A one-cell hole or spike is filled before smoothing. Use both directions
+ // of a through street so the work does not depend on the order of drawing.
+ for(const p of cells.values()){
+  const {x,z}=p;
+  for(const [dx,dz] of CARDINAL){
+   const n=cells.get(key(x+dx,z+dz));if(n)p.adj.push(n);
+  }
+  p.next=p.h;
+  if(!p.fixed&&p.adj.length===2){
+   const [a,b]=p.adj;
+   if(a.x===b.x||a.z===b.z){
+    const mid=(a.h+b.h)*.5;
+    if(Math.abs(p.h-mid)>.18+Math.abs(a.h-b.h)*.5)p.next=mid;
+   }
   }
  }
+ for(const p of cells.values())p.h=p.next;
+ for(let pass=0;pass<2;pass++){
+  for(const p of cells.values()){
+   if(p.fixed||!p.adj.length)continue;
+   let sum=0;for(const q of p.adj)sum+=q.h;
+   p.next=(p.h+sum/p.adj.length)*.5;
+  }
+  for(const p of cells.values())p.h=p.next;
+ }
+ // Bound steep cuts with the midpoint of upper and lower slope envelopes.
+ // A broad hill retains its crest and a single abrupt step becomes a ramp.
+ for(const p of cells.values()){p.lo=p.h;p.hi=p.h;}
+ let frontier=new Set(cells.values());
+ while(frontier.size){
+  const next=new Set();
+  for(const p of frontier)for(const q of p.adj){
+   if(q.fixed)continue;
+   if(q.lo>p.lo+.22){q.lo=p.lo+.22;next.add(q);}
+   if(q.hi<p.hi-.22){q.hi=p.hi-.22;next.add(q);}
+  }
+  frontier=next;
+ }
+ // One elevation per shared vertex, also used for both lanes of wide avenues.
+ for(const p of cells.values()){
+  p.h=(p.lo+p.hi)*.5;
+  for(const [dx,dz] of [[0,0],[1,0],[1,1],[0,1]]){
+   const k=key(p.x+dx,p.z+dz),a=corners.get(k);
+   if(!a||p.fixed&&!a.fixed)corners.set(k,{sum:p.h,n:1,fixed:p.fixed});
+   else if(!!p.fixed===!!a.fixed){a.sum+=p.h;a.n++;}
+  }
+ }
+ for(const [k,c] of corners)corners.set(k,c.sum/c.n);
+ for(const p of cells.values()){
+  const {x,z}=p;
+  const a=corners.get(key(x,z)),b=corners.get(key(x+1,z)),c=corners.get(key(x+1,z+1)),d=corners.get(key(x,z+1));
+  p.a=a;p.b=b;p.c=c;p.d=d;p.twist=a+c-b-d;
+  p.center=(a+c)*.5;
+  p.flat=Math.max(a,b,c,d)-Math.min(a,b,c,d)<1e-8;
+  p.ramp=(p.type==='highway'||p.type==='road')&&!p.fixed?elevRampAt(x,z,p.type):null;
+  p.adj=null;
+ }
+ return gradeCache34={world,top:overpasses,size:world.size,elev,rev:trackRevision,style:visualMode,cells,corners};
+}
+function streetGrade34(x,z){return streetPlan34().cells.get(key(x,z));}
+function gradeY34(p,x,z){
+ const u=x-p.x,v=z-p.z;
+ return p.a+(p.b-p.a)*u+(p.d-p.a)*v+p.twist*Math.min(u,v);
+}
+function rampY34(p,x,z){
+ const r=p.ramp;
+ return r?mixValue(r.from,r.to,.5+r.dx*(x-p.x-.5)+r.dz*(z-p.z-.5)):0;
+}
+function streetY34(x,z){
+ const i=Math.floor(x),j=Math.floor(z),p=streetGrade34(i,j);
+ if(p)return gradeY34(p,x,z)+rampY34(p,x,z);
+ const t=read(i,j);
+ return tileHeight(i,j)+(t==='roadbridge'||t==='highwaybridge'?bridgeHeight(t==='roadbridge'?'road':'highway'):0);
+}
+// Split a triangle only where it crosses a non-planar tile's diagonal.
+// The road, kerbs, stripes and crosswalks must share the same two planes.
+function fitPavement34(arr,start,p,base){
+ if(!p)return;
+ if(p.flat){
+  const shift=p.a-base;
+  if(shift)for(let i=start+1;i<arr.length;i+=6)arr[i]+=shift;
+  return;
+ }
+ const end=arr.length;
+ for(let i=start;i<end;i+=18){
+  if(Math.abs(p.twist)>1e-7){
+   const side=j=>(arr[j]-p.x)-(arr[j+2]-p.z);
+   const da=side(i),db=side(i+6),dc=side(i+12);
+   if(Math.min(da,db,dc)<-1e-8&&Math.max(da,db,dc)>1e-8){
+    const tri=[i,i+6,i+12].map(j=>arr.slice(j,j+6)),ds=[da,db,dc];
+    let first=true;
+    for(const sign of [-1,1]){
+     const poly=[];
+     for(let a=0;a<3;a++){
+      const b=(a+1)%3,A=tri[a],B=tri[b];
+      if(sign*ds[a]>=0)poly.push(A);
+      if(ds[a]*ds[b]<0){
+       const t=ds[a]/(ds[a]-ds[b]);
+       poly.push(A.map((v,j)=>mixValue(v,B[j],t)));
+      }
+     }
+     for(let j=2;j<poly.length;j++){
+      let offset=first?i:arr.length;first=false;
+      for(const v of [poly[0],poly[j-1],poly[j]]){
+       for(let k=0;k<6;k++)arr[offset+k]=v[k];
+       arr[offset+1]+=gradeY34(p,v[0],v[2])-base;offset+=6;
+      }
+     }
+    }
+    continue;
+   }
+  }
+  for(let j=i;j<i+18;j+=6)arr[j+1]+=gradeY34(p,arr[j],arr[j+2])-base;
+ }
+}
+// Fit a rigid vehicle to its axles. The same surface is used for hit testing.
+function pitchVehicle34(arr,start,x,z,angle,base,axle){
+ const ux=Math.cos(angle),uz=Math.sin(angle);
+ const slope=(streetY34(x+ux*axle,z+uz*axle)-streetY34(x-ux*axle,z-uz*axle))/(2*axle);
+ if(Math.abs(slope)<1e-6)return;
+ const c=1/Math.hypot(1,slope),s=c*slope;
+ for(let i=start;i<arr.length;i+=6){
+  const along=(arr[i]-x)*ux+(arr[i+2]-z)*uz,dy=arr[i+1]-base;
+  const shift=along*(c-1)-dy*s;
+  arr[i]+=shift*ux;arr[i+1]=base+along*s+dy*c;arr[i+2]+=shift*uz;
+ }
+}
+// A building owns one horizontal pad. Match the closest street frontage, or
+// balance excavation and fill across the footprint if there is no street.
+function padHeight34(x,z,type){
+ const [w,d]=footprintAt(type);let sum=0,nearest=Infinity,height;
+ for(let i=x;i<x+w;i++)for(let j=z;j<z+d;j++){
+  sum+=tileHeight(i,j);
+  for(const [dx,dz] of CARDINAL){
+   const u=i+dx,v=j+dz;
+   if(u>=x&&u<x+w&&v>=z&&v<z+d)continue;
+   const p=streetGrade34(u,v);if(!p||p.ramp||p.type==='highway')continue;
+   const fx=i+.5+dx*.5,fz=j+.5+dz*.5,dist=(fx-x-w*.5)**2+(fz-z-d*.5)**2;
+   if(dist<nearest){nearest=dist;height=gradeY34(p,fx,fz);}
+  }
+ }
+ return height??sum/(w*d);
+}
+function setGrade34(k,h){
+ leveled27.add(k);
+ if(h)elev.set(k,h);else elev.delete(k);
+}
+function levelPad34(x,z,type){
+ const h=padHeight34(x,z,type)*2;
+ for(const [i,j] of plotCells(x,z,type))setGrade34(key(i,j),h);
+}
+function buildingSite34(t){
+ return t&&(!INFRASTRUCTURE_TYPES.has(t)&&!['beach','grandavenue','busstop','station','central','tramstop','hsrstation','monostation'].includes(t));
+}
+// A retaining face belongs to the higher or lower pad, never across two
+// street tiles. Draw just one face for a shared boundary, in either direction.
+function retainingFaces34(arr,x,z,h,road){
+ const edge=(p,u,v,y)=>p?gradeY34(p,u,v):y;
+ for(const [dx,dz] of CARDINAL){
+  const i=x+dx,j=z+dz,t=isDiorama()?explicitTile(i,j):read(i,j);
+  if(t&&t!=='water'&&t!=='beach'&&dx+dz<0)continue;
+  const other=t?streetGrade34(i,j):null;
+  if(road&&other)continue;
+  const a=x+(dx>0?1:0),b=z+(dz>0?1:0),c=a+Math.abs(dz),d=b+Math.abs(dx);
+  const u=edge(road,a,b,h),v=edge(road,c,d,h);
+  // Unbuilt terrain blends towards the pad except where another pad shares a corner.
+  const alt=t?tileHeight(i,j):0;
+  const r=t?edge(other,a,b,alt):gradedCorner27(a,b),s=t?edge(other,c,d,alt):gradedCorner27(c,d);
+  if(Math.max(Math.abs(u-r),Math.abs(v-s))<.00001)continue;
+  const color=rgb(dx?'#91958a':'#a5a798');
+  if((u-r)*(v-s)<0){
+   const f=(u-r)/(u-r-v+s),mid=[mixValue(a,c,f),mixValue(u,v,f),mixValue(b,d,f)];
+   triangle(arr,[a,u,b],mid,[a,r,b],color);triangle(arr,mid,[c,v,d],[c,s,d],color);
+  }else quad(arr,[a,u,b],[c,v,d],[c,s,d],[a,r,b],color);
+ }
+}
+function landY34(x,z){
+ const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j;
+ if(!valid(i,j))return 0;
+ if((isDiorama()?explicitTile(i,j):read(i,j))||overlayAt(i,j))return streetY34(x,z);
+ const a=gradedCorner27(i,j),b=gradedCorner27(i+1,j),c=gradedCorner27(i+1,j+1),d=gradedCorner27(i,j+1);
+ return a+(b-a)*u+(d-a)*v+(a+c-b-d)*Math.min(u,v);
+}
+// Intersect the visible hillside, including depressions below zero. Bracket
+// from the eye side so the cursor does not land behind the nearest ridge.
+function groundHit34(p,delta){
+ const dx=delta[0]/-delta[1],dz=delta[2]/-delta[1];
+ const x0=p[0]+p[1]*dx,z0=p[2]+p[1]*dz;
+ if(!elev.size&&!leveled27.size&&Math.abs(x0-500)<32&&Math.abs(z0-500)<32&&activeTerrainPreset!=='coast')return [x0,z0];
+ const above=y=>y>landY34(x0-y*dx,z0-y*dz);
+ const step=Math.max(.035,Math.min(1,.45/Math.max(.01,Math.abs(dx),Math.abs(dz))));
+ let hi=Math.min(p[1],elev.size?24:3);
+ for(let y=hi;y>=-3-step;y-=step){
+  if(above(y)){hi=y;continue;}
+  let lo=y;
+  for(let j=0;j<11;j++){
+   const mid=(lo+hi)/2;if(above(mid))hi=mid;else lo=mid;
+  }
+  const m=(lo+hi)/2;return [x0-m*dx,z0-m*dz];
+ }
+ return [x0,z0];
+}
+
+function worldGround(x,z){let dx=x-500,dz=z-500;if(Math.abs(dx)<35&&Math.abs(dz)<35)return 0;let n=Math.sin(x*.12)*Math.cos(z*.11)*.24+Math.sin(x*.035+z*.05)*.38;return Math.max(-.2,n)*smooth01((Math.max(Math.abs(dx),Math.abs(dz))-34)/5)}
+function tileHeight(x,z){
+ // Old multi-tile plots render at the height of their original foundation.
+ const owner=plots.get(key(x,z));
+ if(owner&&world.get(owner)&&world.get(owner)!=='plot')[x,z]=parse(owner);
  if(leveled27.size&&leveled27.has(key(x,z)))return levelAt(x,z)*.5;
- if(isDiorama()&&activeTerrainPreset==='coast'&&!explicitTile(x,z)&&Math.abs((z+.5)-coastShoreZ(x+.5))<55)return coastNaturalY(x+.5,z+.5);
+ if(activeTerrainPreset==='coast'&&Math.abs((z+.5)-coastShoreZ(x+.5))<55){
+  if(!explicitTile(x,z)&&biomeTile(x,z))return isDiorama()?coastNaturalY(x+.5,z+.5):worldGround(x,z)+levelAt(x,z)*.5;
+  if(!biomeTile(x,z))return coastNaturalY(x+.5,z+.5)+levelAt(x,z)*.5;
+ }
  return worldGround(x,z)+(levelAt(x,z)*.50);
 }
 // COMPONENTE H · Ajuste medible de calidad, sin cambiar la física ni los horarios.
@@ -9026,22 +9251,26 @@ function mountainColorAt(x,z){
 // The graded surface is flat through its outer edge. Adjoining unbuilt land
 // shares the same rim and blends back into the original landscape.
 function gradedCorner27(x,z){
- let flat=0,count=0,land=0,raised=false;
+ const edge=streetPlan34().corners.get(key(x,z));
+ if(edge!==undefined)return edge;
+ let flat=0,count=0,rise=0;
  for(let i=x-1;i<=x;i++)for(let j=z-1;j<=z;j++){
-  if(leveled27.has(key(i,j))){flat+=tileHeight(i,j);count++;}
-  land+=tileHeight(i,j);if(levelAt(i,j)>.15)raised=true;
+  const k=key(i,j),t=world.get(k);
+  if(leveled27.has(k)||t&&t!=='beach'&&t!=='water'){flat+=tileHeight(i,j);count++;}
+  else if(!t)rise+=elev.get(k)||0;
  }
  if(count)return flat/count;
- if(isDiorama()&&activeTerrainPreset==='coast')return coastNaturalY(x,z);
- if(isDiorama()&&!raised)return worldGround(x,z);
- return land*.25;
+ const h=activeTerrainPreset==='coast'&&isDiorama()?coastNaturalY(x,z):worldGround(x,z);
+ return h+rise*.125;
 }
 function nearGrade27(x,z){
- if(!leveled27.size)return false;
- for(let i=x-1;i<=x+1;i++)for(let j=z-1;j<=z+1;j++)if(leveled27.has(key(i,j)))return true;
+ for(let i=x-1;i<=x+1;i++)for(let j=z-1;j<=z+1;j++){
+  const k=key(i,j),t=world.get(k);
+  if(elev.has(k)||leveled27.has(k)||t&&t!=='water'&&t!=='beach')return true;
+ }
  return false;
 }
-function mountainMesh(arr,x,z,vertexHeight){
+function mountainMesh(arr,x,z,vertexHeight,colorAt=mountainColorAt){
  // Fractional detail vertices interpolate four integer grid corners. Looking up
  // a half-cell as a tile key would silently produce the unmodified base height.
  const a0=vertexHeight(x,z),a1=vertexHeight(x+1,z),b0=vertexHeight(x,z+1),b1=vertexHeight(x+1,z+1);
@@ -9049,7 +9278,7 @@ function mountainMesh(arr,x,z,vertexHeight){
  const h=continuousMountainLevel(x+.5,z+.5),n=(qualityTier>0&&distance<40&&h>1.3)?2:1;
  for(let iz=0;iz<n;iz++)for(let ix=0;ix<n;ix++){
   const a=[x+ix/n,z+iz/n],b=[x+(ix+1)/n,z+iz/n],c=[x+(ix+1)/n,z+(iz+1)/n],d=[x+ix/n,z+(iz+1)/n];
-  const v=p=>[p[0],height(p[0],p[1]),p[1]],col=p=>mountainColorAt(p[0],p[1]);
+  const v=p=>[p[0],height(p[0],p[1]),p[1]],col=p=>colorAt(p[0],p[1]);
   vert(arr,v(a),col(a));vert(arr,v(b),col(b));vert(arr,v(c),col(c));
   vert(arr,v(a),col(a));vert(arr,v(c),col(c));vert(arr,v(d),col(d));
  }
@@ -9073,54 +9302,49 @@ let h=tileHeight(x,z),c=(x+z)%2===0?'#a2ca93':'#9bc58b',v=rng(x*11+z*17),base=re
  else if(hh>=8)c=v>.65?'#9cae91':'#869c82';
  else if(hh>=3)c=v>.60?'#83b479':'#74a36c';
  if(isDiorama() && base==='beach')c=v>.7?'#e8d5ad':v>.35?'#dec69b':'#d5bd91';
- const nearTerrain=hh>.15 || [levelAt(x-1,z),levelAt(x+1,z),levelAt(x,z-1),levelAt(x,z+1)].some(t=>t>.15);
- const rim=!base&&!overlayAt(x,z)&&nearGrade27(x,z);
- if(rim){
-   if(isDiorama())mountainMesh(arr,x,z,gradedCorner27);
-   else quad(arr,[x,gradedCorner27(x,z),z],[x+1,gradedCorner27(x+1,z),z],[x+1,gradedCorner27(x+1,z+1),z+1],[x,gradedCorner27(x,z+1),z+1],rgb('#9fc58e'));
- }else if(isDiorama()&&activeTerrainPreset==='coast'&&!explicitTile(x,z)&&!overlayAt(x,z)){
+ const road=base?streetGrade34(x,z):null;
+ const coast=isDiorama()&&activeTerrainPreset==='coast'&&!explicitTile(x,z);
+ const rim=(!base||coast)&&!overlayAt(x,z)&&nearGrade27(x,z);
+ if(road){
+   quad(arr,[x,road.a,z],[x+1,road.b,z],[x+1,road.c,z+1],[x,road.d,z+1],rgb(c));
+ }else if(rim){
+   if(isDiorama())mountainMesh(arr,x,z,gradedCorner27,coast?coastNaturalColor:hh<.2?naturalGroundColor:mountainColorAt);
+   else quad(arr,[x,gradedCorner27(x,z),z],[x+1,gradedCorner27(x+1,z),z],[x+1,gradedCorner27(x+1,z+1),z+1],[x,gradedCorner27(x,z+1),z+1],rgb(c));
+ }else if(coast&&!overlayAt(x,z)){
    coastNaturalMesh(arr,x,z);
- }else if(base!=='water'&&base!=='beach'&&nearTerrain&&!base&&!overlayAt(x,z)){
-   const cy=(xx,zz)=>{
-     let total=0;
-     for(const a of [-1,0])for(const b of [-1,0])total+=tileHeight(xx+a,zz+b);
-     return total*.25;
-   };
-   if(isDiorama())mountainMesh(arr,x,z,cy);
-   else quad(arr,[x,cy(x,z),z],[x+1,cy(x+1,z),z],[x+1,cy(x+1,z+1),z+1],[x,cy(x,z+1),z+1],rgb(c));
  }else if(isDiorama()&&activeTerrainPreset==='coast'&&(base==='beach'||base==='water')){
-   if(!explicitTile(x,z))coastSurface(arr,x,-.5,z,base);else coastSurface(arr,x,h,z,base);
- }else if(isDiorama()&&!base&&!overlayAt(x,z)&&hh<.15)naturalGroundMesh(arr,x,z);
- else tileTop(arr,x,h,z,1,1,c);
- if(!rim&&isDiorama()&&activeTerrainPreset==='coast'&&!base&&!explicitTile(x,z))coastDuneDetails(arr,x,z);
+   coastSurface(arr,x,h,z,base);
+ }else if(!base&&!overlayAt(x,z)){
+   if(isDiorama())naturalGroundMesh(arr,x,z);
+   else quad(arr,[x,worldGround(x,z),z],[x+1,worldGround(x+1,z),z],[x+1,worldGround(x+1,z+1),z+1],[x,worldGround(x,z+1),z+1],rgb(c));
+ }else tileTop(arr,x,h,z,1,1,c);
+ if(!rim&&coast&&!base)coastDuneDetails(arr,x,z);
  // Small deterministic natural groves on open grassland, not on the beach or tracks.
  if(isDiorama()&&!base&&!overlayAt(x,z)&&!explicitTile(x,z)&&hh<8&&hh>=0&&v>.91&&(x*7+z*11)%23===0){
   const sx=x+.28+rng(x*43+z*23)*.44,sz=z+.27+rng(x*61+z*17)*.42;
   const nearSand=activeTerrainPreset==='coast'&&sz-coastShoreZ(sx)>-17;
   if(!nearSand&&Math.abs(sx-tx)<31&&Math.abs(sz-tz)<31){
-   tree(arr,sx,h+.019,sz,.53+rng(x*13+z*29)*.32,(x*3+z)%3===0?'pine':'broad');
+   tree(arr,sx,(rim?landY34(sx,sz):h)+.019,sz,.53+rng(x*13+z*29)*.32,(x*3+z)%3===0?'pine':'broad');
   }
  }
  // Sparse shrubs and meadow clumps, never placed on tracks, streets, sand or plots.
  if(isDiorama()&&!base&&!overlayAt(x,z)&&!explicitTile(x,z)&&hh<9&&hh>=0&&v>.955 && (x*17+z*19)%11===0){
   const px=x+.26+rng(x*71+z*9)*.40,pz=z+.25+rng(x*9+z*87)*.40;
   const nearShore=activeTerrainPreset==='coast'&&pz-coastShoreZ(px)>-7;
-  if(!nearShore){shrub(arr,px,h+.025,pz,.20+rng(x*19+z*33)*.19,x+z);}
+  if(!nearShore){shrub(arr,px,(rim?landY34(px,pz):h)+.025,pz,.20+rng(x*19+z*33)*.19,x+z);}
  }
  // Tiny mineral fragments: deterministic, no animation cost.
  if(isDiorama()&&!base&&!overlayAt(x,z)&&hh<11 && v>.72 && (x*17+z*19)%7===0){
    const px=x+.22+rng(x*73+z*7)*.56,pz=z+.19+rng(x*13+z*103)*.57;
-   const k=hh>5?'#859184':'#678f5d';
-   pyramid(arr,px-.075,h+.013,pz-.075,.15,.15,.10,k);
-   pyramid(arr,px+.085,h+.013,pz+.045,.11,.11,.075,hh>5?'#a3a69a':'#8ba978');
+   const k=hh>5?'#859184':'#678f5d',ground=rim?landY34(px,pz):h;
+   pyramid(arr,px-.075,ground+.013,pz-.075,.15,.15,.10,k);
+   pyramid(arr,px+.085,ground+.013,pz+.045,.11,.11,.075,hh>5?'#a3a69a':'#8ba978');
  }
  if(isDiorama()&&base==='water'&&activeTerrainPreset!=='coast'&&v>.92&&(x+z)%3===0){
    tileTop(arr,x+.12,h+.028,z+.36,.43,.015,'#91c4cd');
    tileTop(arr,x+.31,h+.028,z+.39,.26,.009,'#b1d4d3');
  }
- if(base!=='water'&&base!=='beach'&&base){
-   for(const [dx,dz] of [[1,0],[0,1]]){let nh=tileHeight(x+dx,z+dz);if(h>nh+.2){let stone=hh>=5?'#8e9187':'#7f9b72';if(dx)quad(arr,[x+1,h,z],[x+1,h,z+1],[x+1,nh,z+1],[x+1,nh,z],rgb(stone));else quad(arr,[x,h,z+1],[x+1,h,z+1],[x+1,nh,z+1],[x,nh,z+1],rgb(stone));}}
- }
+ if(base&&base!=='water'&&base!=='beach')retainingFaces34(arr,x,z,h,road);
  // Se dibuja espuma continua al finalizar la malla, sin rectángulos por casilla.
  if(isDiorama()&&base==='beach'&&activeTerrainPreset==='coast'&&v>.968){
    const px=x+.26+rng(x*29+z*9)*.32,pz=z+.19+rng(x*7+z*13)*.36;
@@ -9140,12 +9364,13 @@ let h=tileHeight(x,z),c=(x+z)%2===0?'#a2ca93':'#9bc58b',v=rng(x*11+z*17),base=re
   addBridgeRail(arr,x,h,z);continue;
  }
 if(t==='road'||t==='avenue'||t==='grandavenue'||t==='pedestrian'||t==='highway'){if(t==='avenue'||t==='grandavenue'){addRoad(arr,x,h,z,'road');roadCenterMark3D(arr,x,h,z,t);}else if(t==='pedestrian'){
- tileTop(arr,x+.04,h+.054,z+.04,.92,.92,'#c5b5a0');
+ const walk=arr.length;tileTop(arr,x+.04,h+.054,z+.04,.92,.92,'#c5b5a0');
  for(let i=0;i<3;i++)tileTop(arr,x+.09+i*.28,h+.057,z+.09,.014,.82,'#e3d7c6');
+ fitPavement34(arr,walk,road,h);
  if(isDiorama()){
-  if((x+z)%3===0){shrub(arr,x+.17,h+.058,z+.19,.32,x+z);gardenBench(arr,x+.46,h+.06,z+.76,0);}
-  if((x*3+z)%7===0)gardenLamp(arr,x+.83,h+.057,z+.18,1.12);
- }else for(let i=0;i<3;i++)cube(arr,x+.15+i*.31,h+.06,z+.10,.07,.10,.07,'#648a70');
+  if((x+z)%3===0){shrub(arr,x+.17,streetY34(x+.17,z+.19)+.058,z+.19,.32,x+z);gardenBench(arr,x+.46,streetY34(x+.46,z+.76)+.06,z+.76,0);}
+  if((x*3+z)%7===0)gardenLamp(arr,x+.83,streetY34(x+.83,z+.18)+.057,z+.18,1.12);
+ }else for(let i=0;i<3;i++)cube(arr,x+.15+i*.31,streetY34(x+.15+i*.31,z+.10)+.06,z+.10,.07,.10,.07,'#648a70');
 }else if(!drawRoadRamps(arr,x,h,z,t))addRoad(arr,x,h,z,t);
 
  }else if(t==='roadbridge'||t==='highwaybridge')addViaduct(arr,x,h,z,t,null);
@@ -9181,7 +9406,8 @@ inv[8]=(a[4]*c4-a[5]*c2+a[7]*c0)*invDet;inv[9]=(-a[0]*c4+a[1]*c2-a[3]*c0)*invDet
 inv[12]=(-a[4]*c3+a[5]*c1-a[6]*c0)*invDet;inv[13]=(a[0]*c3-a[1]*c1+a[2]*c0)*invDet;inv[14]=(-a[12]*s3+a[13]*s1-a[14]*s0)*invDet;inv[15]=(a[8]*s3-a[9]*s1+a[10]*s0)*invDet;return inv}
 function multVec(m,v){return[m[0]*v[0]+m[4]*v[1]+m[8]*v[2]+m[12]*v[3],m[1]*v[0]+m[5]*v[1]+m[9]*v[2]+m[13]*v[3],m[2]*v[0]+m[6]*v[1]+m[10]*v[2]+m[14]*v[3],m[3]*v[0]+m[7]*v[1]+m[11]*v[2]+m[15]*v[3]]}
 function configureCamera(){if(fallback2D)return;let phi=pitch,ce=Math.cos(phi);camPos=[tx+Math.sin(yaw)*distance*ce,Math.sin(phi)*distance+5,tz+Math.cos(yaw)*distance*ce];const proj=perspective(Math.PI/3,W/H,.1,500);
- const height=ride27?.follow&&ride27.kind==='air'?flightPose28(ride27.vehicle).y:0;
+ const height=ride27?.follow&&ride27.kind==='air'?flightPose28(ride27.vehicle).y:
+  drag?.mode==='paint'&&drag.levelStroke?drag.levelStroke.viewHeight:landY34(tx,tz);
  camPos[1]+=height;
  if((ride27?.follow||manualDrive?.kind==='train'&&trainCameraFollow)&&document.body.classList.contains('mobile-hud-open')){
   const hud=$('trainDriveHUD').getBoundingClientRect(),rect=canvas.getBoundingClientRect();
@@ -9201,7 +9427,7 @@ gl.uniform1f(daylightLoc,light.day);gl.uniform1f(twilightLoc,light.twilight);
 gl.uniform1f(materialDetailLoc,qualityTier===0?0:liamDerivatives?(qualityTier===2?1:.28):0);
 }
 function screen(p){if(fallback2D){const sc=fallbackScale();return{x:W/2+(p[0]-tx)*sc,y:H/2+(p[2]-tz)*sc - (p[1]||0)*sc*.32,depth:0}}let q=multVec(cameraVP,[...p,1]);if(q[3]<=.01)return null;return{x:W*(.5+.5*q[0]/q[3]),y:H*(.5-.5*q[1]/q[3]),depth:q[2]/q[3]}}
-function fromScreen(sx,sy){if(fallback2D){let sc=fallbackScale(),x=tx+(sx-W/2)/sc,z=tz+(sy-H/2)/sc;return{x:Math.floor(x),z:Math.floor(z),wx:x,wz:z}}if(!cameraInv)return null;let nx=sx/W*2-1,ny=1-sy/H*2,a=multVec(cameraInv,[nx,ny,-1,1]),b=multVec(cameraInv,[nx,ny,1,1]);if(Math.abs(a[3])<1e-9||Math.abs(b[3])<1e-9)return null;let p=a.slice(0,3).map(v=>v/a[3]),q=b.slice(0,3).map(v=>v/b[3]),delta=q.map((v,i)=>v-p[i]);if(delta[1]>=-.0001)return null;let t=-p[1]/delta[1],x=p[0]+delta[0]*t,z=p[2]+delta[2]*t;return{x:Math.floor(x),z:Math.floor(z),wx:x,wz:z}}
+function fromScreen(sx,sy){if(fallback2D){let sc=fallbackScale(),x=tx+(sx-W/2)/sc,z=tz+(sy-H/2)/sc;return{x:Math.floor(x),z:Math.floor(z),wx:x,wz:z}}if(!cameraInv)return null;let nx=sx/W*2-1,ny=1-sy/H*2,a=multVec(cameraInv,[nx,ny,-1,1]),b=multVec(cameraInv,[nx,ny,1,1]);if(Math.abs(a[3])<1e-9||Math.abs(b[3])<1e-9)return null;let p=a.slice(0,3).map(v=>v/a[3]),q=b.slice(0,3).map(v=>v/b[3]),delta=q.map((v,i)=>v-p[i]);if(delta[1]>=-.0001)return null;const [x,z]=groundHit34(p,delta);return{x:Math.floor(x),z:Math.floor(z),wx:x,wz:z}}
 // COMPONENTE H · Subida de geometría dinámica con reserva reutilizable.
 // Se crea memoria temporal solo si la geometría supera la capacidad anterior.
 let dynamicCapacity=0,dynamicFloatScratch=new Float32Array(0),dynamicUploadCount=0,dynamicAllocations=0,dynamicBytesLast=0;
@@ -9523,7 +9749,7 @@ function makePeopleMeshes(arr){
   const xx=pt.x, zz=pt.z, dx=pt2.x-pt.x, dz=pt2.z-pt.z;
   const heading=Math.atan2(dz||.001,dx||.001),dir=[Math.cos(heading),Math.sin(heading)],side=[-dir[1],dir[0]];
   const phase=moving?time*(6+a.seed*2)+a.i*1.7:0;
-  const gy=tileHeight(Math.floor(xx),Math.floor(zz));
+  const gy=streetY34(xx,zz);
   if(a.role==='pet'){
     const dog=a.i%2===0,body=dog?'#a7805a':'#999fa6';
     const leap=moving?.018*Math.abs(Math.sin(phase*2)):0;
@@ -9571,7 +9797,7 @@ function makeCarsMeshes(arr){
    const p=ride27?.vehicle===c?carPose27(c):road22CarAdvance(c,deltaCar,trafficSnapshot().busFactor);
    if(!p)continue;
    const xx=p.x,zz=p.z,angle=p.angle;
-   const base=tileHeight(Math.floor(xx),Math.floor(zz))+.07, body=['#c94747','#4e83bd','#d8b34a','#4e9b72','#d9d9d9'][Math.floor(c.seed*5)%5], ux=Math.cos(angle),uz=Math.sin(angle),vx=-uz,vz=ux;
+   const start=arr.length,base=streetY34(xx,zz)+.09, body=['#c94747','#4e83bd','#d8b34a','#4e9b72','#d9d9d9'][Math.floor(c.seed*5)%5], ux=Math.cos(angle),uz=Math.sin(angle),vx=-uz,vz=ux;
    const rbox=(cx,cy,cz,len,w,h,col)=>{const L=len/2,B=w/2,pt=(a,b,t)=>[cx+ux*a+vx*b,t,cz+uz*a+vz*b];const p=[pt(-L,-B,cy),pt(L,-B,cy),pt(L,B,cy),pt(-L,B,cy)],q=[pt(-L,-B,cy+h),pt(L,-B,cy+h),pt(L,B,cy+h),pt(-L,B,cy+h)],clr=rgb(col);quad(arr,p[0],p[3],p[2],p[1],mulColor(clr,.62));quad(arr,q[0],q[1],q[2],q[3],mulColor(clr,1.06));for(let k=0;k<4;k++)quad(arr,p[k],p[(k+1)%4],q[(k+1)%4],q[k],mulColor(clr,[.84,.75,.90,.82][k]));};
    rbox(xx,base,zz,.58,.30,.16,body); rbox(xx+.035*ux,base+.14,zz+.035*uz,.31,.24,.11,'#9ec3d7');
    rbox(xx-.08*ux,base+.05,zz-.08*uz,.06,.26,.04,'#f6f2da');
@@ -9590,6 +9816,7 @@ function makeCarsMeshes(arr){
     rbox(xx+ux*.292+vx*side,base+.065,zz+uz*.292+vz*side,.023,.045,.042,dark?'#ffe4a3':'#c8dce3');
     rbox(xx-ux*.292+vx*side,base+.061,zz-uz*.292+vz*side,.025,.047,.035,slow?'#f13d38':'#b14e4a');
    }
+   pitchVehicle34(arr,start,xx,zz,angle,base,.18);
  }
 }
 function stationCapacity(keyName){ const t=world.get(keyName); return t==='central'?4:2; }
@@ -10429,8 +10656,8 @@ function updateBuses(dt){for(const line of busLines){if(!line.path||line.path.le
  }
 }}}
 function drawTransitLines2D(ctx,at,scale){if(!showTransitLines)return;for(const line of busLines){if(!line.path.length)continue;ctx.save();ctx.strokeStyle=line.color;ctx.globalAlpha=.80;ctx.lineWidth=Math.max(3,scale*.14);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();line.path.forEach(([x,z],i)=>{const p=at(x+.5,z+.5);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)});ctx.stroke();ctx.restore();}}
-function drawTransitLines3D(){if(!showTransitLines||!g)return;for(const line of busLines){g.save();g.strokeStyle=line.color;g.globalAlpha=.9;g.lineWidth=4;g.lineCap='round';g.lineJoin='round';g.beginPath();let drawn=0;for(const [x,z]of line.path){const p=screen([x+.5,tileHeight(x,z)+.25,z+.5]);if(!p)continue;if(!drawn++)g.moveTo(p.x,p.y);else g.lineTo(p.x,p.y)}if(drawn>1)g.stroke();g.restore();}}
-function meshBus(arr,xx,zz,ang,color){const y=tileHeight(Math.floor(xx),Math.floor(zz))+.12,ux=Math.cos(ang),uz=Math.sin(ang),vx=-uz,vz=ux;
+function drawTransitLines3D(){if(!showTransitLines||!g)return;for(const line of busLines){g.save();g.strokeStyle=line.color;g.globalAlpha=.9;g.lineWidth=4;g.lineCap='round';g.lineJoin='round';g.beginPath();let drawn=0;for(const [x,z]of line.path){const p=screen([x+.5,streetY34(x+.5,z+.5)+.25,z+.5]);if(!p)continue;if(!drawn++)g.moveTo(p.x,p.y);else g.lineTo(p.x,p.y)}if(drawn>1)g.stroke();g.restore();}}
+function meshBus(arr,xx,zz,ang,color){const y=streetY34(xx,zz)+.12,ux=Math.cos(ang),uz=Math.sin(ang),vx=-uz,vz=ux;
  const box=(off,len,w,h,col,yy=0,side=0)=>{const x=xx+ux*off+vx*side,z=zz+uz*off+vz*side,p=(a,b,v)=>[x+ux*a+vx*b,y+yy+v,z+uz*a+vz*b],L=len/2,B=w/2;
  const a=p(-L,-B,0),b=p(L,-B,0),c=p(L,B,0),d=p(-L,B,0),A=p(-L,-B,h),B1=p(L,-B,h),C=p(L,B,h),D=p(-L,B,h),cl=rgb(col);quad(arr,a,b,B1,A,cl);quad(arr,b,c,C,B1,cl);quad(arr,c,d,D,C,cl);quad(arr,d,a,A,D,cl);quad(arr,A,B1,C,D,cl);};
  box(0,.64,.24,.30,color);box(0,.61,.22,.075,'#e4e7e9',.285);
@@ -10481,8 +10708,10 @@ function meshBus(arr,xx,zz,ang,color){const y=tileHeight(Math.floor(xx),Math.flo
  }
 
 }
-function renderBusMeshes(arr){for(const line of busLines)for(const bus of line.vehicles){const p=busPosition(bus,line);if(Math.abs(p.x-tx)>50||Math.abs(p.z-tz)>50)continue;meshBus.currentVehicle=bus;meshBus(arr,p.x,p.z,p.angle,line.color);
- destination28(arr,p.x,tileHeight(p.x|0,p.z|0)+.12,p.z,Math.cos(p.angle),Math.sin(p.angle),line.id);}}
+function renderBusMeshes(arr){for(const line of busLines)for(const bus of line.vehicles){const p=busPosition(bus,line);if(Math.abs(p.x-tx)>50||Math.abs(p.z-tz)>50)continue;const start=arr.length,y=streetY34(p.x,p.z)+.12;
+ meshBus.currentVehicle=bus;meshBus(arr,p.x,p.z,p.angle,line.color);
+ destination28(arr,p.x,y,p.z,Math.cos(p.angle),Math.sin(p.angle),line.id);
+ pitchVehicle34(arr,start,p.x,p.z,p.angle,y,.21);}}
 function selectedVehicle(){if(manualDrive?.kind==='bus'){const rec=busRecord(manualDrive.id);return rec?.bus||null;}if(manualDrive?.kind==='train')return trainList.find(t=>t.id===manualDrive.id);return null;}
 function engageManual(kind){if(ride27)releaseRide27();if(kind==='bus'){const v=busRecord(selectedBusId);if(!v)return msg('Seleccioná un bus de una línea.');manualDrive={kind,id:v.bus.id};v.bus.mode='manual';v.bus.manualSpeed=.00020;const pos=busPosition(v.bus,v.line);tx=pos.x;tz=pos.z;}else{const t=selectedTrain();if(!t)return msg('Seleccioná un tren de la flota.');if(t.status==='crashed'||t.status==='depot'||t.status==='rescueReturn')return msg('Primero esperá a que la formación termine su maniobra actual.');manualDrive={kind,id:t.id};trainCameraFollow=true;t.follow=false;t.autoService=false;t.manualSpeed=t.manualSpeed??t.cruiseSpeed??t.speed??.00032;t.manualDirection=t.manualDirection||t.cruiseDirection||1;t.cruiseMode=false;if(t.status==='terminalWait'||t.status==='dwell')t.status='paused';if(t.status==='parked'||t.status==='blockedWreck')t.status='paused';}
  distance=14;pitch=.52;meshdirt=true;refreshDriveStatus();msg('🎮 Control manual activado. W acelera, S frena, Espacio detiene y «Volver a automático» devuelve el mando.');}
@@ -10984,7 +11213,7 @@ function rideBounds28(r){
    bus:[.72,.36,.52],car:[.63,.32,.34],fire:[.76,.37,.64],crane:[.85,.37,.81],metro:[.85,.45,.11]
   })[r.kind];
  const a=p.angle||0,ux=Math.cos(a),uz=Math.sin(a);
- const ground=air?p.y:tileHeight(Math.floor(p.x),Math.floor(p.z));
+ const ground=air?p.y:streetY34(p.x,p.z);
  const hull=[],plan=r.kind==='metro';
  const project=(u,v,h)=>screen([p.x+ux*u-uz*v,fallback2D?0:ground+h,p.z+uz*u+ux*v]);
  const center=project(0,0,plan?.04:height*.5);if(!center)return;
@@ -10999,7 +11228,7 @@ function pickRide27(p,touch,exact=false){
   if((r.kind==='metro')!==!!metroVisible)continue;
   const hit=rideBounds28(r);if(!hit)continue;
   if(r.kind==='bus'&&!exact){
-   const q=ridePosition27(r),f=screen([q.x+.305*Math.cos(q.angle),fallback2D?0:tileHeight(q.x|0,q.z|0)+.54,q.z+.305*Math.sin(q.angle)]);
+   const q=ridePosition27(r),f=screen([q.x+.305*Math.cos(q.angle),fallback2D?0:streetY34(q.x+.305*Math.cos(q.angle),q.z+.305*Math.sin(q.angle))+.54,q.z+.305*Math.sin(q.angle)]);
    if(f&&Math.hypot(f.x-p.x,f.y-p.y)<12*W/Math.max(1,canvas.clientWidth))return r.id;
   }
   const d=trainHitDistance(p,hit.hull),offset=Math.hypot(p.x-hit.center.x,p.y-hit.center.y);
@@ -11078,23 +11307,23 @@ function secondaryMenu27(e){
 }
 function plateau27(x,z,type,silent){
  const radius=Number($('gradeWidth27').value),dir=type==='raise'?1:-1;
- const stroke=drag?.mode==='paint'?(drag.levelStroke??={target:clamp(levelAt(x,z)+dir,-3,32)}):
-  {target:clamp(levelAt(x,z)+dir,-3,32)};
+ const newStroke=()=>({viewHeight:landY34(tx,tz),target:type==='flatten'?2*(streetGrade34(x,z)?.center??tileHeight(x,z)):clamp(levelAt(x,z)+dir,-3,32)});
+ const stroke=drag?.mode==='paint'?(drag.levelStroke??=newStroke()):newStroke();
  const target=stroke.target,changes=[];
  for(let i=-radius;i<=radius;i++)for(let j=-radius;j<=radius;j++){
   const u=x+i,v=z+j;
   if(!valid(u,v)||(levelAt(u,v)===target&&leveled27.has(key(u,v))))continue;
   const tile=read(u,v);
-  if(['water','beach','plot'].includes(tile)||FOOTPRINTS[tile])continue;
+  if((tile&&!pavement34.has(tile))||overlayAt(u,v)||metroEntrances.has(key(u,v))||groundCrossings.has(key(u,v)))continue;
   changes.push(key(u,v));
  }
  const cost=changes.filter(k=>tileHeight(...parse(k))!==target*.5).length*by[type].price;
- if(!changes.length){if(!silent)msg('Elegí terreno libre. El agua, las playas y los edificios conservan su altura.');return false;}
+ if(!changes.length){if(!silent)msg('Elegí suelo libre o una calle. Las construcciones, las vías y el agua conservan su altura.');return false;}
  if(money<cost){if(!silent)msg('Necesitás $'+cost+' para nivelar esta superficie.');return false;}
  if(!stroke.recorded){remember();stroke.recorded=true;}
- for(const kk of changes){leveled27.add(kk);if(target)elev.set(kk,target);else elev.delete(kk);}
+ for(const kk of changes)setGrade34(kk,target);
  money-=cost;setBuilt(x,z);
- if(!silent){stats();msg('Nivel '+target+' · Arrastrá para continuar a esta misma altura.');}
+ if(!silent){stats();msg('Nivel '+Number(target.toFixed(2))+' · Arrastrá para continuar a esta misma altura.');}
  return true;
 }
 
@@ -11917,8 +12146,8 @@ function drawDioramaLights(){
  }
  g.restore();
 }
-function labels(){g.clearRect(0,0,W,H);drawDioramaLights();drawNumbers28(g,(x,h,z)=>screen([x,h,z]),H/(distance*1.16));drawTransitLines3D();drawBoardingEvents3D();drawMetroPlan3D();drawStraightPreview(g,(x,z)=>screen([x,tileHeight(Math.floor(x),Math.floor(z))+.28,z]));drawFootprintPreview(g,(x,y,z)=>screen([x,y,z])); if(crashFlash>0 && crashFlashAt && Math.hypot(tx-crashFlashAt.x,tz-crashFlashAt.z)<60){g.fillStyle=`rgba(255,150,45,${Math.min(.20,crashFlash/2200)})`;g.fillRect(0,0,W,H);}g.font='bold 14px system-ui';let count=0;for(const [kk,label] of (labelsVisible&&!metroVisible?names:[])){if(count>=60)break;let [x,z]=parse(kk),t=read(x,z);if(Math.abs(x-tx)>45||Math.abs(z-tz)>45)continue;let Y=tileHeight(x,z)+(t&&['apt1','apt2','apt3','empire','chrysler','flatiron'].includes(t)?4:1.8),p=screen([x+.5,Y,z+.5]);if(!p||p.x<-100||p.x>W+100||p.y<-50||p.y>H+50)continue;let w=Math.min(260,g.measureText(label).width+15);if(quickLabelExcluded(p.x,p.y-5,w,24))continue;g.fillStyle='#fff9e8e9';g.beginPath();g.roundRect(p.x-w/2,p.y-17,w,23,5);g.fill();g.fillStyle='#24443b';g.textAlign='center';g.fillText(label,p.x,p.y);count++}
-if(cursor){const p=screen([cursor.x+.5,tileHeight(cursor.x,cursor.z)+.1,cursor.z+.5]);if(p){g.strokeStyle='#f4c34d';g.lineWidth=3;g.strokeRect(p.x-7,p.y-5,14,10)}}}
+function labels(){g.clearRect(0,0,W,H);drawDioramaLights();drawNumbers28(g,(x,h,z)=>screen([x,h,z]),H/(distance*1.16));drawTransitLines3D();drawBoardingEvents3D();drawMetroPlan3D();drawStraightPreview(g,(x,z)=>screen([x,landY34(x,z)+.18,z]));drawFootprintPreview(g,(x,y,z)=>screen([x,y,z])); if(crashFlash>0 && crashFlashAt && Math.hypot(tx-crashFlashAt.x,tz-crashFlashAt.z)<60){g.fillStyle=`rgba(255,150,45,${Math.min(.20,crashFlash/2200)})`;g.fillRect(0,0,W,H);}g.font='bold 14px system-ui';let count=0;for(const [kk,label] of (labelsVisible&&!metroVisible?names:[])){if(count>=60)break;let [x,z]=parse(kk),t=read(x,z);if(Math.abs(x-tx)>45||Math.abs(z-tz)>45)continue;let Y=tileHeight(x,z)+(t&&['apt1','apt2','apt3','empire','chrysler','flatiron'].includes(t)?4:1.8),p=screen([x+.5,Y,z+.5]);if(!p||p.x<-100||p.x>W+100||p.y<-50||p.y>H+50)continue;let w=Math.min(260,g.measureText(label).width+15);if(quickLabelExcluded(p.x,p.y-5,w,24))continue;g.fillStyle='#fff9e8e9';g.beginPath();g.roundRect(p.x-w/2,p.y-17,w,23,5);g.fill();g.fillStyle='#24443b';g.textAlign='center';g.fillText(label,p.x,p.y);count++}
+if(cursor){const p=screen([cursor.x+.5,landY34(cursor.x+.5,cursor.z+.5)+.1,cursor.z+.5]);if(p){g.strokeStyle='#f4c34d';g.lineWidth=3;g.strokeRect(p.x-7,p.y-5,14,10)}}}
 // Both renderers draw the plan last so it remains visible below surface buildings
 // and when labels are off. The coordinates match the ground used for picking.
 function drawSubwayOverlay(c,at,scale){
@@ -12495,10 +12724,11 @@ function drawFootprintPreview(c,project){
  const {x,z}=footprintPreview;
  const check=canPlacePlot(x,z,tool),w=check.w,h=check.h;
  const bad=new Set(check.bad.map(a=>key(a[0],a[1])));
+ const pad=check.ok&&!check.upgrade?padHeight34(x,z,tool):null;
  c.save();
  for(let dz=0;dz<h;dz++)for(let dx=0;dx<w;dx++){
   const xx=x+dx,zz=z+dz,invalid=bad.has(key(xx,zz));
-  const ys=tileHeight(Math.min(SIZE-1,Math.max(0,xx)),Math.min(SIZE-1,Math.max(0,zz)))+.16;
+  const ys=(pad??tileHeight(Math.min(SIZE-1,Math.max(0,xx)),Math.min(SIZE-1,Math.max(0,zz))))+.16;
   const corners=[[xx,zz],[xx+1,zz],[xx+1,zz+1],[xx,zz+1]].map(([px,pz])=>project(px,ys,pz));
   if(corners.some(p=>!p))continue;
   c.beginPath();c.moveTo(corners[0].x,corners[0].y);
@@ -12506,7 +12736,7 @@ function drawFootprintPreview(c,project){
   c.fillStyle=invalid?'rgba(224,67,69,.34)':'rgba(52,204,128,.32)';c.fill();
   c.strokeStyle=invalid?'#e94f55':'#45f2a0';c.lineWidth=1.6;c.stroke();
  }
- const center=project(x+w/2,tileHeight(x,z)+.45,z+h/2);
+ const center=project(x+w/2,(pad??tileHeight(x,z))+.45,z+h/2);
  if(center){
   const desc=(check.ok?'✓ ':'✕ ')+(check.upgrade?'Ampliar · $3350':by[tool].name)+` · ${w}×${h}`;
   c.font='bold 12px system-ui';const ww=Math.min(300,c.measureText(desc).width+22);
@@ -12595,7 +12825,7 @@ function panMapPixels(dx,dy){
  }
 }
 function syncMoveAndOrbitButtons(){
- $('grade27').hidden=panMode||orbitMode||!['raise','lower'].includes(tool);
+ $('grade27').hidden=panMode||orbitMode||!['flatten','raise','lower'].includes(tool);
  $('pan').classList.toggle('active',panMode);$('orbit').classList.toggle('active',orbitMode);
  $('mobilePan').setAttribute('aria-pressed',String(panMode));
  $('mobileOrbit').setAttribute('aria-pressed',String(orbitMode));
@@ -12723,7 +12953,7 @@ if(drag.mode==='metroPick'){if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)<=7*
 // In touch building/vehicle selection, swiping must move the map, never place
 // a building at the first finger-down point. Drawing tools still draw normally.
 if(e.pointerType==='touch' && drag.mode==='paint' && drag.touchPendingPaint &&
- !['erase','upgradeRoad','raise','lower','water','beach'].includes(tool) &&
+ !['erase','upgradeRoad','flatten','raise','lower','water','beach'].includes(tool) &&
  Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>Math.max(10,W*.018)){
  drag.mode='pan';drag.touchPendingPaint=false;setFootprintPreview(null);
  freeTrainCamera();
@@ -12736,7 +12966,7 @@ else if(drag.mode==='pan'){
  }
 else if(drag.mode==='straight'){if(pos&&valid(pos.x,pos.z)){drag.current={x:pos.x,z:pos.z};if(drag.free)rc17AppendPath(drag.path,drag.current);}}
 else if(drag.mode==='plotpreview'){if(pos&&valid(pos.x,pos.z))setFootprintPreview(pos);}
-else if(pos&&valid(pos.x,pos.z)&&drag.prev&&['rail','metroRail','road','avenue','grandavenue','pedestrian','highway','tram','mono','hsr','upgradeRoad','erase','bridge','roadbridge','highwaybridge','yard','tunnel','raise','lower','water','beach'].includes(tool)){if(pos.x!==drag.prev.x||pos.z!==drag.prev.z){drawLineCells(drag.prev,pos);drag.prev=pos;drag.touchPendingPaint=false;stats()}}
+else if(pos&&valid(pos.x,pos.z)&&drag.prev&&['rail','metroRail','road','avenue','grandavenue','pedestrian','highway','tram','mono','hsr','upgradeRoad','erase','bridge','roadbridge','highwaybridge','yard','tunnel','flatten','raise','lower','water','beach'].includes(tool)){if(pos.x!==drag.prev.x||pos.z!==drag.prev.z){drawLineCells(drag.prev,pos);drag.prev=pos;drag.touchPendingPaint=false;stats()}}
 drag.last=p;e.preventDefault()}
 canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerleave',()=>{$('buildingHoverTag')?.classList.remove('visible');if(!MOBILE_BP.matches&&!TOUCH_SCREEN.matches)setFootprintPreview(null);});canvas.addEventListener('pointerup',e=>{
  if(e.button>2)return;
@@ -13859,6 +14089,10 @@ if(new URLSearchParams(location.search).has('liam_qa')||window.__LIAM_TEST_MODE_
   },
   // Pure observations of the current camera and graph, plus a controlled
   // emergency clock. Available only with the existing QA query parameter.
+  surface34:(x,z)=>{
+   const i=Math.floor(x),j=Math.floor(z),p=streetGrade34(i,j);
+   return {grade:p?[p.a,p.b,p.c,p.d]:null,ground:landY34(x,z),y:streetY34(x,z),base:tileHeight(i,j)};
+  },
   grade27:(x,z)=>{
    const vertices=[];mountainMesh(vertices,x,z,gradedCorner27);
    return {leveled:leveled27.has(key(x,z)),base:tileHeight(x,z),vertices:vertices.filter((_,i)=>i%6===1)};
@@ -13888,7 +14122,7 @@ if(new URLSearchParams(location.search).has('liam_qa')||window.__LIAM_TEST_MODE_
     incidents:incidents.map(a=>({stage:a.stage,kind:a.kindImpact,ids:a.trainIds,derailed:a.derailed}))
   }),
   point25:(x,z)=>{
-   const p=screen([x+.5,0,z+.5]),r=canvas.getBoundingClientRect();
+   const p=screen([x+.5,fallback2D?0:landY34(x+.5,z+.5),z+.5]),r=canvas.getBoundingClientRect();
    return {x:r.left+p.x*r.width/W,y:r.top+p.y*r.height/H};
   },
   bridge25:(x,z)=>{

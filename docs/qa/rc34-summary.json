@@ -1,0 +1,467 @@
+{
+  "release": "1.0.0-rc.34",
+  "base": "263e994389cb6b14e17b81f914370da2e0a76e5c",
+  "revision": "5d51a8abb7391bb80c9b",
+  "runs": {
+    "chromium": {
+      "total": 62,
+      "passed": [
+        "desktop/railplay",
+        "desktop/town",
+        "desktop/rail",
+        "desktop/empty",
+        "phone-portrait/railplay",
+        "phone-portrait/town",
+        "phone-portrait/rail",
+        "phone-portrait/empty",
+        "phone-landscape/railplay",
+        "phone-landscape/town",
+        "phone-landscape/rail",
+        "phone-landscape/empty",
+        "tablet-portrait/railplay",
+        "tablet-portrait/town",
+        "tablet-portrait/rail",
+        "tablet-portrait/empty",
+        "tablet-landscape/railplay",
+        "tablet-landscape/town",
+        "tablet-landscape/rail",
+        "tablet-landscape/empty",
+        "terrain34/dip-hill-bend-and-crossing",
+        "terrain34/buildings-runway-and-undo",
+        "terrain34/phone-brush-and-road",
+        "integration33/station-editor-and-parallel-lines",
+        "integration33/edit-line-and-reopen",
+        "integration33/architecture-and-construction",
+        "city28/connected-transit-and-lighting",
+        "city28/direct-car-fire-and-train",
+        "city28/airfield-upgrade-flight",
+        "dispatch/depot-quick-controls",
+        "dispatch/touch-train-6-phone",
+        "dispatch/impact-from-depot-and-reverse-gap",
+        "dispatch/contact-tow-cut-and-no-false-impact",
+        "dispatch/pad-secondary-and-level-stroke",
+        "drive/cars-bus-boats-and-subway",
+        "drive/car-stop-in-backup-map",
+        "drive/fire-convoy-and-crane",
+        "mouse/railplay/camera-and-rail",
+        "mouse/town/camera-and-rail",
+        "mouse/rail/camera-and-rail",
+        "mouse/empty/camera-and-rail",
+        "emergency/accept-queue-and-release",
+        "emergency/request-before-station",
+        "bridge/street-first-rail-first-and-train",
+        "metro/3d-build-from-toolbar-and-run",
+        "metro/2d-build-from-toolbar-and-run",
+        "monuments/tablet-styles-and-save",
+        "monuments/map-without-webgl",
+        "map/contrast-mouse-trackpad",
+        "rail/manual-clear-track-and-reimpact",
+        "rail/reverse-impact",
+        "rail/context-encounter-and-yard",
+        "rail/property-impact-and-fire",
+        "emergency/two-trucks-occupied-crossing-hoses",
+        "emergency/moving-train-crossing",
+        "city/railplay/frontages-and-train-actions",
+        "city/town/frontages-and-train-actions",
+        "city/rail/frontages-and-train-actions",
+        "city/empty/frontages-and-train-actions",
+        "tablet/touch-pan-pinch-rotate",
+        "PWA/offline/cold-reopen",
+        "PWA/update/reject-broken-bundle/activate"
+      ],
+      "terrain": [
+        {
+          "edges": 138,
+          "largestGap": 0,
+          "largestJump": 4.496848114987628e-06,
+          "peak": 2.016498863851679,
+          "ends": [
+            0,
+            0
+          ],
+          "dip": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "survey": [
+            [
+              "498,478",
+              1
+            ],
+            [
+              "500,478",
+              -1
+            ]
+          ],
+          "rail": {
+            "grade": [
+              1.0312025219170466,
+              1.0312025219170466,
+              1.0312025219170466,
+              1.0312025219170466
+            ],
+            "ground": 1.0312025219170466,
+            "y": 1.0312025219170466,
+            "base": 1.0312025219170466
+          },
+          "bus": true,
+          "renderer": "WebGL",
+          "same": true
+        },
+        {
+          "ready": true,
+          "pad": [
+            0.9035170507651074,
+            0.9035170507651074
+          ],
+          "front": 0.9035170507651074,
+          "undone": true,
+          "ok": true,
+          "cells": 84,
+          "levels": 1,
+          "unchanged": true,
+          "price": 210
+        },
+        {
+          "heights": [
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835
+          ],
+          "house": "house",
+          "tool": "flatten",
+          "cells": [
+            "road",
+            "road",
+            "road",
+            "road",
+            "road"
+          ]
+        }
+      ]
+    },
+    "chromium_final": {
+      "total": 5,
+      "passed": [
+        "terrain34/dip-hill-bend-and-crossing",
+        "terrain34/buildings-runway-and-undo",
+        "terrain34/phone-brush-and-road",
+        "dispatch/pad-secondary-and-level-stroke",
+        "bridge/street-first-rail-first-and-train"
+      ],
+      "terrain": [
+        {
+          "edges": 138,
+          "largestGap": 0,
+          "largestJump": 4.496848114987628e-06,
+          "slope": 0.2200000000000002,
+          "peak": 2.016498863851679,
+          "ends": [
+            0,
+            0
+          ],
+          "dip": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "survey": [
+            [
+              "498,478",
+              1
+            ],
+            [
+              "500,478",
+              -1
+            ]
+          ],
+          "rail": {
+            "grade": [
+              1.0312025219170466,
+              1.0312025219170466,
+              1.0312025219170466,
+              1.0312025219170466
+            ],
+            "ground": 1.0312025219170466,
+            "y": 1.0312025219170466,
+            "base": 1.0312025219170466
+          },
+          "bus": true,
+          "renderer": "WebGL",
+          "same": true
+        },
+        {
+          "ready": true,
+          "pad": [
+            0.9035170507651074,
+            0.9035170507651074
+          ],
+          "front": 0.9035170507651074,
+          "undone": true,
+          "ok": true,
+          "cells": 84,
+          "levels": 1,
+          "unchanged": true,
+          "price": 210
+        },
+        {
+          "heights": [
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835
+          ],
+          "house": "house",
+          "tool": "flatten",
+          "cells": [
+            "road",
+            "road",
+            "road",
+            "road",
+            "road"
+          ]
+        }
+      ]
+    },
+    "firefox_final": {
+      "total": 3,
+      "passed": [
+        "terrain34/dip-hill-bend-and-crossing",
+        "terrain34/buildings-runway-and-undo",
+        "terrain34/phone-brush-and-road"
+      ],
+      "terrain": [
+        {
+          "edges": 138,
+          "largestGap": 0,
+          "largestJump": 4.496848114987628e-06,
+          "slope": 0.2200000000000002,
+          "peak": 2.016498863851679,
+          "ends": [
+            0,
+            0
+          ],
+          "dip": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "survey": [
+            [
+              "498,478",
+              1
+            ],
+            [
+              "500,478",
+              -1
+            ]
+          ],
+          "rail": {
+            "grade": [
+              1.0312025219170466,
+              1.0312025219170466,
+              1.0312025219170466,
+              1.0312025219170466
+            ],
+            "ground": 1.0312025219170466,
+            "y": 1.0312025219170466,
+            "base": 1.0312025219170466
+          },
+          "bus": true,
+          "renderer": "Canvas 2D",
+          "same": true
+        },
+        {
+          "ready": true,
+          "pad": [
+            0.9035170507651074,
+            0.9035170507651074
+          ],
+          "front": 0.9035170507651074,
+          "undone": true,
+          "ok": true,
+          "cells": 84,
+          "levels": 1,
+          "unchanged": true,
+          "price": 210
+        },
+        {
+          "heights": [
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835
+          ],
+          "house": "house",
+          "tool": "flatten",
+          "cells": [
+            "road",
+            "road",
+            "road",
+            "road",
+            "road"
+          ]
+        }
+      ]
+    },
+    "webkit_final": {
+      "total": 4,
+      "passed": [
+        "terrain34/dip-hill-bend-and-crossing",
+        "terrain34/buildings-runway-and-undo",
+        "terrain34/phone-brush-and-road",
+        "dispatch/pad-secondary-and-level-stroke"
+      ],
+      "terrain": [
+        {
+          "edges": 138,
+          "largestGap": 0,
+          "largestJump": 4.496848114765584e-06,
+          "slope": 0.2200000000000002,
+          "peak": 2.016498863851679,
+          "ends": [
+            0,
+            0
+          ],
+          "dip": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "survey": [
+            [
+              "498,478",
+              1
+            ],
+            [
+              "500,478",
+              -1
+            ]
+          ],
+          "rail": {
+            "grade": [
+              1.0312025219170469,
+              1.0312025219170469,
+              1.0312025219170469,
+              1.0312025219170469
+            ],
+            "ground": 1.0312025219170469,
+            "y": 1.0312025219170469,
+            "base": 1.0312025219170469
+          },
+          "bus": true,
+          "renderer": "WebGL",
+          "same": true
+        },
+        {
+          "ready": true,
+          "pad": [
+            0.9035170507651078,
+            0.9035170507651078
+          ],
+          "front": 0.9035170507651078,
+          "undone": true,
+          "ok": true,
+          "cells": 84,
+          "levels": 1,
+          "unchanged": true,
+          "price": 210
+        },
+        {
+          "heights": [
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835,
+            1.7579283221274835
+          ],
+          "house": "house",
+          "tool": "flatten",
+          "cells": [
+            "road",
+            "road",
+            "road",
+            "road",
+            "road"
+          ]
+        }
+      ]
+    }
+  },
+  "migration": {
+    "source": "1.0.0-rc.33",
+    "tiles": 544,
+    "metroTiles": 9,
+    "subwayLines": 1,
+    "trains": 9,
+    "slot": 2,
+    "offline": true,
+    "rename": true
+  },
+  "physicalDevices": false
+}

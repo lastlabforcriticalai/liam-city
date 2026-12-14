@@ -1,6 +1,6 @@
 # Liam City
 
-Simulación ferroviaria y urbana de **LAST Lab**. En RC33 podés conducir con un toque en el mapa, crear servicios urbanos con dos paradas y hacer volar aviones. El alumbrado sigue el reloj de la ciudad.
+Simulación ferroviaria y urbana de **LAST Lab**. En RC34, las calles siguen el relieve y las parcelas se nivelan al construir. Podés conducir con un toque en el mapa, crear servicios urbanos con dos paradas y hacer volar aviones. El alumbrado sigue el reloj de la ciudad.
 
 **[▶ Abrir Liam City](https://lastlabforcriticalai.github.io/liam-city/)** · [Pruebas y capturas](docs/QA.md)
 
@@ -55,7 +55,7 @@ En el modo de la manito, tocá la carrocería una vez para empezar a conducir. T
 
 ## Aeropuerto
 
-En **Vías**, elegí **Aeródromo** y ubicá una parcela nivelada de 14 × 6. Conectá una calle al predio para que salga la avioneta. Tocá el avión para controlar la velocidad, detenerlo o seguirlo con la cámara. El despegue, el circuito y la aproximación siguen una trayectoria programada.
+En **Vías**, elegí **Aeródromo** y elegí un espacio libre de 14 × 6. La obra nivela la pista automáticamente. Conectá una calle al predio para que salga la avioneta. Tocá el avión para controlar la velocidad, detenerlo o seguirlo con la cámara. El despegue, el circuito y la aproximación siguen una trayectoria programada.
 
 | Obra | Nivel | Costo en el juego |
 | --- | ---: | ---: |
@@ -70,6 +70,12 @@ Para ampliar, elegí **Aeropuerto internacional** y tocá la parcela del aeródr
 En **Estadísticas → Rendimiento → Atmósfera del diorama**, elegí **Día y noche según el reloj**. Para mirar la iluminación sin esperar, usá **Vista de noche**. Volvé a la opción del reloj para recuperar el ciclo. El ajuste se aplica en Clásico y Diorama.
 
 ## Nivelar una superficie
+
+Las calles, avenidas, peatonales y autopistas se adaptan a las lomas en las vistas 3D. Si una calle vieja cruza un pozo de una casilla, abrí la ciudad para ver el empalme corregido. No hace falta volver a trazarla. En el plano de respaldo se ve el recorrido desde arriba.
+
+Cada edificio nuevo se apoya en una base horizontal. Si hay una calle contigua se toma la altura del frente más próximo al centro de la parcela. Si está aislado, se promedian las alturas de la parcela. La nivelación forma parte del costo de la obra.
+
+Para copiar una altura, elegí **Terreno → Aplanar terreno**. En **Superficie** seleccioná 1 casilla, 3 × 3, 5 × 5 o 9 × 9. Tocá la casilla de referencia o arrastrá desde ella para nivelar una franja. Cuesta $12 por casilla cuya altura cambia. **Deshacer** revierte toda la pasada.
 
 En **Terreno**, elegí **Elevar terreno** o **Bajar terreno**. El selector **Superficie** permite trabajar en anchos de 1, 3, 5 o 9 casillas. Empezá sobre la altura de referencia y arrastrá sin soltar. Toda la franja queda un nivel por encima o por debajo del punto de partida, incluso si volvés a pasar por el mismo lugar. Cada casilla modificada cuesta $12. Se respetan el agua, las playas y las parcelas edificadas.
 
