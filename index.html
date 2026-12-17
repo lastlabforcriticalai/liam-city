@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.53" />
+</style><meta name="liam-city-build" content="1.0.0-rc.54" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.53';
+const GAME_BUILD='1.0.0-rc.54';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1854,7 +1854,7 @@ const tools=[
 {id:'officecorporate',name:'Torre corporativa',ic:'🏢',price:1250,lv:4,group:'houses'},
 {id:'officeconsult',name:'Oficinas y consultoría',ic:'💼',price:480,lv:2,group:'houses'},
 {id:'school',name:'Escuela',ic:'🏫',price:210,lv:2,group:'civic'}, {id:'clinic',name:'Clínica',ic:'⚕️',price:260,lv:2,group:'civic'},
-{id:'hospital',name:'Hospital',ic:'🏥',price:640,lv:4,group:'civic'}, {id:'police',name:'Comisaría',ic:'👮',price:290,lv:3,group:'civic'},
+{id:'hospital',name:'Hospital',ic:'🏥',price:640,lv:4,group:'civic'}, {id:'hospitallarge',name:'Hospital regional',ic:'🏥',price:2400,lv:4,group:'civic'}, {id:'police',name:'Comisaría',ic:'👮',price:290,lv:3,group:'civic'},
 {id:'fire',name:'Bomberos',ic:'🚒',price:320,lv:3,group:'civic'}, {id:'firelarge',name:'Gran cuartel de bomberos',ic:'🚒',price:1600,lv:4,group:'civic'}, {id:'policelarge',name:'Gran comisaría',ic:'👮',price:1480,lv:4,group:'civic'}, {id:'schoollarge',name:'Gran escuela',ic:'🏫',price:1250,lv:3,group:'civic'}, {id:'university',name:'Universidad',ic:'🎓',price:1000,lv:5,group:'civic'},
 {id:'centralbank',name:'Banco Central · institución pública',ic:'🏦',price:2400,lv:4,group:'civic'},
 {id:'townHall',name:'Municipalidad',ic:'🏛️',price:850,lv:2,group:'civic'},
@@ -1957,7 +1957,7 @@ const FOOTPRINTS={
  townHall:[3,2],peopleAssembly:[4,3],workersCouncil:[3,2],planningPalace:[6,4],ecoGovernment:[5,4],parliament:[5,4],
  airfield:[14,6],airport:[14,6],
  careCenter:[2,2],communityKitchen:[2,2],popularLibrary:[2,2],transferHub:[3,2],railWorkshop:[3,2],communityGarden:[2,2],nativeNursery:[3,2],repairCoop:[2,2],
- university:[6,5],firelarge:[3,3],policelarge:[3,3],schoollarge:[4,3],officebank:[3,3],officefintech:[3,3],officecorporate:[4,4],officeconsult:[3,2],centralbank:[5,4],stockexchange:[5,4],tradepalace:[4,4],obelisco:[2,2],eiffel:[4,4],cristo:[4,4],liberty:[4,4],spaceneedle:[4,4],vancouverlookout:[4,4]
+ hospitallarge:[5,4],university:[6,5],firelarge:[3,3],policelarge:[3,3],schoollarge:[4,3],officebank:[3,3],officefintech:[3,3],officecorporate:[4,4],officeconsult:[3,2],centralbank:[5,4],stockexchange:[5,4],tradepalace:[4,4],obelisco:[2,2],eiffel:[4,4],cristo:[4,4],liberty:[4,4],spaceneedle:[4,4],vancouverlookout:[4,4]
  ,flatiron:[3,3],kavanagh:[4,3],torrelatino:[3,3],
  empire:[5,4],chrysler:[4,4],burj:[7,7],makkah:[8,7],shanghai:[9,9],canton:[5,5],pingan:[7,6],petronas:[8,6],taipei:[6,6],oneworld:[6,6],shard:[4,4],ypf:[5,4],alvear:[4,4],costanera:[11,11],
  guangzhouctf:[7,6],tianjinctf:[7,6],citic:[7,6],swfc:[6,6],centralpark:[4,4],willis:[6,5],steinway:[3,3],vanderbilt:[5,5],park432:[4,4],bishop22:[5,5],canadasquare:[5,5],landmarkpinnacle:[4,4],newfoundland:[4,4],leadenhall:[5,5],lotte:[7,6],merdeka:[7,6],etihad:[9,7],
@@ -2761,7 +2761,7 @@ function auditCatalog(){
 const catalogCheck=auditCatalog();
 if(catalogCheck.problems.length)console.error('Liam City: problemas de catálogo',catalogCheck.problems);
 
-const pop={house:6,villa:12,apt1:28,apt2:65,apt3:150},jobs={airfield:14,airport:85,office:20,factory:45,school:12,clinic:18,hospital:60,police:15,fire:15,university:80,empire:120,chrysler:110,flatiron:70,obelisco:20,burj:180,makkah:160,shanghai:160,canton:140,pingan:165,petronas:170,taipei:145,oneworld:150,shard:130,ypf:100};
+const pop={house:6,villa:12,apt1:28,apt2:65,apt3:150},jobs={airfield:14,airport:85,office:20,factory:45,school:12,clinic:18,hospital:60,hospitallarge:180,police:15,fire:15,university:80,empire:120,chrysler:110,flatiron:70,obelisco:20,burj:180,makkah:160,shanghai:160,canton:140,pingan:165,petronas:170,taipei:145,oneworld:150,shard:130,ypf:100};
 
 Object.assign(pop,{rowHomes:18,courtyardHomes:48,coopHomes:104,classicHomes:62,mixedHomes:70,ecoHomes:115});
 Object.assign(jobs,{mixedHomes:24,townHall:26,peopleAssembly:35,workersCouncil:28,planningPalace:90,ecoGovernment:65,parliament:75});
@@ -3013,7 +3013,7 @@ function liam26NeighborhoodSites(){
  for(const [kk,t] of world){const [x,z]=parse(kk);
   if(['park','garden','parkmedium','parklarge','communityGarden','nativeNursery'].includes(t))sites.push({x,z,kind:'park'});
   if(['careCenter','communityKitchen'].includes(t)&&isAccessibleBuilding(x,z,t))sites.push({x,z,kind:'care'});
-  if(['hospital','clinic'].includes(t)&&isAccessibleBuilding(x,z,t))sites.push({x,z,kind:'health'});
+  if(['hospital','clinic','hospitallarge'].includes(t)&&isAccessibleBuilding(x,z,t))sites.push({x,z,kind:'health'});
   if(['school','schoollarge','university','popularLibrary'].includes(t)&&isAccessibleBuilding(x,z,t))sites.push({x,z,kind:'school'});
   if((jobs[t]||0)>0&&isAccessibleBuilding(x,z,t))sites.push({x,z,kind:'jobs',jobs:effectiveJobs(kk,t)});
   if(['station','central','tramstop','busstop','monostation','hsrstation','bikeStation','transferHub'].includes(t)&&isAccessibleBuilding(x,z,t))sites.push({x,z,kind:'transit'});
@@ -3057,7 +3057,7 @@ function liam26ToggleMode(){
 // capacidad + hogares vinculados a una calle + alcance por recorrido vial.
 // Se conserva la simulación libre: los datos son consultables, pero no provocan crisis.
 const SERVICE27_DEFS=Object.freeze({
- health:{title:'🏥 Salud',factor:1,serviceBudget:true,types:{clinic:{seats:85,range:21},hospital:{seats:270,range:37}}},
+ health:{title:'🏥 Salud',factor:1,serviceBudget:true,types:{clinic:{seats:85,range:21},hospital:{seats:270,range:37},hospitallarge:{seats:850,range:55}}},
  education:{title:'🏫 Educación',factor:.23,educationBudget:true,types:{school:{seats:92,range:26},schoollarge:{seats:170,range:32},university:{seats:230,range:43},popularLibrary:{seats:45,range:19}}},
  fire:{title:'🚒 Bomberos',factor:1,serviceBudget:true,types:{fire:{seats:260,range:35},firelarge:{seats:600,range:45}}},
  police:{title:'👮 Policía',factor:1,serviceBudget:true,types:{police:{seats:245,range:31},policelarge:{seats:570,range:43}}}
@@ -3155,7 +3155,7 @@ function cityLifeSnapshot(){
   if(base>0){homes.push({x,z,people:p});residents+=p;capacity+=base;}
   const accessible=isAccessibleBuilding(x,z,t),tier=buildingTier(kk,t);
   if(accessible){availableJobs+=effectiveJobs(kk,t);if(t==='factory')industry+=effectiveJobs(kk,t);
-   if(t==='clinic'||t==='hospital')facilities.health.push({x,z,seats:(t==='hospital'?260:80)*tier,r:t==='hospital'?29:19});
+   if(['clinic','hospital','hospitallarge'].includes(t))facilities.health.push({x,z,seats:(t==='hospitallarge'?850:t==='hospital'?260:80)*tier,r:t==='hospitallarge'?55:t==='hospital'?29:19});
    if(t==='school'||t==='schoollarge'||t==='university')facilities.education.push({x,z,seats:(t==='university'?190:t==='schoollarge'?140:85)*tier,r:t==='university'?30:23});
    if(t==='police'||t==='policelarge')facilities.police.push({x,z,seats:(t==='policelarge'?500:220)*tier,r:t==='policelarge'?32:26});
    if(t==='fire'||t==='firelarge')facilities.fire.push({x,z,seats:(t==='firelarge'?500:240)*tier,r:t==='firelarge'?34:28});
@@ -3286,7 +3286,7 @@ function municipalBudget(){
      }
    }
    if(['school','schoollarge','university','popularLibrary'].includes(t))educationCenters+=(t==='university'?115:t==='schoollarge'?75:t==='popularLibrary'?22:35)*buildingTier(kk,t);
-   if(['clinic','hospital','police','policelarge','fire','firelarge',...ARCH31_GOV].includes(t))publicFacilities++;
+   if(['clinic','hospital','hospitallarge','police','policelarge','fire','firelarge',...ARCH31_GOV].includes(t))publicFacilities++;
    if(['station','central','tramstop','monostation','hsrstation'].includes(t))transportBuildings++;
    if(['road','avenue','grandavenue','pedestrian','highway','roadbridge','highwaybridge'].includes(t))roadCells++;
    if(['rail','yard','tram','mono','hsr','bridge','tunnel'].includes(t))railCells++;
@@ -3429,7 +3429,7 @@ function hasType(x,z,type){let t=read(x,z),o=overlayAt(x,z); if(type==='rail')re
 function hasTrack(x,z,type){let t=read(x,z),o=overlayAt(x,z);if(type==='rail')return isRail(t)||isRail(o);if(type==='tram')return ['tram','tramstop'].includes(t)||['tram','tramstop'].includes(o);if(type==='mono')return ['mono','monostation'].includes(t)||['mono','monostation'].includes(o);return ['hsr','hsrstation'].includes(t)||['hsr','hsrstation'].includes(o)}
 function msg(s){$('message').innerHTML=s}
 const UPGRADE_EXCLUDE=new Set(['obelisco','canton','empire','chrysler','flatiron','burj','makkah','shanghai','pingan','petronas','taipei','oneworld','shard','ypf','alvear','costanera','guangzhouctf','tianjinctf','citic','swfc','centralpark','willis','steinway','vanderbilt','park432','bishop22','canadasquare','landmarkpinnacle','newfoundland','leadenhall','lotte','merdeka','etihad','kavanagh','torrelatino','spaceneedle','vancouverlookout']);
-const UPGRADE_ALLOWED=new Set(['house','villa','apt1','apt2','apt3','office','factory','school','schoollarge','university','clinic','hospital','police','policelarge','fire','firelarge','bus','officebank','officefintech','officecorporate','officeconsult',...ARCH31_HOMES,...ARCH31_GOV,...TOURISM_TYPES]);
+const UPGRADE_ALLOWED=new Set(['house','villa','apt1','apt2','apt3','office','factory','school','schoollarge','university','clinic','hospital','hospitallarge','police','policelarge','fire','firelarge','bus','officebank','officefintech','officecorporate','officeconsult',...ARCH31_HOMES,...ARCH31_GOV,...TOURISM_TYPES]);
 function buildingTier(kk,t){return UPGRADE_ALLOWED.has(t)?Math.max(1,Math.min(4,upgradeLevels.get(kk)||1)):1;}
 function effectivePopulation(kk,t){return Math.round(actualPopulationCapacity(kk,t)*dwellingOccupancy(kk));}
 function effectiveJobs(kk,t){return Math.round((jobs[t]||0)*(1+.30*(buildingTier(kk,t)-1)));}
@@ -3501,7 +3501,7 @@ function applyEducationGrowth(){
  if(upgraded)msg(`🎓 La inversión educativa inició obras en ${upgraded} universidad(es).`);
 }
 // El desarrollo urbano no se reduce a puestos y turismo: infraestructura social y movilidad cuentan.
-const COMMUNITY_SCORE_WEIGHTS=Object.freeze({townHall:25,peopleAssembly:40,workersCouncil:35,planningPalace:60,ecoGovernment:60,parliament:65,careCenter:22,communityKitchen:17,popularLibrary:24,bikeStation:8,transferHub:22,railWorkshop:13,communityGarden:13,nativeNursery:22,repairCoop:15,school:35,schoollarge:70,university:100,clinic:32,hospital:85,fire:24,firelarge:45,garden:12,park:7,parkmedium:22,parklarge:44,station:18,central:28,tramstop:12,busstop:10,metroEntrance:10});
+const COMMUNITY_SCORE_WEIGHTS=Object.freeze({townHall:25,peopleAssembly:40,workersCouncil:35,planningPalace:60,ecoGovernment:60,parliament:65,careCenter:22,communityKitchen:17,popularLibrary:24,bikeStation:8,transferHub:22,railWorkshop:13,communityGarden:13,nativeNursery:22,repairCoop:15,school:35,schoollarge:70,university:100,clinic:32,hospital:85,hospitallarge:160,fire:24,firelarge:45,garden:12,park:7,parkmedium:22,parklarge:44,station:18,central:28,tramstop:12,busstop:10,metroEntrance:10});
 function levelScore(){let n=0;for(const [kk,t] of world){if(t==='water'||t==='beach'||t==='plot')continue;const [x,z]=parse(kk),publicValue=COMMUNITY_SCORE_WEIGHTS[t]||0;const accessFactor=isAccessibleBuilding(x,z,t)?1:.25;n+=.5+effectivePopulation(kk,t)+effectiveJobs(kk,t)*1.15+(tourism[t]||0)*.18+publicValue*buildingTier(kk,t)*accessFactor;}return n}
 // La progresión combina construcción, empleo, servicios, bienestar y presupuesto.
 // Se calcula a pedido, no dentro del bucle gráfico: así no multiplica el trabajo por FPS.
@@ -3525,7 +3525,7 @@ function step29Metrics(life,q){
   if(['road','avenue','grandavenue','highway','roadbridge','highwaybridge'].includes(t))paved++;
   if(!['plot','water','beach','garden','park','parkmedium','parklarge','communityGarden','nativeNursery','flatten','raise','lower','hill','ridge','mountain','road','avenue','grandavenue','pedestrian','highway','roadbridge','highwaybridge'].includes(t) && !['rail','tram','mono','hsr','bridge','tunnel'].includes(t))builtSurface+=Math.min(24,(FOOTPRINTS[t]?.[0]||1)*(FOOTPRINTS[t]?.[1]||1));
   if(t==='factory')industrySites++;
-  const kind=['clinic','hospital'].includes(t)?'salud':['school','schoollarge','university','popularLibrary'].includes(t)?'educacion':['careCenter','communityKitchen'].includes(t)?'cuidados':['park','garden','parkmedium','parklarge','communityGarden','nativeNursery'].includes(t)?'verde':['station','central','tramstop','busstop','monostation','hsrstation','bikeStation','transferHub'].includes(t)?'movilidad':null;
+  const kind=['clinic','hospital','hospitallarge'].includes(t)?'salud':['school','schoollarge','university','popularLibrary'].includes(t)?'educacion':['careCenter','communityKitchen'].includes(t)?'cuidados':['park','garden','parkmedium','parklarge','communityGarden','nativeNursery'].includes(t)?'verde':['station','central','tramstop','busstop','monostation','hsrstation','bikeStation','transferHub'].includes(t)?'movilidad':null;
   if(kind&&isAccessibleBuilding(x,z,t))facilities.push({x,z,kind});
  }
  let homesConnected=0,homesWithSupport=0,people=0,supported=0;
@@ -3580,7 +3580,7 @@ function progressionSnapshot(force=false){
   population+=effectivePopulation(kk,t);
   const [x,z]=parse(kk),available=isAccessibleBuilding(x,z,t);
   if(available)employment+=effectiveJobs(kk,t);
-  if(available&&(t==='clinic'||t==='hospital'))clinics++;
+  if(available&&(['clinic','hospital','hospitallarge'].includes(t)))clinics++;
   if(available&&['school','schoollarge','university'].includes(t))schools++;
   if(available&&['fire','firelarge'].includes(t))fireStations++;
   if(available&&['police','policelarge'].includes(t))policeStations++;
@@ -3777,7 +3777,7 @@ function makeToolUI(){const lv=level(),uiKey=[lv,tool,$('buildingFunction')?.val
 function parkArea(){let total=0;for(const t of world.values()){if(t==='park')total+=1;else if(['garden','parkmedium','parklarge','communityGarden','nativeNursery'].includes(t)){const [w,h]=FOOTPRINTS[t];total+=w*h;}}return total;}
 function qualityOfLife(){
  let population=0,homes=0,health=0,education=0,fire=0,police=0;
- for(const [kk,t] of world){const [bx,bz]=parse(kk),usable=isAccessibleBuilding(bx,bz,t);population+=effectivePopulation(kk,t); homes+=pop[t]?1:0;if(usable&&(t==='hospital'||t==='clinic'))health++;if(usable&&(t==='school'||t==='schoollarge'||t==='university'))education+=t==='schoollarge'?2:t==='university'?Math.min(4,buildingTier(kk,t)):1;if(usable&&(t==='fire'||t==='firelarge'))fire+=t==='firelarge'?2:1;if(usable&&(t==='police'||t==='policelarge'))police+=t==='policelarge'?2:1;}
+ for(const [kk,t] of world){const [bx,bz]=parse(kk),usable=isAccessibleBuilding(bx,bz,t);population+=effectivePopulation(kk,t); homes+=pop[t]?1:0;if(usable&&(['clinic','hospital','hospitallarge'].includes(t)))health++;if(usable&&(t==='school'||t==='schoollarge'||t==='university'))education+=t==='schoollarge'?2:t==='university'?Math.min(4,buildingTier(kk,t)):1;if(usable&&(t==='fire'||t==='firelarge'))fire+=t==='firelarge'?2:1;if(usable&&(t==='police'||t==='policelarge'))police+=t==='policelarge'?2:1;}
  const greens=accessibleParkArea(), roads=[...world.values()].filter(t=>t==='road'||t==='avenue'||t==='grandavenue').length, greenPer100=population?greens*100/population:greens;
  const score=Math.round(clamp(35+Math.min(30,greenPer100*2.7)+Math.min(12,health*5)+Math.min(12,education*5*(government.educationBudget/100))+Math.min(6,fire*4)+Math.min(5,greens*.12)-Math.max(0,population/35-greens)*.45-(roads===0&&population?8:0)-Math.min(22,functionalRoadReport().inactive*3)-Math.min(27,incidents.filter(a=>a.stage!=='resolved').reduce((v,a)=>v+(a.kind==='train'?10:7),0))-Math.min(12,damagedSites.filter(d=>!world.get(key(d.x,d.z))).length*2)+Math.min(7,[...world].filter(([kk,t])=>t==='beach'&&isAccessibleBuilding(...parse(kk),t)).length*2),0,100));
  const life=cityLifeSnapshot();
@@ -3813,7 +3813,7 @@ function updateCitizenPanel(){
 }
 
 const CITY_STATS_CATEGORIES=[
- ['🏥 Salud',['clinic','hospital']],
+ ['🏥 Salud',['clinic','hospital','hospitallarge']],
  ['🏫 Educación',['school','schoollarge','university','popularLibrary']],
  ['🤲 Cuidados, organización y gobierno',['careCenter','communityKitchen',...ARCH31_GOV]],
  ['🔁 Infraestructura colectiva de movilidad',['bikeStation','transferHub','railWorkshop']],
@@ -4913,7 +4913,7 @@ function onRail27(t){
 function railStopReason27(t){
  if(!t)return 'Seleccioná una formación';
  if(t.status==='crashed')return 'Accidentado · Atendé la emergencia';
- if(t.status==='rescueReturn')return 'Remolque al taller en curso';
+ if(t.status==='rescueReturn')return 'Remolque '+Math.round(100*(t.progress||0)/Math.max(1,(t.route?.length||1)-1))+'% · '+(t.towBlock54||'en curso')+' · Conducir para recuperar';
  if(t.yardEntry)return 'Entrando al playón';
  if(t.revisionPending&&t.status==='depot')return 'Revisión en el taller';
  return '';
@@ -4933,7 +4933,7 @@ function refreshQuick27(t){
  note.textContent=why||(waiting?'Saliendo del playón…':(paused?'Pausa · ':'')+(manual?'Manual':trainStatusShort(t))+' · '+speed+' '+aspect);
  note.hidden=false;
  for(const b of bar.querySelectorAll('button:not(.close-action)')){
-  b.disabled=!!why||(['depot','staging','ready'].includes(t.status)&&['brake','stop','reverse'].includes(b.dataset.cmd));
+  b.disabled=(!!why&&!(t.status==='rescueReturn'&&['quickTrainDrive','quickTrainRun','quickTrainCamera'].includes(b.id)))||(['depot','staging','ready'].includes(t.status)&&['brake','stop','reverse'].includes(b.dataset.cmd));
   if(b.id==='quickTrainYard')yardButton(b,t);
   if(b.id==='quickTrainCamera')b.title=trainCameraFollow&&manualDrive?.id===t.id?'Liberar cámara':'Seguir tren';
  }
@@ -4941,6 +4941,7 @@ function refreshQuick27(t){
  hint.tabIndex=yard.disabled?0:-1;hint.dataset.tip=yard.title;hint.setAttribute('aria-label',yard.title);
 }
 function launch27(t,intent){
+ if(t?.status==='rescueReturn'&&intent==='run'&&!recoverTow54(t))return false;
  if(!t||railStopReason27(t)){msg(railStopReason27(t));return false;}
  if(t.rc36Pending){
   if(!rc36Start(t,rc36AvailableRoute(t)))return msg('Formación creada; se ubicará automáticamente cuando haya espacio físico.'),true;
@@ -5029,7 +5030,7 @@ function checkGap27(t,next,speed){
 function advanceTow27(t,dt){
  if(t.rescuePause>0){t.rescuePause=Math.max(0,t.rescuePause-dt);return false;}
  const next=Math.min(t.route.length-1,t.progress+(t.repairTowSpeed||.00024)*dt);
- if(missingRail27(t,t.progress,next))return false;
+ if(missingRail27(t,t.progress,next)){t.towBlock54='vía interrumpida';return false;}
  const test={...t,progress:next,rescueBlendElapsed:Math.min(t.rescueBlendDuration||7200,(t.rescueBlendElapsed||0)+dt)};
  const mine=Array.from({length:t.cars+1},(_,i)=>carPoint(test,i));
  for(const other of trainList){
@@ -5039,11 +5040,11 @@ function advanceTow27(t,dt){
    for(let i=0;i<mine.length;i++){
     const p=mine[i];if(!bodiesMeet(p,.69,.245,q,.69,.245))continue;
     const before=carPoint(t,i);
-    if(Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(before.x-q.x,before.z-q.z)-1e-7)return false;
+    if(Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(before.x-q.x,before.z-q.z)-1e-7){t.towBlock54='bloqueado por tren #'+other.id;return false;}
    }
   }
  }
- t.progress=next;t.rescueBlendElapsed=test.rescueBlendElapsed;
+ delete t.towBlock54;t.progress=next;t.rescueBlendElapsed=test.rescueBlendElapsed;
  return true;
 }
 
@@ -7864,7 +7865,7 @@ function buildArchitecturalLandmark(arr,type,x,y,z){
 }
 
 
-const REAL_SCALE_COMPLEX=new Set(['schoollarge','firelarge','policelarge','university']);
+const REAL_SCALE_COMPLEX=new Set(['schoollarge','firelarge','policelarge','university','hospitallarge']);
 function buildCivicComplex(arr,type,x,y,z){
  const [w,h]=footprintAt(type),tier=buildingTier(key(x,z),type);
  sidewalk(arr,x,y,z,w,h);
@@ -7875,6 +7876,20 @@ function buildCivicComplex(arr,type,x,y,z){
  const door=(xx,zz,bw=.32,bh=.54)=>{cube(arr,x+xx,y,z+zz,bw,bh,.045,'#5b5348');cube(arr,x+xx+.11,y+.23,z+zz+.046,.04,.04,.02,'#e4cd86');};
  const plaza=(xx,zz,bw,bd,col=path)=>tileTop(arr,x+xx,y+.02,z+zz,bw,bd,col);
  const treeAt=(tx,tz,s=.55)=>tree(arr,x+tx,y,z+tz,s);
+ if(type==='hospitallarge'){
+   plaza(.20,.20,4.60,3.60,'#d9e3de');
+   block(.35,.35,1.32,2.30,3.6,'#e2e9e6','#a7d3e4');
+   block(3.30,.35,1.32,2.30,3.6,'#e2e9e6','#a7d3e4');
+   block(1.65,.48,1.70,1.85,4.4,'#c7d7da','#b5dfea');
+   roof(.30,.30,1.42,2.40,3.6);roof(3.25,.30,1.42,2.40,3.6);roof(1.60,.43,1.80,1.95,4.4);
+   cube(arr,x+1.88,y+.02,z+2.30,1.24,.65,.08,'#648a9b');
+   cube(arr,x+1.70,y+.76,z+2.25,1.60,.12,.72,'#e7eeee');
+   cube(arr,x+2.40,y+3.45,z+2.34,.18,.65,.045,'#bd4444');
+   cube(arr,x+2.16,y+3.68,z+2.34,.66,.18,.045,'#bd4444');
+   plaza(.35,2.78,4.30,.75,'#8e999d');
+   for(const xx of [.55,1.2,3.5,4.15])plaza(xx,2.85,.035,.60,'#f0f1e9');
+   treeAt(.30,3.65,.42);treeAt(4.65,3.65,.42);return;
+ }
  if(type==='schoollarge'){
    plaza(.26,1.92,3.48,.48);plaza(1.76,.24,.48,1.84);
    tileTop(arr,x+.18,y+.02,z+.18,3.64,2.64,lawn);
@@ -7999,7 +8014,7 @@ function financialBuilding3D(arr,type,x,y,z){
 // PASO 16 · Arquitectura urbana: modelos detallados, deterministas y autónomos.
 // La lógica del juego y sus 132 herramientas no cambian. En ahorro se reducen
 // ornamentos, manteniendo siluetas, accesos y ventanas visibles.
-const URBAN16_TYPES=new Set(['house','villa','apt1','apt2','apt3','office','factory','school','clinic','hospital','police','fire']);
+const URBAN16_TYPES=new Set(['house','villa','apt1','apt2','apt3','office','factory','school','clinic','hospital','hospitallarge','police','fire']);
 const URBAN16_STYLES={
  house:[1.00,'#cba588','#f0dfc7','#8c554b','#8caeb5'],
  villa:[1.38,'#dfd0b6','#f4efe1','#a48a76','#9fc8d1'],
@@ -8809,7 +8824,7 @@ function flatironWedge(arr,x,y,z){
  cube(arr,x+.445,y+.38,z+.875,.16,.055,.043,'#ead6b9');
 }
 function building(arr,type,x,y,z){let bx=x+.12,bz=z+.12;const diorama=isDiorama();if(diorama&&URBAN16_TYPES.has(type)){urban16Model(arr,type,x,y,z);return;}const buildingCube=(h,c,w=.76,d=.76)=>{if(diorama){cube(arr,bx,y,bz,w,.06,d,'#8a857d');cube(arr,bx,y+.06,bz,w,h-.06,d,c);}else cube(arr,bx,y,bz,w,h,d,c);};
-if(['house','villa','apt1','apt2','apt3','office','factory','school','schoollarge','university','clinic','hospital','police','policelarge','fire','firelarge','bus','station','central','tramstop','monostation','hsrstation','park','empire','chrysler','flatiron','obelisco','burj','makkah','shanghai','canton','pingan','petronas','taipei','oneworld','shard','ypf','alvear','costanera','guangzhouctf','tianjinctf','citic','swfc','centralpark','willis','steinway','vanderbilt','park432','bishop22','canadasquare','landmarkpinnacle','newfoundland','leadenhall','lotte','merdeka','etihad','kavanagh','torrelatino','spaceneedle','vancouverlookout'].includes(type)) sidewalk(arr,x,y,z,1,1);
+if(['house','villa','apt1','apt2','apt3','office','factory','school','schoollarge','university','clinic','hospital','hospitallarge','police','policelarge','fire','firelarge','bus','station','central','tramstop','monostation','hsrstation','park','empire','chrysler','flatiron','obelisco','burj','makkah','shanghai','canton','pingan','petronas','taipei','oneworld','shard','ypf','alvear','costanera','guangzhouctf','tianjinctf','citic','swfc','centralpark','willis','steinway','vanderbilt','park432','bishop22','canadasquare','landmarkpinnacle','newfoundland','leadenhall','lotte','merdeka','etihad','kavanagh','torrelatino','spaceneedle','vancouverlookout'].includes(type)) sidewalk(arr,x,y,z,1,1);
 switch(type){
 case 'house':
  if(diorama){
@@ -10320,7 +10335,7 @@ function refreshActorSites(){
  for(const [kk,type] of world){
   if(!HOME_TYPES.has(type)&&(!by[type]||INFRASTRUCTURE_TYPES.has(type)||['grandavenue','busstop','beach','water'].includes(type)))continue;
   const [x,z]=parse(kk),a=roadAccessDetails25(x,z,type);if(!a.ok)continue;
-  sites.push({x,z,type,access:[a.roadX,a.roadZ],seed:rng(x*27+z*19),role:type==='police'?'police':type==='clinic'||type==='hospital'?'doctor':type==='office'?'office':'neighbor'});
+  sites.push({x,z,type,access:[a.roadX,a.roadZ],seed:rng(x*27+z*19),role:type==='police'?'police':['clinic','hospital','hospitallarge'].includes(type)?'doctor':type==='office'?'office':'neighbor'});
  }
  const lookup=new Map(sites.map(v=>[key(v.x,v.z),v]));
  const keep=(v,walk)=>!walk&&ride27?.kind==='car'&&ride27.vehicle===v||lookup.has(v.origin)&&lookup.has(v.destination)&&(!changed||v.route.every(([x,z])=>walk?accessibleRoadCell(x,z):isBusRoad(x,z)));
@@ -11417,9 +11432,9 @@ function refreshTrainHUD(){
  $('hudMode').textContent=isManual?'Manual':pending?'Preparando':(t?.cruiseMode?'Automático personalizado':'Automático');
  $('hudCamera').textContent=trainCameraFollow?'🎥 Seguir tren: activado':'🧭 Cámara libre: activada';
  $('hudTake').textContent=isManual?'🎮 Conduciendo tren #'+t.id:pending?'🚦 Preparando salida…':'🎮 Conducir tren seleccionado';
- $('hudTake').disabled=!!isManual||pending||!!railStopReason27(t);
+ $('hudTake').disabled=!!isManual||pending||!!railStopReason27(t)&&t?.status!=='rescueReturn';
  for(const id of ['hudAccel','hudBrake','hudStop','hudReverse','hudAuto','hudKeepAuto','hudCamera'])$(id).disabled=!isManual;
- $('hudRun27').disabled=$('hudCrash27').disabled=$('hudContinue').disabled=!!railStopReason27(t);
+ $('hudCrash27').disabled=$('hudContinue').disabled=!!railStopReason27(t);$('hudRun27').disabled=!!railStopReason27(t)&&t?.status!=='rescueReturn';
  if(railStopReason27(t)&&t)$('hudTrain').textContent='Tren #'+t.id+' · '+railStopReason27(t);
  if(document.body.classList.contains('mobile-hud-open')){yardButton($('hudYard'),t);refreshRides27();}
 }
@@ -12358,6 +12373,13 @@ function selectTrainForDriving(id){
  return true;
 }
 // One-tap flow: depot -> staging -> ready -> manual. No teleporting through the yard.
+function recoverTow54(t){
+ if(t?.status!=='rescueReturn')return true;
+ if(!t.route?.length||t.route.length<2){msg('No hay vía válida para recuperar el tren.');return false;}
+ if(!confirm('Cancelar el remolque del tren #'+t.id+' y recuperar el mando en la vía actual?'))return false;
+ t.status='paused';t.repairRun=false;t.revisionPending=false;t.rescueBlendFrom=null;t.rescuePause=0;t.manualSpeed=0;t.railCurrentSpeed=0;t.cruiseMode=false;t.autoService=false;t.riskOverride=false;delete t.towBlock54;
+ renderFleet();return true;
+}
 function takeTrainFromCockpit(){
  if(ride27)releaseRide27();
  const t=selectedTrain();
@@ -12368,7 +12390,8 @@ function takeTrainFromCockpit(){
   if(t.yardOrder){t.manualDirection=t.yardOrder.dir;delete t.yardOrder;t.yardBound=false;trackRevision++;}
  }
  if(!t){msg('🚉 No hay trenes para conducir. Empezá con Ciudad ferroviaria o construí vías y estaciones.');refreshTrainHUD();return false;}
- if(railStopReason27(t)){msg(`🚧 Tren #${t.id} no disponible: está siniestrado o en revisión.`);refreshTrainHUD();return false;}
+ if(t.status==='rescueReturn'&&!recoverTow54(t))return false;
+ if(railStopReason27(t)){msg(`🚧 Tren #${t.id}: ${railStopReason27(t)}`);refreshTrainHUD();return false;}
  if(manualDrive?.kind==='train'&&manualDrive.id===t.id)return true;
  if(['depot','staging','ready'].includes(t.status)){
    return launch27(t,'manual');
@@ -12873,7 +12896,7 @@ function updateTrain(dt){
   if(t.status==='rescueReturn'){
     if(!advanceTow27(t,dt))continue;
     if(t.progress>=t.route.length-1){
-      const slot=depotAvailableSlot();if(slot===null)continue;
+      const slot=depotAvailableSlot();if(slot===null){t.towBlock54='taller lleno';continue;}
       t.status='depot';t.revisionPending=true;t.inspection27=6000;t.depotSlot=slot;t.at=DEPOT_STATION;t.origin=DEPOT_STATION;t.destination=key(541,501);
       t.route=routeFind(parse(t.origin),parse(t.destination),railTypes[t.type])||t.route;t.progress=0;t.follow=false;t.autoPause=18000;t.rescueBlendFrom=null;initializeTrainStops(t);changed=true;
       msg(`🛠️ Tren #${t.id} fue remolcado al depósito de Puerto Azul para revisión.`);
