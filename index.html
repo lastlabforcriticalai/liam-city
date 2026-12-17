@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.45" />
+</style><meta name="liam-city-build" content="1.0.0-rc.46" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.45';
+const GAME_BUILD='1.0.0-rc.46';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -6193,10 +6193,11 @@ function road22CarAdvance(c,delta,trafficFactor){
  const src=route[Math.max(0,Math.min(limit,origin))],dst=route[Math.max(0,Math.min(limit,targetIdx))];
  const gate=levelCrossingAt(dst[0],dst[1])&&gateCloseAmount(dst[0],dst[1])>.17;
  const red=road22ApproachBlocked(dst[0],dst[1],src[0],src[1]);
- const blocked=gate||red||!isBusRoad(dst[0],dst[1]);
+ const player=ride27?.kind==='car'&&ride27.vehicle===c;
+ const blocked=(!player&&(gate||red))||!isBusRoad(dst[0],dst[1]);
  let proposed=st.pos+dir*delta*(.10+c.seed*.06)*trafficFactor;
  const myPose=carPose27(c);
- if(myPose)for(const other of carSites){if(other===c)continue;const p=carPose27(other);if(!p)continue;
+ if(myPose&&!player)for(const other of carSites){if(other===c)continue;const p=carPose27(other);if(!p)continue;
   const dx=p.x-myPose.x,dz=p.z-myPose.z,forward=dx*Math.cos(myPose.angle)+dz*Math.sin(myPose.angle),lateral=Math.abs(-dx*Math.sin(myPose.angle)+dz*Math.cos(myPose.angle));
   if(forward>0&&forward<.8&&lateral<.17&&Math.cos(p.angle-myPose.angle)>.9)proposed=st.pos;
  }
@@ -11162,19 +11163,19 @@ function busPoseAtProgress(bus,line,progress=bus.progress,dir=bus.dir||1){const 
 function busPosition(bus,line){return busPoseAtProgress(bus,line,bus.progress,bus.dir||1);}
 function busRecord(id){for(const line of busLines){const bus=line.vehicles.find(v=>v.id===id);if(bus)return{bus,line};}return null;}
 function busYieldConflict(bus,line,proposedPose){for(const otherLine of busLines)for(const other of otherLine.vehicles){if(other===bus||other.dwell>0)continue;const otherPose=busPosition(other,otherLine);const dist=Math.hypot(proposedPose.x-otherPose.x,proposedPose.z-otherPose.z);if(dist>.44)continue;const aligned=Math.abs(Math.cos((proposedPose.angle||0)-(otherPose.angle||0)));if(aligned<.72&&dist>.28)continue;if(bus.mode==='manual'&&other.mode!=='manual')continue;if(other.mode==='manual'&&bus.mode!=='manual')return true;if(bus.id>other.id)return true;}return false;}
-function updateBuses(dt){for(const original of busLines){if(!original.path||original.path.length<2)continue;for(const bus of original.vehicles){const line=bus.rc45Path?{...original,path:bus.rc45Path,stops:null}:original;if(bus.rc44Wreck)continue;if(bus.dwell>0){bus.dwell=Math.max(0,bus.dwell-dt);continue;}if(!bus23MakeDeparture(line,bus)){cityLife.bus23ScheduledWaitSeconds=(cityLife.bus23ScheduledWaitSeconds||0)+dt/1000;continue;}if(bus.onboardPassengers===undefined)ensureTransitInitiallyBoarded('bus',bus,line.from,36,2,BUS_COUNTERS);const ct=trafficSnapshot();if(!rideScale27(bus))continue;const speed=bus.mode==='manual'?bus.manualSpeed:bus.speed*ct.busFactor*rideScale27(bus);
+function updateBuses(dt){for(const original of busLines){if(!original.path||original.path.length<2)continue;for(const bus of original.vehicles){const line=bus.rc45Path?{...original,path:bus.rc45Path,stops:null}:original;if(bus.rc44Wreck)continue;const player=ride27?.kind==='bus'&&ride27.vehicle===bus||manualDrive?.kind==='bus'&&manualDrive.id===bus.id;if(player){bus.dwell=0;bus.terminalAt=null;bus.readyAt=0;bus.scheduleWaiting=false;}if(bus.dwell>0){bus.dwell=Math.max(0,bus.dwell-dt);continue;}if(!player&&!bus23MakeDeparture(line,bus)){cityLife.bus23ScheduledWaitSeconds=(cityLife.bus23ScheduledWaitSeconds||0)+dt/1000;continue;}if(bus.onboardPassengers===undefined)ensureTransitInitiallyBoarded('bus',bus,line.from,36,2,BUS_COUNTERS);const ct=trafficSnapshot();if(!rideScale27(bus))continue;const speed=bus.mode==='manual'?bus.manualSpeed:bus.speed*(player?1:ct.busFactor)*rideScale27(bus);
  const dir=bus.dir||1,origin=dir>0?Math.floor(bus.progress):Math.ceil(bus.progress),targetIndex=origin+dir;
  const target=line.path[Math.max(0,Math.min(line.path.length-1,targetIndex))],before=line.path[Math.max(0,Math.min(line.path.length-1,origin))];
  let hold=false,reason='';
  if(target && targetIndex>=0&&targetIndex<line.path.length){
   if(!isBusRoad(target[0],target[1])){hold=true;reason='corte';}
-  else if(levelCrossingAt(target[0],target[1])&&gateCloseAmount(target[0],target[1])>.20){hold=true;reason='barrera';}
-  else if(before&&road22ApproachBlocked(target[0],target[1],before[0],before[1])){hold=true;reason='semaforo';}
+  else if(!player&&levelCrossingAt(target[0],target[1])&&gateCloseAmount(target[0],target[1])>.20){hold=true;reason='barrera';}
+  else if(!player&&before&&road22ApproachBlocked(target[0],target[1],before[0],before[1])){hold=true;reason='semaforo';}
  }
  const stopping=dir>0?origin+.66:origin-.66;
  const proposed=bus.progress+dir*speed*dt;
  const proposedPose=busPoseAtProgress(bus,line,proposed,dir);
- if(!hold&&busYieldConflict(bus,line,proposedPose)){hold=true;reason='bus';}
+ if(!player&&!hold&&busYieldConflict(bus,line,proposedPose)){hold=true;reason='bus';}
  const reachesStop=hold&&(dir>0?proposed>=stopping:proposed<=stopping);
  if(reachesStop){bus.progress=stopping;bus.road22Held=reason;
   operations.roadSignalDelaySeconds=(operations.roadSignalDelaySeconds||0)+(reason==='semaforo'?dt/1000:0);
@@ -11183,10 +11184,10 @@ function updateBuses(dt){for(const original of busLines){if(!original.path||orig
   if(reason==='corte'&&!road22RouteNotice.has(bus.id)){road22RouteNotice.set(bus.id,sim);msg('🚧 Una línea de colectivo quedó interrumpida por una calle faltante. Reconectá el recorrido.');}
  }else{bus.progress=proposed;bus.road22Held='';road22BusHeld.delete(bus.id);road22RouteNotice.delete(bus.id);}
  const end=line.path.length-1;
- if(bus.rc45Path&&(bus.progress>=end||bus.progress<=0)){const active=ride27?.vehicle===bus||manualDrive?.kind==='bus'&&manualDrive.id===bus.id;if(active){bus.progress=clamp(bus.progress,0,end);if(ride27?.vehicle===bus)ride27.power=0;else bus.manualSpeed=0;continue;}const p=bus.rc45Path[bus.progress>=end?end:0],i=original.path.findIndex(q=>key(...q)===key(...p));if(i>=0){delete bus.rc45Path;bus.progress=i;bus.dir=i===original.path.length-1?-1:1;bus.terminalAt=null;continue;}bus.progress=clamp(bus.progress,0,end);continue;}
+ if((player||bus.rc45Path)&&(bus.progress>=end||bus.progress<=0)){const active=ride27?.vehicle===bus||manualDrive?.kind==='bus'&&manualDrive.id===bus.id;if(active){bus.progress=clamp(bus.progress,0,end);if(ride27?.vehicle===bus)ride27.power=0;else bus.manualSpeed=0;continue;}const p=bus.rc45Path[bus.progress>=end?end:0],i=original.path.findIndex(q=>key(...q)===key(...p));if(i>=0){delete bus.rc45Path;bus.progress=i;bus.dir=i===original.path.length-1?-1:1;bus.terminalAt=null;continue;}bus.progress=clamp(bus.progress,0,end);continue;}
  if(bus.progress>=end){bus.progress=end;bus.dir=-1;settleBusStop(line,bus,line.to);bus.dwell=bus.dwellDuration||1800;bus.terminalAt=line.to;bus.readyAt=0;}
  else if(bus.progress<=0){bus.progress=0;bus.dir=1;settleBusStop(line,bus,line.from);bus.dwell=bus.dwellDuration||1800;bus.terminalAt=line.from;bus.readyAt=0;}
- else if(!hold){
+ else if(!hold&&!player){
    const previous=bus.progress-dir*speed*dt;
    const stops=bus23EnsureStops(line),passed=dir>0?
      stops.find(s=>s.index>previous+.0001&&s.index<=bus.progress+.0001&&s.index<end):
