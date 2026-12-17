@@ -6196,10 +6196,10 @@ function road22CarAdvance(c,delta,trafficFactor){
  if(st.arrivedAt!==undefined)return null;
  st.pos=Math.max(0,Math.min(limit,st.pos));
  if(st.pos>=limit&&st.dir>0){
-  if(ride27?.vehicle===c){ride27.power=0;return carPose27(c);}
+  if(ride27?.vehicle===c){return carPose27(c);}
   st.arrivedAt=sim;return null;
  }
- if(st.pos<=0){st.dir=1;st.pos=.001;}
+ if(st.pos<=0){if(ride27?.vehicle===c&&st.dir<0){ride27.power=0;return carPose27(c);}st.dir=1;st.pos=.001;}
  const dir=st.dir,origin=dir>0?Math.floor(st.pos):Math.ceil(st.pos),targetIdx=origin+dir;
  const src=route[Math.max(0,Math.min(limit,origin))],dst=route[Math.max(0,Math.min(limit,targetIdx))];
  const gate=levelCrossingAt(dst[0],dst[1])&&gateCloseAmount(dst[0],dst[1])>.17;
@@ -6220,7 +6220,7 @@ function road22CarAdvance(c,delta,trafficFactor){
  }else{st.pos=proposed;st.held=false;}
  st.pos=Math.max(0,Math.min(limit,st.pos));
  if(st.pos>=limit){
-  if(ride27?.vehicle===c){ride27.power=0;msg('Llegaste. Podés invertir la marcha o volver a automático.');return carPose27(c);}
+  if(ride27?.vehicle===c){return carPose27(c);}
   st.arrivedAt=sim;return null;
  }
  if(st.pos<=0)st.dir=1;
@@ -11769,7 +11769,13 @@ function tickRide27(dt){
     (r.kind==='crane'&&(!incidents.includes(v)||!['craneEnroute','crane','craneReturning'].includes(v.stage)))){
    releaseRide27();msg('Fin del trayecto. La operación continúa en automático.');return;
  }
- if(r.kind==='car'&&r.power>0)road22CarAdvance(v,dt/1000,r.power*2);
+ if(r.kind==='car'&&r.power>0){
+  const st=road22CarState.get(key(v.x,v.z));
+  if(st&&(st.dir>0&&st.pos>=v.route.length-1-.0001||st.dir<0&&st.pos<=.0001)){
+   const old=v.route;turnCar28(0);if(v.route===old)r.power=0;
+  }
+  if(r.power>0)road22CarAdvance(v,dt/1000,r.power*2);
+ }
  const p=ridePosition27(r);if(p&&r.follow){tx+=(p.x-tx)*.16;tz+=(p.z-tz)*.16;}
 }
 // The click area is the projected body, not just a small circle around
@@ -11826,9 +11832,7 @@ function turnCar28(choice){
   if(!options.length)continue;
   const {u,w}=options[0],next=[x+u,z+w],branch=[next];
   for(let n=2;n<=12;n++){const p=[x+n*u,z+n*w],prev=branch.at(-1);if(!pass(...p)||!surfaceRoadDirs37(...prev,pass).some(([a,b])=>prev[0]+a===p[0]&&prev[1]+b===p[1]))break;branch.push(p);}
-  const goal=car?path[dir===1?path.length-1:0]:r.line.path[dir===1?r.line.path.length-1:0];
-  const back=road32Path(branch.at(-1),goal,false);
-  if(back)branch.push(...back.slice(1));
+  // Manual steering never appends an automatic return to the previous destination.
   let route,newProgress=progress;
   if(dir<0){newProgress+=branch.length-i;route=[...branch.reverse(),...path.slice(i)];}else route=[...path.slice(0,i+1),...branch];
   if(car){v.route=route;st.pos=newProgress;delete st.arrivedAt;}else{v.rc45Path=route;v.progress=newProgress;v.dwell=0;v.terminalAt=null;v.readyAt=0;v.scheduleWaiting=false;}
