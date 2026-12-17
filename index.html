@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.51" />
+</style><meta name="liam-city-build" content="1.0.0-rc.52" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.51';
+const GAME_BUILD='1.0.0-rc.52';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -5416,8 +5416,45 @@ function crossingRailAxes41(x,z,t){
  const net=t==='tram'?'tram':'rail';
  return crossingAxes41(x,z,net,(u,v)=>[read(u,v),overlayAt(u,v)].some(a=>surfaceRail41(a)&&diagonalNetwork37(a)===net));
 }
-function crossingRoadAxes41(x,z){
- return crossingAxes41(x,z,'street',(u,v)=>[read(u,v),overlayAt(u,v)].some(a=>['road','avenue','grandavenue','busstop','pedestrian'].includes(a))||groundCrossings.has(key(u,v)));
+// RC52: a road beside a track is not evidence of a road through the track.
+function crossingRealStreet52(x,z){
+ const base=read(x,z),top=overlayAt(x,z);
+ if(surfaceRail41(base)||surfaceRail41(top))return false;
+ return [base,top].some(t=>['road','avenue','grandavenue','busstop','bus','pedestrian','highway'].includes(t));
+}
+function crossingApproach52(x,z,dx,dz,railAxes){
+ // Walk through a small multi-track corridor, but never use an inferred crossing as an approach.
+ let u=x+dx,v=z+dz;
+ for(let i=0;i<3&&surfaceRail41(read(u,v));i++){u+=dx;v+=dz;}
+ if(!crossingRealStreet52(u,v))return {present:false,transverse:false};
+ const along=crossingRealStreet52(u+dx,v+dz);
+ const parallel=railAxes.some(([a,b])=>crossingRealStreet52(u+a,v+b)&&crossingRealStreet52(u-a,v-b));
+ return {present:true,transverse:along||!parallel};
+}
+function crossingRoadAxes41(x,z,railAxes){
+ return [[1,0],[0,1],[1,1],[1,-1]].filter(([dx,dz])=>{
+  if(!transverseCrossing41(railAxes,[[dx,dz]]))return false;
+  if(dx&&dz&&!surfaceLinked37('street',[x,z],[x+dx,z+dz])&&!surfaceLinked37('street',[x,z],[x-dx,z-dz]))return false;
+  const a=crossingApproach52(x,z,dx,dz,railAxes),b=crossingApproach52(x,z,-dx,-dz,railAxes);
+  return a.present&&b.present&&(a.transverse||b.transverse);
+ });
+}
+function repairParallelCrossings52(){
+ let removed=0;
+ for(const [kk,top] of [...overpasses]){
+  const [x,z]=parse(kk),base=read(x,z);
+  if(!surfaceRail41(base)||!['road','avenue','grandavenue'].includes(top))continue;
+  const railAxes=crossingRailAxes41(x,z,base);
+  if(!railAxes.length||crossingRoadAxes41(x,z,railAxes).length)continue;
+  // Only remove phantom road layers where an actual parallel road exists.
+  const parallel=railAxes.some(([a,b])=>[1,-1].some(sign=>{
+   const u=x-b*sign,v=z+a*sign;
+   return crossingRealStreet52(u,v)&&crossingRealStreet52(u+a,v+b)&&crossingRealStreet52(u-a,v-b);
+  }));
+  if(parallel){overpasses.delete(kk);groundCrossings.delete(kk);gateState.delete(kk);removed++;}
+ }
+ if(removed){trackRevision++;meshdirt=true;}
+ return removed;
 }
 function autoCrossingsNear(x,z){
  const candidates=[[x,z],[x-1,z],[x+1,z],[x,z-1],[x,z+1]];
@@ -5430,7 +5467,7 @@ function autoCrossingsNear(x,z){
   for(const pair of pairs){
    const a=read(...pair[0]),b=read(...pair[1]);
    const roadAxis=[pair[1][0]-rx,pair[1][1]-rz];
-   if(!transverseCrossing41(railAxes,[roadAxis]))continue;
+   if(!crossingRoadAxes41(rx,rz,railAxes).some(([a,b])=>a*roadAxis[1]===b*roadAxis[0]))continue;
    const highway=isHighway(a)&&isHighway(b),street=isRoad(a)&&isRoad(b);
    if(highway){
     const before=overlayAt(rx,rz);
@@ -5780,7 +5817,7 @@ else{
  }
 if(t==='tramstop')stationTrackTiles.add(kk);
 if(read(x,z)===t)placeStreetFront(x,z,t);
-if(['road','avenue','grandavenue','highway','rail','yard','tram'].includes(t)) autoCrossingsNear(x,z);if(!rc18Batch&&['road','avenue','grandavenue','bus','busstop'].includes(t))refreshBusStops();
+if(['road','avenue','grandavenue','highway','rail','yard','tram'].includes(t)) {autoCrossingsNear(x,z);if(!silent)repairParallelCrossings52();}if(!rc18Batch&&['road','avenue','grandavenue','bus','busstop'].includes(t))refreshBusStops();
 setBuilt(x,z);if(!rc18Batch&&!liam26RailFree&&['rail','mono','hsr','station','central','monostation','hsrstation'].includes(t))scheduleAutoTransit();if(!silent){stats();msg(`✅ ${by[t].name} en casilla ${x+1}, ${z+1}.`)}return true}
 function drawLineCells(a,b){let x=a.x,z=a.z,dx=Math.abs(b.x-x),dz=Math.abs(b.z-z),sx=x<b.x?1:-1,sz=z<b.z?1:-1,err=dx-dz;while(true){build(x,z,true);if(x===b.x&&z===b.z)break;let e=2*err,stepX=e>-dz,stepZ=e<dx;if(stepX){err-=dz;x+=sx;build(x,z,true)}if(stepZ){err+=dx;z+=sz;build(x,z,true)}}}
 const vs=`attribute vec3 aPos;attribute vec3 aColor;uniform mat4 uVP;varying vec3 vColor;varying vec3 vWorld;varying mediump float vFloodlit;void main(){gl_Position=uVP*vec4(aPos,1.0);vFloodlit=aColor.r < -1.0 ? floor(-aColor.r*.5) : 0.0;vColor=vec3(vFloodlit>.5 ? -2.0*vFloodlit-aColor.r : aColor.r,aColor.gb);vWorld=aPos;}`;
@@ -9318,7 +9355,7 @@ function levelCrossingAt(x,z){
  if(!track)return false;
  const shared=(surfaceRail41(base)&&((isRoad(over)&&over!=='roadbridge')||groundCrossings.has(key(x,z))))||(isRoad(base)&&base!=='roadbridge'&&surfaceRail41(over));
  if(!shared)return false;
- return transverseCrossing41(crossingRailAxes41(x,z,track),crossingRoadAxes41(x,z));
+ return crossingRoadAxes41(x,z,crossingRailAxes41(x,z,track)).length>0;
 }
 function crossingCloseRequested(x,z){
  // Each train's nose approaches first; reopen only after the rear car clears.
@@ -13481,7 +13518,7 @@ function rc17TraceCells(d){
 function rc17Construct(d){if(tool==='metroRail')return metroDraw30(d.path||[]);const cells=rc17TraceCells(d);if(!cells.length)return;const t=tool;
  if(cells.some(a=>!valid(a.x,a.z)||(ROAD23_TOOLS.has(t)&&road23BuildingAt(a.x,a.z)))){msg('Trazado cancelado: hay un edificio o límite en el recorrido.');return;}
  const cost=cells.filter(a=>!rc17Existing(a.x,a.z,t)).length*(by[t]?.price||0);if(cost>money){msg('Fondos insuficientes para completar el trazado.');return;}
- let n=0;for(const a of cells){if(rc17Existing(a.x,a.z,t))continue;if(!build(a.x,a.z,true)){msg('Trazado interrumpido en una casilla no construible.');stats();return;}n++;}if(d.diagonal){const path=d.path||[];for(let i=1;i<path.length;i++){surfaceLink37(t,path[i-1],path[i]);if(t==='grandavenue'){const a=path[i-1],b=path[i];if(Math.abs(a.x-b.x)===1&&Math.abs(a.z-b.z)===1)surfaceLink37(t,{x:a.x+1,z:a.z},{x:b.x+1,z:b.z});}}}stats();msg('✓ Trazado continuo: '+n+' piezas nuevas.');}
+ let n=0;for(const a of cells){if(rc17Existing(a.x,a.z,t))continue;if(!build(a.x,a.z,true)){msg('Trazado interrumpido en una casilla no construible.');stats();return;}n++;}if(d.diagonal){const path=d.path||[];for(let i=1;i<path.length;i++){surfaceLink37(t,path[i-1],path[i]);if(t==='grandavenue'){const a=path[i-1],b=path[i];if(Math.abs(a.x-b.x)===1&&Math.abs(a.z-b.z)===1)surfaceLink37(t,{x:a.x+1,z:a.z},{x:b.x+1,z:b.z});}}}repairParallelCrossings52();stats();msg('✓ Trazado continuo: '+n+' piezas nuevas.');}
 function dragEndCell(d,current){
  if(!current)return null;
  const dx=current.x-d.start.x,dz=current.z-d.start.z;
@@ -13512,7 +13549,7 @@ function constructStraightDrag(d){
      if(valid(xx,zz)){if(!rc17Existing(xx,zz,before)&&build(xx,zz,true))placed++;else skipped++;}
    }else{if(!rc17Existing(x,z,before)&&build(x,z,true))placed++;else skipped++;}
  }
- stats();
+ repairParallelCrossings52();stats();
  msg(placed?`✅ ${before==='grandavenue'?'Gran avenida':'Trazado'}: ${placed} casillas construidas${skipped?' · '+skipped+' omitidas (ocupadas, sin fondos o sin nivel)':''}.`:'🏗️ No se construyó ninguna casilla. Comprobá dinero, nivel y terreno ocupado.');
 }
 function drawStraightPreview(c,project){
@@ -13929,7 +13966,7 @@ function verifySavePayload(s){
  if(s.rescue21Stats!==undefined&&(!s.rescue21Stats||typeof s.rescue21Stats!=='object'||Array.isArray(s.rescue21Stats)))throw Error('Indicadores de rescate inválidos');
  return s;
 }
-function load(slot=STORAGE){closeTrainActions();try{const loadKey=typeof slot==='string'?slot:STORAGE;let r=typeof slot==='object'&&slot!==null?JSON.stringify(slot):localStorage.getItem(loadKey);if(!r)return msg('Todavía no hay una partida guardada.');let s=verifySavePayload(JSON.parse(r));service27Invalidate();liam26RailFree=!!s.liam26RailFree;step29State={...DEFAULT_STEP29(),...(s.progression29||{})};liam26AccidentsEnabled=!!s.liam26AccidentsEnabled;liam26NeighborhoodMetrics=s.liam26NeighborhoodMetrics||{walk:0,transit:0,road:0,homes:0,localService:0};labelsVisible=s.labelsVisible===undefined?!liam26RailFree:!!s.labelsVisible;if(typeof updateLabelsButton==='function')updateLabelsButton();liam26SyncModeUI();$('trainFrequency').value=String(s.trainFrequency||12);trainDispatchClock=trainIntervalMs();activeTerrainPreset=s.activeTerrainPreset||'flat';boats=s.boats||[];nextBoatId=s.nextBoatId||Math.max(1,...boats.map(b=>b.id+1));world=new Map(s.world||[]);railSwitches=new Map(s.railSwitches||[]);railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();metroTiles=new Map(s.metroTiles||[]);metroEntrances=new Set(s.metroEntrances||[]);metroLines=s.metroLines||[];surfaceDiagonal37=new Set(s.surfaceDiagonal37||[]);metroEdges30=Array.isArray(s.metroEdges30)?new Set(s.metroEdges30.filter(e=>e.split('|').every(k=>metroTiles.has(k)))):metroLegacyEdges30(metroTiles,metroLines);metroPick30=null;metroVisible=!!s.metroVisible;nextMetroId=s.nextMetroId||1;labelsVisible=s.labelsVisible!==false;updateLabelsButton();setMetroView(metroVisible);plots=new Map(s.plots||[]);gateState=new Map();carPhase=new Map();resetTrips33();lastCarTime=0;elev=new Map(s.elev||[]);leveled27=new Set(s.leveled27||[]);overpasses=new Map(s.overpasses||[]);roadUpgrades=new Map(s.roadUpgrades||[]);upgradeLevels=new Map(s.upgradeLevels||[]);construction31=construction31Restore(s.construction31);names=new Map(s.names||[]);metroNames29=new Map(s.metroNames29||[...metroTiles].filter(([k,t])=>t==='station'&&names.has(k)).map(([k])=>[k,names.get(k)]));metroLabels29=s.metroLabels29!==false;metroAuto29=s.metroAuto29!==false;metroBlocked29=new Set(Array.isArray(s.metroBlocked29)?s.metroBlocked29:[]);metroAutoRevision29=trackRevision;metroCancelEdit29();$('metroAuto29').checked=metroAuto29;updateLabelsButton();for(const [k,t] of world)if(SURFACE_NAMES29[t])surfaceName29(k,t);stationTrackTiles=new Set(s.stationTrackTiles||[key(497,501),key(541,501)]);groundCrossings=new Set(s.groundCrossings||[]);sand35=new Set(Array.isArray(s.sand35)?s.sand35:[]);buildingFronts=new Map((s.buildingFronts||[]).filter(([k,v])=>world.has(k)&&[1,2,3].includes(v)));money=s.money;lastBuild=s.lastBuild||{x:500,z:500};tx=s.tx;tz=s.tz;distance=s.distance;yaw=s.yaw;pitch=s.pitch;syncFlights28(s.flights28);ride27=null;rideRefresh27=-Infinity;trainList=(s.vehicles||[]).map(t=>({...t,railCurrentSpeed:Number.isFinite(t.railCurrentSpeed)?t.railCurrentSpeed:0,railSignal:t.railSignal||'verde',origin:(t.origin||'').replace('|',','),destination:(t.destination||'').replace('|',','),at:(t.at||'').replace('|',','),status:t.status||'parked',model:t.model||t.type}));nextTrainId=s.nextTrainId||Math.max(1,...trainList.map(t=>t.id+1));incidents=s.incidents||[];damagedSites=s.damagedSites||[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0,...(s.rescue21Stats||{})};railSafetyEvents=s.railSafetyEvents||0;railStopSignals=s.railStopSignals||0;railHoldSeconds=s.railHoldSeconds||0;nextIncidentId=incidents.reduce((n,a)=>Math.max(n,Number(a.id)+1||1),s.nextIncidentId||1);rescueRetryMs=0;accidentClock=s.accidentClock||0;for(const t of trainList){if(t.status==='crashed'&&!incidents.some(a=>a.trainIds?.includes(t.id))){const p=headPoint(t);incidentAt(p.x,p.z,'train',[t.id],`Tren #${t.id} siniestrado`);}}refreshIncidents();for(const tr of trainList){
+function load(slot=STORAGE){closeTrainActions();try{const loadKey=typeof slot==='string'?slot:STORAGE;let r=typeof slot==='object'&&slot!==null?JSON.stringify(slot):localStorage.getItem(loadKey);if(!r)return msg('Todavía no hay una partida guardada.');let s=verifySavePayload(JSON.parse(r));service27Invalidate();liam26RailFree=!!s.liam26RailFree;step29State={...DEFAULT_STEP29(),...(s.progression29||{})};liam26AccidentsEnabled=!!s.liam26AccidentsEnabled;liam26NeighborhoodMetrics=s.liam26NeighborhoodMetrics||{walk:0,transit:0,road:0,homes:0,localService:0};labelsVisible=s.labelsVisible===undefined?!liam26RailFree:!!s.labelsVisible;if(typeof updateLabelsButton==='function')updateLabelsButton();liam26SyncModeUI();$('trainFrequency').value=String(s.trainFrequency||12);trainDispatchClock=trainIntervalMs();activeTerrainPreset=s.activeTerrainPreset||'flat';boats=s.boats||[];nextBoatId=s.nextBoatId||Math.max(1,...boats.map(b=>b.id+1));world=new Map(s.world||[]);railSwitches=new Map(s.railSwitches||[]);railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();metroTiles=new Map(s.metroTiles||[]);metroEntrances=new Set(s.metroEntrances||[]);metroLines=s.metroLines||[];surfaceDiagonal37=new Set(s.surfaceDiagonal37||[]);metroEdges30=Array.isArray(s.metroEdges30)?new Set(s.metroEdges30.filter(e=>e.split('|').every(k=>metroTiles.has(k)))):metroLegacyEdges30(metroTiles,metroLines);metroPick30=null;metroVisible=!!s.metroVisible;nextMetroId=s.nextMetroId||1;labelsVisible=s.labelsVisible!==false;updateLabelsButton();setMetroView(metroVisible);plots=new Map(s.plots||[]);gateState=new Map();carPhase=new Map();resetTrips33();lastCarTime=0;elev=new Map(s.elev||[]);leveled27=new Set(s.leveled27||[]);overpasses=new Map(s.overpasses||[]);roadUpgrades=new Map(s.roadUpgrades||[]);upgradeLevels=new Map(s.upgradeLevels||[]);construction31=construction31Restore(s.construction31);names=new Map(s.names||[]);metroNames29=new Map(s.metroNames29||[...metroTiles].filter(([k,t])=>t==='station'&&names.has(k)).map(([k])=>[k,names.get(k)]));metroLabels29=s.metroLabels29!==false;metroAuto29=s.metroAuto29!==false;metroBlocked29=new Set(Array.isArray(s.metroBlocked29)?s.metroBlocked29:[]);metroAutoRevision29=trackRevision;metroCancelEdit29();$('metroAuto29').checked=metroAuto29;updateLabelsButton();for(const [k,t] of world)if(SURFACE_NAMES29[t])surfaceName29(k,t);stationTrackTiles=new Set(s.stationTrackTiles||[key(497,501),key(541,501)]);groundCrossings=new Set(s.groundCrossings||[]);repairParallelCrossings52();sand35=new Set(Array.isArray(s.sand35)?s.sand35:[]);buildingFronts=new Map((s.buildingFronts||[]).filter(([k,v])=>world.has(k)&&[1,2,3].includes(v)));money=s.money;lastBuild=s.lastBuild||{x:500,z:500};tx=s.tx;tz=s.tz;distance=s.distance;yaw=s.yaw;pitch=s.pitch;syncFlights28(s.flights28);ride27=null;rideRefresh27=-Infinity;trainList=(s.vehicles||[]).map(t=>({...t,railCurrentSpeed:Number.isFinite(t.railCurrentSpeed)?t.railCurrentSpeed:0,railSignal:t.railSignal||'verde',origin:(t.origin||'').replace('|',','),destination:(t.destination||'').replace('|',','),at:(t.at||'').replace('|',','),status:t.status||'parked',model:t.model||t.type}));nextTrainId=s.nextTrainId||Math.max(1,...trainList.map(t=>t.id+1));incidents=s.incidents||[];damagedSites=s.damagedSites||[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0,...(s.rescue21Stats||{})};railSafetyEvents=s.railSafetyEvents||0;railStopSignals=s.railStopSignals||0;railHoldSeconds=s.railHoldSeconds||0;nextIncidentId=incidents.reduce((n,a)=>Math.max(n,Number(a.id)+1||1),s.nextIncidentId||1);rescueRetryMs=0;accidentClock=s.accidentClock||0;for(const t of trainList){if(t.status==='crashed'&&!incidents.some(a=>a.trainIds?.includes(t.id))){const p=headPoint(t);incidentAt(p.x,p.z,'train',[t.id],`Tren #${t.id} siniestrado`);}}refreshIncidents();for(const tr of trainList){
   if(tr.status==='parked'&&tr.autoService!==false&&tr.at!==DEPOT_STATION){tr.status='terminalWait';tr.terminalWait=2500;}
   if(!Array.isArray(tr.intermediateStops)){
     initializeTrainStops(tr);
