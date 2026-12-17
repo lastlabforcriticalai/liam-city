@@ -2033,12 +2033,12 @@ let metroEdges30=new Set(),metroPick30=null;
 let surfaceDiagonal37=new Set();
 const diagonalDirs37=[[1,1],[1,-1],[-1,1],[-1,-1]];
 function diagonalNetwork37(t){
- if(['rail','yard','station','central'].includes(t))return 'rail';
+ if(['rail','yard','station','central','bridge','tunnel'].includes(t))return 'rail';
  if(['tram','tramstop'].includes(t))return 'tram';
  if(['hsr','hsrstation'].includes(t))return 'hsr';
  if(['mono','monostation'].includes(t))return 'mono';
- if(['road','avenue','grandavenue','pedestrian','busstop','bus'].includes(t))return 'street';
- if(t==='highway')return 'highway';
+ if(['road','avenue','grandavenue','pedestrian','busstop','bus','roadbridge'].includes(t))return 'street';
+ if(t==='highway'||t==='highwaybridge')return 'highway';
  return null;
 }
 function surfaceEdge37(net,a,b){return net+'|'+edge29(key(...a),key(...b));}
@@ -4127,8 +4127,7 @@ function fireStationLocation(target=null){
 }
 function roadCrossesRail(x,z){
  if(railDeckAt(x,z))return false;
- return groundCrossings.has(key(x,z))||isCrossingTrack(read(x,z))&&isRoad(overlayAt(x,z))||
-        isRoad(read(x,z))&&isCrossingTrack(overlayAt(x,z));
+ return levelCrossingAt(x,z);
 }
 function fireTraffic(){
  const cars=[];
@@ -5263,6 +5262,7 @@ function functionalRoadReport(){let active=0,inactive=0;for(const [kk,t] of worl
 function crossingKind(primary,secondary){
  const tracks=['rail','tram','mono','hsr'];
  const a=primary==='yard'?'rail':primary,b=secondary==='yard'?'rail':secondary;
+ if(['roadbridge','highwaybridge'].includes(secondary)&&['road','avenue','grandavenue','pedestrian','highway','busstop','water','beach','rail','yard','tunnel','tram','mono','hsr'].includes(primary))return 'over';
  if(tracks.includes(a)&&tracks.includes(b)&&a!==b)return (a==='mono'||b==='mono')?'trackover':'tracklevel';
  if((primary==='mono'&&['road','highway'].includes(secondary))||(['road','highway'].includes(primary)&&secondary==='mono'))return 'monorailOver';
  if(['central','station','hsrstation','monostation','tramstop'].includes(primary))return ['highway','highwaybridge','roadbridge'].includes(secondary)?'over':null;
@@ -5291,11 +5291,13 @@ function autoCrossingsNear(x,z){
    const highway=isHighway(a)&&isHighway(b),street=isRoad(a)&&isRoad(b);
    if(highway){
     const before=overlayAt(rx,rz);
+    if(before==='roadbridge'||before==='highwaybridge')break;
     if(before==='road')groundCrossings.add(kk);
     if(before!=='highway'&&before!=='highwaybridge'){overpasses.set(kk,'highway');made++;}
     break;
    }
    if(street){
+    if(a==='roadbridge'||b==='roadbridge'||a==='highwaybridge'||b==='highwaybridge')break;
     if(isHighway(overlayAt(rx,rz))||overlayAt(rx,rz)==='highwaybridge'||overlayAt(rx,rz)==='roadbridge')groundCrossings.add(kk);
     else if(!overlayAt(rx,rz)){overpasses.set(kk,'road');made++;}
     break;
@@ -5466,6 +5468,7 @@ function road23BuildingAt(x,z){
  const kk=key(x,z), owner=plots.get(kk);
  if(owner){const type=world.get(owner);return type?(by[type]?.name||type):'otra parcela edificada';}
  const existing=read(x,z);
+ if(['roadbridge','highwaybridge'].includes(tool)&&['station','central','tramstop','hsrstation','monostation'].includes(existing)&&!owner)return null;
  if(!existing || ROAD23_REPLACEABLE.has(existing)||existing==='tramstop'&&['road','avenue','grandavenue'].includes(tool))return null;
  return existing==='plot'?'parcela edificada':(by[existing]?.name||existing);
 }
@@ -5978,7 +5981,7 @@ for(let side of (type==='mono'?[0]:[-.135,.135])){
 
 function isStreetTileAt(x,z){
  const a=read(x,z),b=overlayAt(x,z);
- return ['road','avenue','grandavenue','pedestrian','busstop'].includes(a)||['road','avenue','grandavenue','roadbridge'].includes(b);
+ return ['road','avenue','grandavenue','pedestrian','busstop','roadbridge'].includes(a)||['road','avenue','grandavenue','roadbridge'].includes(b);
 }
 function roadLinksAt(x,z,kind='street'){
  const matcher=kind==='highway'
@@ -9025,7 +9028,7 @@ function bridgeKindAt(x,z){
 }
 function bridgeHeight(kind){return kind==='highway'?2.1:1.7;}
 function bridgeHasRailUnder(x,z){const low=read(x,z);return ['rail','yard','station','central','bridge','tunnel','tram'].includes(low);}
-function bridgePierAllowed(x,z){return !bridgeHasRailUnder(x,z);}
+function bridgePierAllowed(x,z){const low=read(x,z);return !bridgeHasRailUnder(x,z)&&!plots.has(key(x,z))&&(!low||['roadbridge','highwaybridge','water','beach'].includes(low));}
 function roadConnects(x,z,kind){
  const a=read(x,z),b=overlayAt(x,z);
  return kind==='highway'?(isHighway(a)||isHighway(b)):(isRoad(a)||isRoad(b));
@@ -9033,7 +9036,7 @@ function roadConnects(x,z,kind){
 function roadInterchange(x,z){if(read(x,z)!=='road')return false;return [[0,1],[0,-1],[1,0],[-1,0]].some(([dx,dz])=>isHighway(read(x+dx,z+dz))||isHighway(overlayAt(x+dx,z+dz)));}
 function highwayTouchesRoad(x,z){if(!isHighway(read(x,z)) && !isHighway(overlayAt(x,z)))return false;return [[0,1],[0,-1],[1,0],[-1,0]].some(([dx,dz])=>read(x+dx,z+dz)==='road');}
 function bridgeLinksAt(x,z,kind){
- return [[0,-1],[1,0],[0,1],[-1,0]].filter(([dx,dz])=>roadConnects(x+dx,z+dz,kind));
+ return surfaceDirs37(x,z,kind==='road'?'street':'highway',(a,b)=>roadConnects(a,b,kind));
 }
 function nearbyBridgeForApproach(x,z,kind){
  // A ramp is generated on ordinary road/highway leading into elevated deck,
@@ -9084,16 +9087,17 @@ function addViaduct(arr,x,y,z,type,base){
  tileTop(arr,x+(kind==='highway'?.16:.21),deck+.02,z+(kind==='highway'?.16:.21),kind==='highway'?.68:.58,kind==='highway'?.68:.58,roadCol);
  const hw=kind==='highway'?.34:.28;
  for(const [dx,dz] of links){
+  if(dx&&dz){const cx=x+.5,cz=z+.5,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,px=-uz,pz=ux;for(const [w,yy,col] of [[.44,deck-.04,deckBase],[.39,deck+.014,shoulder],[hw,deck+.024,roadCol]]){quad(arr,[cx+px*w,yy,cz+pz*w],[cx+dx*.52+px*w,yy,cz+dz*.52+pz*w],[cx+dx*.52-px*w,yy,cz+dz*.52-pz*w],[cx-px*w,yy,cz-pz*w],rgb(col));}continue;}
   if(dx===-1)tileTop(arr,x,deck+.023,z+.5-hw,.5,hw*2,roadCol);
   if(dx===1)tileTop(arr,x+.5,deck+.023,z+.5-hw,.5,hw*2,roadCol);
   if(dz===-1)tileTop(arr,x+.5-hw,deck+.023,z,hw*2,.5,roadCol);
   if(dz===1)tileTop(arr,x+.5-hw,deck+.023,z+.5,hw*2,.5,roadCol);
  }
  if(!links.length)tileTop(arr,x+.04,deck+.023,z+.5-hw,.92,hw*2,roadCol);
- if(!isConnected(0,-1))cube(arr,x+.06,deck+.05,z+.05,.88,.11,.045,'#e2e8eb');
- if(!isConnected(0,1))cube(arr,x+.06,deck+.05,z+.905,.88,.11,.045,'#e2e8eb');
- if(!isConnected(-1,0))cube(arr,x+.05,deck+.05,z+.06,.045,.11,.88,'#e2e8eb');
- if(!isConnected(1,0))cube(arr,x+.905,deck+.05,z+.06,.045,.11,.88,'#e2e8eb');
+ if(!links.some(([dx,dz])=>dz===-1))cube(arr,x+.06,deck+.05,z+.05,.88,.11,.045,'#e2e8eb');
+ if(!links.some(([dx,dz])=>dz===1))cube(arr,x+.06,deck+.05,z+.905,.88,.11,.045,'#e2e8eb');
+ if(!links.some(([dx,dz])=>dx===-1))cube(arr,x+.05,deck+.05,z+.06,.045,.11,.88,'#e2e8eb');
+ if(!links.some(([dx,dz])=>dx===1))cube(arr,x+.905,deck+.05,z+.06,.045,.11,.88,'#e2e8eb');
  if(bridgePierAllowed(x,z) && ((x+z)%3===0)){
    const eastWest=links.some(([dx])=>dx!==0) || (!links.length);
    if(eastWest){cube(arr,x+.18,y,z+.20,.24,h-.17,.18,'#98a5ad'); cube(arr,x+.58,y,z+.62,.24,h-.17,.18,'#98a5ad');}
@@ -9103,6 +9107,8 @@ function addViaduct(arr,x,y,z,type,base){
 }
 function drawRoadRamps(arr,x,y,z,type){return elevatedRoadApproach(arr,x,y,z,type);}
 function addCrossing(arr,x,y,z,base,top){
+ // Explicit viaducts must be rendered before generic street/rail crossings.
+ if(top==='roadbridge'||top==='highwaybridge'){if(isCrossingTrack(base)&&groundCrossings.has(key(x,z))){addRoad(arr,x,y+.025,z,'road');}addViaduct(arr,x,y,z,top,base);return;}
  if(base==='tramstop'&&isRoad(top)||base==='busstop'&&top==='tram'){
   addRoad(arr,x,y+.016,z,'road');addRail(arr,x,y+.09,z,'tram');return;
  }
@@ -9132,7 +9138,7 @@ function addCrossing(arr,x,y,z,base,top){
 function levelCrossingAt(x,z){
  if(railDeckAt(x,z))return false;
  const base=read(x,z),over=overlayAt(x,z);
- return (isCrossingTrack(base)&&(isRoad(over)||groundCrossings.has(key(x,z))))||(isRoad(base)&&isCrossingTrack(over));
+ return (isCrossingTrack(base)&&((isRoad(over)&&over!=='roadbridge')||groundCrossings.has(key(x,z))))||(isRoad(base)&&base!=='roadbridge'&&isCrossingTrack(over));
 }
 function crossingCloseRequested(x,z){
  // Each train's nose approaches first; reopen only after the rear car clears.
