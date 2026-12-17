@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.46" />
+</style><meta name="liam-city-build" content="1.0.0-rc.47" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.46';
+const GAME_BUILD='1.0.0-rc.47';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -5092,7 +5092,7 @@ function rc44RecordImpact(v,other,pose,speed){
  const angle=other.p.angle||0,push=isPerson?.10:clamp(speed/110,.12,.65);
  const wreck={x:pose.x+Math.cos(angle)*push,z:pose.z+Math.sin(angle)*push,angle:(pose.angle||0)+.45,kind:v.kind};
  const incident=incidentAt(wreck.x,wreck.z,isPerson?'person':'car',[],isPerson?'Peatón · asistencia médica':isBus?'Autobús siniestrado':'Automóvil siniestrado');
- incident.fireActive=fire;incident.severity=speed>45?'grave':'moderado';incident.kindImpact='vehicular';incident.impactKmh=Math.round(speed);incident.rc40Wreck=wreck;
+ incident.fireActive=fire;incident.severity=speed>45?'grave':'moderado';incident.kindImpact='vehicular';incident.impactKmh=Math.round(speed);incident.rc40Wreck=wreck;incident.rc47Verified=true;if(isBus)incident.rc47BusId=v.vehicle.id;
  if(isPerson){v.vehicle.rc44Hit=true;}
  else if(isBus){v.vehicle.rc44Wreck=true;v.vehicle.manualSpeed=0;if(manualDrive?.kind==='bus'&&manualDrive.id===v.vehicle.id)manualDrive=null;}
  else{v.state.rc40Wreck=true;v.state.arrivedAt=sim;}
@@ -5101,6 +5101,15 @@ function rc44RecordImpact(v,other,pose,speed){
  if(fire)spawnFireBurst(Math.floor(wreck.x),Math.floor(wreck.z),.65);
  refreshIncidents();
 }
+// RC47: ordinary autonomous traffic must not generate destructive impacts.
+function rc47Risk(v){
+ if(v.kind==='person')return false;
+ if(v.kind==='rail')return v.vehicle.status==='crashed'||(manualDrive?.kind==='train'&&manualDrive.id===v.vehicle.id)||v.vehicle.riskOverride===true||v.vehicle.rc36Free===true;
+ if(v.kind==='car')return ride27?.kind==='car'&&ride27.vehicle===v.vehicle;
+ if(v.kind==='bus')return (ride27?.kind==='bus'&&ride27.vehicle===v.vehicle)||(manualDrive?.kind==='bus'&&manualDrive.id===v.vehicle.id);
+ return false;
+}
+function rc47CollisionAllowed(a,b){return rc47Risk(a)||rc47Risk(b);}
 function rc40RailRoadCollisions(previous,dt){
  if(rc44World!==world){rc44World=world;rc44Previous.clear();}
  const actors=rc44Actors(),next=new Map(actors.map(v=>[v.id,v.p]));
@@ -5110,7 +5119,9 @@ function rc40RailRoadCollisions(previous,dt){
  for(let i=0;i<actors.length;i++)for(let j=i+1;j<actors.length;j++){
   const a=actors[i],b=actors[j];
   if(hit.has(a.id)||hit.has(b.id)||a.kind==='rail'&&b.kind==='rail'||a.kind==='person'&&b.kind==='person')continue;
-  if(Math.abs(a.y-b.y)>.60)continue;
+  if(!rc47CollisionAllowed(a,b)||Math.abs(a.y-b.y)>.60)continue;
+  // Ignore first-frame actors and discontinuous poses (spawn, lane snap, route reversal).
+  if(a.kind!=='rail'&&!rc44Previous.has(a.id)||b.kind!=='rail'&&!rc44Previous.has(b.id))continue;
   const p=old(a),q=old(b);
   const ma=Math.hypot(a.p.x-p.x,a.p.z-p.z),mb=Math.hypot(b.p.x-q.x,b.p.z-q.z);
   if(ma+mb<.0001||Math.abs(a.p.x-b.p.x)>a.l+b.l+ma+mb+1||Math.abs(a.p.z-b.p.z)>a.l+b.l+ma+mb+1)continue;
