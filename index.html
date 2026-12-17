@@ -4282,7 +4282,7 @@ function dispatchFire(id,silent=false){
  for(const st of stations){
   if(st.capacity-st.busy<required)continue;
   const candidate=emergencyRoadNetwork(st,a,a.kind);
-  if(!candidate?.accessible)continue;
+  if(!candidate?.accessible||incidents.some(b=>b!==a&&rc39ResponseActive(b)&&rc39RoutesConflict(candidate.path,b.routePoints)))continue;
   const score=(required-candidate.stops.length)*1e7+candidate.distance*20000+candidate.path.length;
   if(!best||score<best.score)best={...candidate,base:st,score};
  }
@@ -4316,10 +4316,23 @@ function emergencyPosition(a){
  if(a.stage==='returning')return{x:target.x+(origin.x-target.x)*Math.min(1,a.elapsed/14000),z:target.z+(origin.z-target.z)*Math.min(1,a.elapsed/14000)};
  return target;
 }
-function fireTruckCount(a){return Number.isInteger(a.truckCount)?a.truckCount:(a.kind==='train'?2:a.origin?.type==='firelarge'?2:1);}
+function fireTruckCount(a){return Array.isArray(a.truckStops)?Math.min(2,a.truckStops.length):Number.isInteger(a.truckCount)?Math.max(0,Math.min(2,a.truckCount)):(a.kind==='train'?2:a.origin?.type==='firelarge'?2:1);}
+function rc39ResponseActive(a){return (!['burning','resolved','noAccess'].includes(a.stage)&&!a.crewsReleased)||['craneEnroute','crane','craneReturning'].includes(a.stage);}
+function rc39RoutesConflict(path,other){const cells=new Set((path||[]).map(p=>key(Math.floor(p.x),Math.floor(p.z))));return (other||[]).some(p=>cells.has(key(Math.floor(p.x),Math.floor(p.z))));}
+function rc39NormalizeEmergencies(){
+ const occupied=[];
+ for(const a of incidents){
+  if(!rc39ResponseActive(a))continue;
+  const path=a.routePoints||[],end=path.length-1;
+  const stops=(a.truckStops||[end,Math.max(0,end-1.4)]).filter(v=>Number.isFinite(v)&&v>=0&&v<=end).sort((x,y)=>y-x);
+  a.truckStops=stops.filter((v,i)=>i===0||stops[0]-v>=1.35).slice(0,2);a.truckCount=a.truckStops.length;
+  if(!path.length||!a.truckCount||occupied.some(b=>rc39RoutesConflict(path,b.routePoints))){a.stage='burning';a.dispatchRequested=true;a.elapsed=0;a.crewsReleased=false;a.waitingForRail=false;delete a.origin;delete a.routePoints;delete a.truckStops;delete a.truckCount;}
+  else occupied.push(a);
+ }
+}
 function emergencyRoadPose(a,offset=0,crane=false,elapsed=a.elapsed){
  const path=a.routePoints;if(!path?.length)return null;
- const end=path.length-1,index=offset?1:0,stops=a.truckStops||[end,Math.max(0,end-1.4)];
+ const end=path.length-1,index=offset?1:0,stops=a.truckStops||[end,...(end>=1.4?[end-1.4]:[])];
  const stop=stops[index];if(stop==null)return null;
  const duration=crane?a.craneTravelTime||9000:a.travelTime||14000;
  const inbound=crane?a.stage==='craneEnroute':a.stage==='enroute';
@@ -4333,7 +4346,7 @@ function emergencyRoadPose(a,offset=0,crane=false,elapsed=a.elapsed){
  return {x:p.x+(q.x-p.x)*f,z:p.z+(q.z-p.z)*f,angle,ux,uz,vx:-uz,vz:ux};
 }
 function emergencyVehiclePositions(a,elapsed=a.elapsed){
- if(a.crewsReleased)return [];
+ if(a.crewsReleased||['burning','resolved','noAccess'].includes(a.stage))return [];
  if(a.waitingForRail&&a.stage==='crane')return emergencyVehiclePositions({...a,stage:'returning',waitingForRail:false},a.crewReturnMs||0);
  const trucks=[];
  for(let i=0;i<fireTruckCount(a);i++){
@@ -4570,7 +4583,7 @@ function updateEmergencies(dt){
    a.rc37RoadRetry=(a.rc37RoadRetry||0)+dt;
    if(a.rc37RoadRetry>=2500){
     a.rc37RoadRetry=0;const nw=emergencyRoadNetwork(a.origin,a,a.kind,true);
-    if(nw?.accessible&&nw.stops.length>=fireTruckCount(a)&&nw.path.length>1){
+    if(nw?.accessible&&nw.stops.length>=fireTruckCount(a)&&nw.path.length>1&&!incidents.some(b=>b!==a&&rc39ResponseActive(b)&&rc39RoutesConflict(nw.path,b.routePoints))){
      a.routePoints=nw.path;a.routeRoad=nw.path.slice();a.truckStops=nw.stops;a.roadFinish=nw.roadFinish;a.footDistance=nw.distance;a.elapsed=0;a.travelTime=Math.max(4500,(nw.path.length-1)*430);dirty=true;
     }
    }
@@ -4589,9 +4602,9 @@ function updateEmergencies(dt){
    if(!a.assistanceLogged){const passengers=(a.trainIds||[]).reduce((n,id)=>n+Math.max(0,trainList.find(t=>t.id===id)?.onboardPassengers||0),0);a.assistedPeople=Math.min(passengers,Math.round(passengers*(a.severity==='grave'?.42:a.severity==='moderado'?.19:.04)));rescue21Stats.assisted+=a.assistedPeople;a.assistanceLogged=true;}
    msg('✅ Extinción y asistencia terminadas. Los equipos se reúnen, verifican el material y realizan el recuento de personas.');
   }else if(a.stage==='regroup'&&a.elapsed>=7000){
-   a.stage=a.kind==='train'&&a.derailed?'craneEnroute':'returning';a.elapsed=0;dirty=true;
+   a.rc39CranePending=a.kind==='train'&&a.derailed;a.stage='returning';a.elapsed=0;dirty=true;
    if(a.stage==='craneEnroute')msg('🏗️ Dotación reagrupada. Una grúa sale por las calles para retirar los vagones; los bomberos aseguran la zona.');
-   else {if(a.kind==='train')repairAccidentTrains(a);msg('🚒 Dotaciones completas a bordo: vuelven al cuartel de origen.');}
+   else {if(a.kind==='train'&&!a.rc39CranePending)repairAccidentTrains(a);msg(a.rc39CranePending?'🚒 Las autobombas despejan el acceso para la grúa.':'🚒 Dotaciones completas a bordo: vuelven al cuartel de origen.');}
   }else if(a.stage==='craneEnroute'&&a.elapsed>=Math.max(1,a.craneTravelTime||9000)){
    a.stage='crane';a.elapsed=0;dirty=true;msg('🏗️ Grúa en el acceso vial: comienza el despeje ferroviario.');
   }else if(a.stage==='crane'&&a.elapsed>=Math.max(14000,a.severity==='grave'?44000:22000)){
@@ -4607,6 +4620,7 @@ function updateEmergencies(dt){
    if(a.crewsReleased){rescue21Stats.operationsClosed++;pruneIncidentHistory21();}
    msg(a.crewsReleased?'🏗️ La grúa volvió. Operativo terminado.':'🏗️ Grúa de vuelta. Los bomberos regresan a su cuartel.');
   }else if(a.stage==='returning'&&a.elapsed>=Math.max(1,a.travelTime||14000)){
+   if(a.rc39CranePending){delete a.rc39CranePending;a.crewsReleased=true;a.stage='craneEnroute';a.elapsed=0;dirty=true;msg('🏗️ Acceso despejado: sale la grúa.');continue;}
    a.stage='resolved';a.elapsed=0;rescue21Stats.operationsClosed++;pruneIncidentHistory21();dirty=true;
    msg(`🏠 Operativo cerrado: ${fireTruckCount(a)} autobomba(s) y sus equipos regresaron al cuartel de origen.`);
   }
@@ -5036,13 +5050,14 @@ function advanceTow27(t,dt){
 function detectCrashes(previousPositions=null,dt=33){
  // Every wagon is tested, including a locomotive reversing into a parked
  // formation. Continuous interpolation catches fast movements between frames.
- const active=trainList.filter(onRail27);
+ const active=trainList.filter(onRail27),newWrecks=new Set();
  for(let i=0;i<active.length;i++){
   const a=active[i],oldA=previousPositions?.get(a.id)||[];
   if(previousPositions&&!oldA.length)continue;
   for(let j=i+1;j<active.length;j++){
    const b=active[j],oldB=previousPositions?.get(b.id)||[];
    if(previousPositions&&!oldB.length)continue;
+    if(newWrecks.has(a.id)||newWrecks.has(b.id))continue;
    if(a.status==='crashed'&&b.status==='crashed')continue;
    if(a.status==='rescueReturn'&&b.status==='rescueReturn')continue;
    if([a,b].some(t=>t.status==='rescueReturn')&&![a,b].some(t=>t.status==='running'||t.status==='staging'))continue;
@@ -5061,7 +5076,8 @@ function detectCrashes(previousPositions=null,dt=33){
      const rx=aa.x-bb.x,rz=aa.z-bb.z;
      const vx=(av.x-aa.x)-(bv.x-bb.x),vz=(av.z-aa.z)-(bv.z-bb.z);
      const movement=Math.hypot(vx,vz);
-     if(movement<1e-8)continue; // pre-existing overlap without movement is not a new crash
+     if(bodiesMeet(aa,.64,.23,bb,.64,.23))continue; // existing contact is not a new impact
+      if(movement<1e-8)continue;
      const den=vx*vx+vz*vz,q=den>1e-9?clamp(-(rx*vx+rz*vz)/den,0,1):0;
      const dx=rx+vx*q,dz=rz+vz*q;
      // Allow two vehicles already touching to move apart, e.g. after a harmless stop.
@@ -5071,7 +5087,7 @@ function detectCrashes(previousPositions=null,dt=33){
        z:(aa.z+(av.z-aa.z)*q+bb.z+(bv.z-bb.z)*q)/2};break;}
     }
    }
-   if(collision){crashTrains(a,b,classifyImpact(a,b,collision,previousPositions,dt));break;}
+   if(collision){crashTrains(a,b,classifyImpact(a,b,collision,previousPositions,dt));newWrecks.add(a.id);newWrecks.add(b.id);break;}
   }
  }
 }
@@ -12412,7 +12428,22 @@ function derailOnMisalignedSwitch(t,crossing,speed,gap=null){
  msg(`🚨 Tren #${t.id} descarrilado por ${reason}. Bomberos y grúas deben atender el incidente.`);
 }
 
+let rc39InitializedWorld=null;
+function rc39NormalizeFleet(){
+ const occupied=trainList.filter(t=>onRail27(t)&&t.status==='crashed');
+ let moved=0;
+ for(const t of trainList){
+  if(!onRail27(t)||t.status==='crashed')continue;
+  const poses=Array.from({length:t.cars+1},(_,i)=>operatingCar(t,i));
+  const conflict=occupied.some(q=>poses.some(p=>Array.from({length:q.cars+1},(_,i)=>operatingCar(q,i)).some(v=>Math.abs(trainBaseY(t.type,p.x,p.z)-trainBaseY(q.type,v.x,v.z))<.7&&bodiesMeet(p,.68,.25,v,.68,.25))));
+  if(conflict||missingRail27(t,t.progress,t.progress)){
+   t.status='depot';t.rc36Pending=true;t.railCurrentSpeed=0;t.manualSpeed=0;t.cruiseSpeed=0;t.riskOverride=false;delete t.depart27;delete t.yardEntry;delete t.demoTarget;delete t.parkedAtYard;delete t.yardOrder;t.yardBound=false;t.rc361Retry=1500;moved++;
+  }else occupied.push(t);
+ }
+ if(moved)renderFleet();
+}
 function updateTrain(dt){
+ if(rc39InitializedWorld!==world){rc39InitializedWorld=world;rc39NormalizeFleet();rc39NormalizeEmergencies();}
  if(pendingLocal28){pendingLocal28=false;connectLocal28();}
  const physicalBefore=new Map();
  for(const t of trainList)if(onRail27(t)){
