@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.39" />
+</style><meta name="liam-city-build" content="1.0.0-rc.40" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.39';
+const GAME_BUILD='1.0.0-rc.40';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -4221,7 +4221,7 @@ function refreshIncidents(){
  const stage21={burning:'🚨 A la espera de autobombas',enroute:'🚒 Autobombas en camino',noAccess:'🚧 Falta acceso vial',assessing:'🛡️ Evaluación y seguridad del lugar',deploying:'👨‍🚒 Despliegue por parejas',extinguish:'💦 Extinción, rescate y asistencia',regroup:'👨‍🚒 Recuento y reunión de dotación',craneEnroute:'🏗️ Grúa en camino',crane:'🏗️ Retiro de vagones y despeje',craneReturning:'🏗️ Grúa regresando',returning:'🚒 Retorno al cuartel',resolved:'✅ Operativo terminado'};
  for(const a of [...active,...incidents.filter(v=>v.stage==='resolved').slice(-3)]){
   const line=document.createElement('div');line.style.cssText='padding:7px 0;border-bottom:1px solid #3b565d';
-  const name=document.createElement('div');name.textContent=`${a.kind==='train'?'🚆':'🏢'} #${a.id} · ${a.label} · ${stage21[a.stage]||a.stage}${a.fireActive===true?' · 🔥 Incendio':''}`;line.appendChild(name);
+  const name=document.createElement('div');name.textContent=`${a.kind==='train'?'🚆':a.kind==='car'?'🚗':'🏢'} #${a.id} · ${a.label} · ${stage21[a.stage]||a.stage}${a.fireActive===true?' · 🔥 Incendio':''}`;line.appendChild(name);
   const detail=document.createElement('small');detail.textContent=`${a.severity||'leve'}${a.kindImpact?' · '+a.kindImpact:''}${a.impactKmh!=null?' · '+a.impactKmh+' km/h estimados':''}${a.origin?' · '+fireTruckCount(a)+' autobomba(s) del cuartel de origen':''}${a.assistedPeople?' · '+a.assistedPeople+' personas asistidas':''}`;line.appendChild(detail);
   if(a.stage==='burning'){const b=document.createElement('button');b.className='btn active';b.disabled=!!a.dispatchRequested;
    b.textContent=!a.dispatchRequested?'🚒 Despachar bomberos':a.waitReason==='station'?'Conectá un cuartel a una calle':a.waitReason==='access'?'Se necesita una calle libre cerca del lugar':'Pedido anotado · esperamos que vuelva la dotación';
@@ -5047,6 +5047,61 @@ function advanceTow27(t,dt){
  return true;
 }
 
+function rc40RoadImpact(a,b,p,dt){
+ const dx=b.x-a.x,dz=b.z-a.z,den=dx*dx+dz*dz;
+ if(den<1e-10)return null;
+ const q=clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/den,0,1);
+ const hit={x:a.x+q*dx,z:a.z+q*dz,angle:b.angle||0};
+ return bodiesMeet(hit,.64,.23,p,.29,.15)?hit:null;
+}
+function rc40RailRoadCollisions(previous,dt){
+ if(liam26RailFree&&!liam26AccidentsEnabled)return;
+ const targets=[];
+ for(const c of carSites){
+  const state=road22CarState.get(key(c.x,c.z)),p=carPose27(c);
+  if(!state||!p||state.rc40Wreck||!Number.isFinite(p.x)||!Number.isFinite(p.z))continue;
+  const x=Math.floor(p.x),z=Math.floor(p.z);
+  if(!hasTrack(x,z,'rail')&&!hasTrack(x,z,'tram')&&!hasTrack(x,z,'hsr'))continue;
+  targets.push({c,state,p,y:streetY34(p.x,p.z)});
+ }
+ if(!targets.length)return;
+ for(const t of trainList){
+  if(t.status!=='running'||!onRail27(t)||t.type==='mono')continue;
+  const old=previous.get(t.id);if(!old?.length)continue;
+  for(let i=0;i<=t.cars;i++){
+   const a=old[i],b=operatingCar(t,i);if(!a||!b)continue;
+   for(const v of targets){
+    if(v.state.rc40Wreck||Math.abs(v.p.x-b.x)>3+Math.abs(b.x-a.x)||Math.abs(v.p.z-b.z)>3+Math.abs(b.z-a.z))continue;
+    const hit=rc40RoadImpact(a,b,v.p,dt);if(!hit||Math.abs(trainBaseY(t.type,hit.x,hit.z)-v.y-.12)>.65)continue;
+    const speed=Math.hypot(b.x-a.x,b.z-a.z)*90000/Math.max(1,dt);
+    const fire=Math.random()<clamp((speed-10)/120,.02,.65);
+    const push=clamp(speed/90,.22,1.15),angle=b.angle||0;
+    const side=Math.sign(Math.sin(v.p.angle-angle))||1;
+    const wreck={x:v.p.x+Math.cos(angle)*push-Math.sin(angle)*side*.28,z:v.p.z+Math.sin(angle)*push+Math.cos(angle)*side*.28,angle:v.p.angle+side*.58};
+    const incident=incidentAt(wreck.x,wreck.z,'car',[],'Colisión ferroviaria · automóvil');
+    incident.fireActive=fire;incident.severity=speed>45?'grave':'moderado';incident.kindImpact='vehicular';incident.impactKmh=Math.round(speed);
+    incident.rc40Wreck=wreck;incident.rc40CarSeed=v.c.seed;
+    v.state.rc40Wreck=true;v.state.arrivedAt=sim;
+    if(ride27?.vehicle===v.c)releaseRide27();
+    spawnDust(Math.floor(wreck.x),Math.floor(wreck.z),.65);
+    if(fire)spawnFireBurst(Math.floor(wreck.x),Math.floor(wreck.z),.65);
+    refreshIncidents();msg(fire?'💥 Auto siniestrado e incendiado. Enviá bomberos.':'💥 Auto siniestrado. La formación continúa.');
+   }
+  }
+ }
+}
+function rc40DrawRoadWrecks(arr){
+ for(const a of incidents){
+  const p=a.rc40Wreck;if(!p||a.stage==='resolved'||Math.abs(p.x-tx)>50||Math.abs(p.z-tz)>50)continue;
+  const start=arr.length,y=streetY34(p.x,p.z)+.06;
+  cube(arr,p.x-.28,y,p.z-.15,.56,.12,.30,'#55545a');
+  cube(arr,p.x-.10,y+.12,p.z-.11,.24,.07,.22,'#303d45');
+  cube(arr,p.x+.10,y+.05,p.z-.15,.18,.08,.27,'#78634f');
+  for(const dx of [-.20,.20])for(const dz of [-.14,.14])cube(arr,p.x+dx-.035,y-.02,p.z+dz-.035,.07,.07,.07,'#222629');
+  const c=Math.cos(p.angle),v=Math.sin(p.angle);
+  for(let i=start;i<arr.length;i+=6){const x=arr[i]-p.x,z=arr[i+2]-p.z;arr[i]=p.x+x*c-z*v;arr[i+2]=p.z+x*v+z*c;}
+ }
+}
 function detectCrashes(previousPositions=null,dt=33){
  // Every wagon is tested, including a locomotive reversing into a parked
  // formation. Continuous interpolation catches fast movements between frames.
@@ -10905,7 +10960,7 @@ function trainMeshes(){trainHitBegin();let arr=[];marine25DrawRoutes3D(arr);
  renderEmergencyMeshes(arr);construction31Cranes(arr);
  renderBusMeshes(arr);
  road22DrawSignals3D(arr);
- makeCarsMeshes(arr);
+ makeCarsMeshes(arr);rc40DrawRoadWrecks(arr);
  makePeopleMeshes(arr);
  makePlatformPassengers(arr);
  for(const f of demolitionFX){if(Math.abs(f.x-tx)>65||Math.abs(f.z-tz)>65)continue;const gy=tileHeight(Math.floor(f.x),Math.floor(f.z)); let color=['#c9c6ba','#a7a59d','#e5ddc9'][f.shade%3]; if(f.kind==='fire') color=['#ffb347','#ff7a1a','#ff4a18','#ffd27a'][f.shade%4]; else if(f.kind==='smoke') color=['#55565b','#6d6d73','#808087','#4b4b4f'][f.shade%4]; else if(f.kind==='spark')color=['#fff1ac','#ffb22e','#f67522','#ffd35a'][f.shade%4];else if(f.kind==='debris')color=['#39393b','#6a5049','#a04d2c'][f.shade%3]; cube(arr,f.x,gy+f.y,f.z,f.size,f.size,f.size,color);}
@@ -12661,7 +12716,7 @@ function updateTrain(dt){
     parkTrain(t);changed=true;msg(`🚉 Tren #${t.id} llegó a ${stationName(t.destination)}: ${t.lastPassengers||0} pasajeros · tarifa cobrada ${budgetMoney(t.lastFare||0)}. Podés asignar otra estación o volver a Puerto Azul.`);
   }
  }
- detectCrashes(physicalBefore,dt);updateEmergencies(dt);if(crashFlash>0)crashFlash=Math.max(0,crashFlash-dt);
+ rc40RailRoadCollisions(physicalBefore,dt);detectCrashes(physicalBefore,dt);updateEmergencies(dt);if(crashFlash>0)crashFlash=Math.max(0,crashFlash-dt);
  if(changed){stats();renderFleet()}
 }
 let quickLabelMask=null,quickLabelMaskTime=0;
@@ -13171,6 +13226,7 @@ function render2D(){
   c.fillStyle=a.role==='doctor'?'#f0f3e8':a.role==='police'?'#294b78':a.role==='pet'?'#a98863':'#d58659';
   c.beginPath();c.arc(p.x,p.y,Math.max(1.2,sc*.055),0,Math.PI*2);c.fill();
  }
+ for(const a of incidents){const w=a.rc40Wreck;if(!w||a.stage==='resolved')continue;const p=at(w.x,w.z);c.save();c.translate(p.x,p.y);c.rotate(w.angle);c.fillStyle='#55545a';c.fillRect(-sc*.28,-sc*.15,sc*.56,sc*.30);c.fillStyle='#303d45';c.fillRect(-sc*.10,-sc*.10,sc*.22,sc*.20);c.restore();}
  marine25RouteOverlay(c,at,sc);
  // Moving tourist boats, kept visually above the water tiles.
  for(const b of boats){if(b.x<minX-5||b.x>maxX+5||b.z<minZ-5||b.z>maxZ+5)continue;
