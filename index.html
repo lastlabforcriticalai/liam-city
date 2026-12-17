@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.50" />
+</style><meta name="liam-city-build" content="1.0.0-rc.51" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.50';
+const GAME_BUILD='1.0.0-rc.51';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -14400,6 +14400,9 @@ function liam26BuildStartWizard(){
  for(const id of ['continueSaved','continueRecovery','liam31StartSlots','liam31StartImport','liam31StartExport']){
   const node=$(id); if(node)storageActions.appendChild(node);
  }
+ const cityPicker=document.createElement('div');
+ cityPicker.id='liamStartCityPicker';cityPicker.style.cssText='display:grid;gap:8px;margin:12px 0';
+ storage.insertBefore(cityPicker,storageActions);
  const footer=document.createElement('div');
  footer.className='start-config-footer';
  const footerLeft=document.createElement('div');
@@ -14412,7 +14415,7 @@ function liam26BuildStartWizard(){
  modal.innerHTML='';
  modal.append(heroStep,modeStep,configStep,credit);
  $('startHeroContinue').onclick=()=>liam26SetStartStep('mode',{animateHero:false});
- $('startHeroToSaves').onclick=()=>{storage.open=true;liam26SetStartStep('config',{animateHero:false});};
+ $('startHeroToSaves').onclick=()=>{storage.open=true;liam26SetStartStep('config',{animateHero:false});liam31RefreshStartCities();};
  $('startModeBack').onclick=()=>liam26SetStartStep('hero',{animateHero:false});
  $('startModeContinue').onclick=()=>liam26SetStartStep('config',{animateHero:false});
  $('startConfigBack').onclick=()=>liam26SetStartStep('mode',{animateHero:false});
@@ -14455,12 +14458,27 @@ function toggleSimulationPause(){setSimulationPaused(!paused);}
 function setSimulationRate(next){const n=Number(next)||1;rate=GAME_SPEED_STEPS.includes(n)?n:1;updateSimulationTimeUI();}
 function cycleSimulationRate(step=1){const i=Math.max(0,GAME_SPEED_STEPS.indexOf(rate));const ni=(i+step+GAME_SPEED_STEPS.length)%GAME_SPEED_STEPS.length;setSimulationRate(GAME_SPEED_STEPS[ni]);}
 
+function liam31RefreshStartCities(){
+ const root=$('liamStartCityPicker');if(!root)return;
+ root.replaceChildren();
+ const entries=Array.from({length:LIAM31_SLOT_COUNT},(_,i)=>liam31SlotInfo(i+1)).filter(e=>e.exists&&!e.invalid);
+ const label=document.createElement('label');label.textContent='Elegí qué ciudad abrir';label.htmlFor='liamStartCitySelect';root.append(label);
+ const select=document.createElement('select');select.id='liamStartCitySelect';select.style.cssText='width:100%;padding:12px;border-radius:10px;background:#17343e;color:#fff;border:1px solid #557780';
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Seleccioná una ciudad…';select.append(placeholder);
+ for(const entry of entries){const option=document.createElement('option');option.value=String(entry.index);option.textContent=entry.title+' · '+entry.mode+' · '+entry.trains+' tren(es)';select.append(option);}
+ if(safeStorageGet(STORAGE)){const option=document.createElement('option');option.value='quick';option.textContent='Última partida (guardado rápido)';select.append(option);}
+ const open=document.createElement('button');open.type='button';open.textContent='▶ Abrir ciudad seleccionada';open.disabled=true;
+ select.onchange=()=>{open.disabled=!select.value;};
+ open.onclick=()=>{try{if(select.value==='quick'){if(load())hideStartScreen();}else if(select.value)liam31SlotOpen(Number(select.value));}catch(error){alert('No se pudo abrir la ciudad: '+error.message);}};
+ root.append(select,open);root.hidden=select.options.length===1;
+}
 function showStartScreen(){
  setSimulationPaused(true);
  liam26BuildStartWizard();
  const screen=$('startScreen');screen.hidden=false;
  const hasSave=!!safeStorageGet(STORAGE),hasRecovery=!!safeStorageGet(RECOVERY_KEY);
- $('continueSaved').disabled=!hasSave;
+ $('continueSaved').disabled=!hasSave&&!Array.from({length:LIAM31_SLOT_COUNT},(_,i)=>liam31SlotInfo(i+1)).some(e=>e.exists&&!e.invalid);
+ liam31RefreshStartCities();
  $('continueRecovery').hidden=!hasRecovery;
  $('continueRecovery').disabled=!hasRecovery;
  $('startSaveNotice').textContent=hasSave?'Tenés una partida guardada. Empezar otra ciudad no la borra: seguirá ahí hasta que decidas guardar encima.':'Todavía no hay una partida guardada. Elegí una modalidad para empezar una nueva ciudad.';
@@ -14508,7 +14526,7 @@ $('startNewGame').onclick=()=>{
  }catch(e){console.error('Error al crear ciudad:',e);$('startSaveNotice').textContent='No se pudo crear el mapa: '+e.message;}
  finally{b.disabled=false;}
 };
-$('continueSaved').onclick=()=>{if(load())hideStartScreen();};
+$('continueSaved').textContent='📂 Elegir partida guardada';$('continueSaved').onclick=()=>{liam31RefreshStartCities();$('liamStartCitySelect')?.focus();};
 $('continueRecovery').onclick=()=>{if(load(RECOVERY_KEY)){hideStartScreen();msg('🔄 Recuperaste el respaldo automático. Guardá manualmente si querés conservarlo.');}};
 $('undo').onclick=()=>{let s=undo.pop();if(!s)return;boats=s.boats||[];marine25Waiting=s.marine25Waiting||new Map();marine25PortsCacheAt=-1e10;nextBoatId=s.nextBoatId||nextBoatId;world=s.world;sand35=s.sand35||new Set();buildingFronts=s.buildingFronts||new Map();syncFlights28(s.flights28);metroTiles=s.metroTiles||new Map();metroEdges30=s.metroEdges30||new Set();surfaceDiagonal37=s.surfaceDiagonal37||new Set();metroPick30=null;metroEntrances=s.metroEntrances||new Set();metroLines=s.metroLines||[];metroNames29=s.metroNames29||new Map();metroBlocked29=s.metroBlocked29||new Set();nextMetroId=s.nextMetroId||Math.max(1,...metroLines.map(l=>l.id+1));metroAutoRevision29=trackRevision;metroCancelEdit29();plots=s.plots||new Map();elev=s.elev;leveled27=s.leveled27||new Set();overpasses=s.overpasses||new Map();roadUpgrades=s.roadUpgrades||new Map();upgradeLevels=s.upgradeLevels||new Map();construction31=s.construction31||new Map();names=s.names;refreshMetroPanel();stationTrackTiles=s.stationTrackTiles||new Set();groundCrossings=s.groundCrossings||new Set();damagedSites=s.damagedSites||damagedSites;rescue21Stats=s.rescue21Stats||rescue21Stats;money=s.money;meshdirt=true;stats();refreshIncidents();msg('↶ Acción deshecha.')};$('save').onclick=save;$('load').onclick=load;$('reset').onclick=showStartScreen;
 
@@ -15421,7 +15439,7 @@ try{setupBottomToolDock();createOperationsUI();setupMobileUI();setupVisualModeUI
    safeText('Elegí un archivo .json de Liam City. Podés guardarlo en un espacio libre sin reemplazar la partida actual.');
   $('liam31Dialog').hidden=false;$('liam31Close').focus();refreshPrevious();refreshSlots();
  }
- function close(){ $('liam31Dialog').hidden=true;candidate=null;if(lastFocus?.focus)lastFocus.focus(); }
+ function close(){ $('liam31Dialog').hidden=true;candidate=null;if(lastFocus?.focus)lastFocus.focus();if(typeof liam31RefreshStartCities==='function')liam31RefreshStartCities(); }
  function info(game,file){const a=withCounts(game),date=file?.lastModified?new Date(file.lastModified).toLocaleDateString('es-AR'):'sin fecha';
   return `Archivo: ${file?.name||'partida'} (${date})\nConstrucciones y casillas: ${a.blocks} · Parcelas: ${a.plots}\nTrenes: ${a.trains} · Líneas de colectivo: ${a.buses} · Barcos: ${a.boats}\nModalidad: ${a.free?'Mini ciudad ferroviaria libre':'Ciudad con desafíos'} · Mayor nivel: ${a.highest}\nCamino: ${a.path}\n\nRevisá estos datos y elegí un espacio. Por defecto se guardará en el primer espacio libre, sin modificar tu ciudad actual.`;
  }
