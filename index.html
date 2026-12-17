@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.52" />
+</style><meta name="liam-city-build" content="1.0.0-rc.53" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.52';
+const GAME_BUILD='1.0.0-rc.53';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -3424,7 +3424,7 @@ const read=(x,z)=>explicitTile(x,z)||biomeTile(x,z);
 const overlayAt=(x,z)=>overpasses.get(key(x,z))||null;
 const levelAt=(x,z)=>elev.has(key(x,z))?elev.get(key(x,z)):(biomeTile(x,z)==='water'&&!explicitTile(x,z)?-1:0);
 const isRail=t=>['rail','station','central','bridge','tunnel','yard'].includes(t),isRoad=t=>['road','avenue','grandavenue','roadbridge'].includes(t),isHighway=t=>['highway','highwaybridge'].includes(t);
-const isCrossingTrack=t=>t!=='bridge'&&(isRail(t)||t==='tram');
+const isCrossingTrack=t=>t!=='bridge'&&(isRail(t)||t==='tram'||t==='hsr');
 function hasType(x,z,type){let t=read(x,z),o=overlayAt(x,z); if(type==='rail')return isRail(t)||isRail(o);if(type==='road')return isRoad(t)||t==='busstop'||isRoad(o);if(type==='highway')return isHighway(t)||isHighway(o);return t===type||o===type;}
 function hasTrack(x,z,type){let t=read(x,z),o=overlayAt(x,z);if(type==='rail')return isRail(t)||isRail(o);if(type==='tram')return ['tram','tramstop'].includes(t)||['tram','tramstop'].includes(o);if(type==='mono')return ['mono','monostation'].includes(t)||['mono','monostation'].includes(o);return ['hsr','hsrstation'].includes(t)||['hsr','hsrstation'].includes(o)}
 function msg(s){$('message').innerHTML=s}
@@ -5411,9 +5411,9 @@ function crossingAxes41(x,z,net,pass,diagonal=true){
 function transverseCrossing41(railAxes,roadAxes){
  return railAxes.some(([a,b])=>roadAxes.some(([c,d])=>a*d-b*c!==0));
 }
-function surfaceRail41(t){return isCrossingTrack(t)&&t!=='tunnel';}
+function surfaceRail41(t){return (isCrossingTrack(t)||t==='hsr'||t==='tramstop'||t==='hsrstation')&&t!=='tunnel';}
 function crossingRailAxes41(x,z,t){
- const net=t==='tram'?'tram':'rail';
+ const net=['tram','tramstop'].includes(t)?'tram':['hsr','hsrstation'].includes(t)?'hsr':'rail';
  return crossingAxes41(x,z,net,(u,v)=>[read(u,v),overlayAt(u,v)].some(a=>surfaceRail41(a)&&diagonalNetwork37(a)===net));
 }
 // RC52: a road beside a track is not evidence of a road through the track.
@@ -6214,7 +6214,7 @@ function road48Approaches(x,z){
   return true;
  });
 }
-function road22Junction(x,z){
+function road53RawJunction(x,z){
  const t=read(x,z),o=overlayAt(x,z);
  if(!['road','avenue','grandavenue','busstop'].includes(t)&&!['road','avenue','grandavenue'].includes(o))return false;
  const links=road48Approaches(x,z);
@@ -6222,13 +6222,36 @@ function road22Junction(x,z){
  const major=(xx,zz)=>['avenue','grandavenue'].includes(read(xx,zz))||['avenue','grandavenue'].includes(overlayAt(xx,zz));
  return isBusRoad(x,z)&&links.length>=3&&axes.size>=2&&(major(x,z)||links.length>=4||links.some(([dx,dz])=>major(x+dx,z+dz)));
 }
+// A compact cluster of adjacent junction tiles is one physical intersection.
+let road53Groups=new Map(),road53Representatives=[],road53Revision=-1,road53Size=-1;
+function road53Refresh(){
+ if(road53Revision===trackRevision&&road53Size===world.size)return;
+ road53Revision=trackRevision;road53Size=world.size;road53Groups=new Map();road53Representatives=[];
+ const candidates=new Map();for(const [k] of world){const [x,z]=parse(k);if(road53RawJunction(x,z))candidates.set(k,{x,z,k});}
+ const seen=new Set();
+ for(const j of candidates.values()){
+  if(seen.has(j.k))continue;
+  const cluster=[j];seen.add(j.k);
+  for(let i=0;i<cluster.length;i++){const p=cluster[i];for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=key(p.x+dx,p.z+dz),q=candidates.get(k);if(q&&!seen.has(k)&&Math.abs(q.x-j.x)<=2&&Math.abs(q.z-j.z)<=2){seen.add(k);cluster.push(q);}}}
+  const members=new Set(cluster.map(p=>p.k)),exits=new Map();
+  for(const p of cluster)for(const [dx,dz] of road48Approaches(p.x,p.z)){
+   if(members.has(key(p.x+dx,p.z+dz)))continue;
+   const id=dx+','+dz;if(!exits.has(id))exits.set(id,{x:p.x,z:p.z,dx,dz});
+  }
+  // A bend or a short loop around a bus stop is not a signalised intersection.
+  if(exits.size<3)continue;
+  const group={...j,exits:[...exits.values()]};
+  road53Representatives.push(group);for(const p of cluster)road53Groups.set(p.k,group);
+ }
+}
+function road22Junction(x,z){road53Refresh();return road53Groups.has(key(x,z));}
 function road48SignalApproaches(x,z){
  return road48Approaches(x,z).filter(([dx,dz])=>!(road48Grand(x,z)&&road48Grand(x+dx,z+dz)&&road22Junction(x+dx,z+dz)));
 }
 function road22Signals(force=false){
  if(!force&&road22CacheAt>=0&&road32SignalRevision===trackRevision&&road22CacheSize===world.size)return road22SignalCache;
  road22SignalCache=[];
- for(const [kk] of world){const [x,z]=parse(kk);if(road22Junction(x,z))road22SignalCache.push({x,z,k:kk});}
+ road53Refresh();road22SignalCache=road53Representatives.slice();
  road22CacheAt=sim;road22CacheSize=world.size;road32SignalRevision=trackRevision;
  return road22SignalCache;
 }
@@ -6310,7 +6333,7 @@ function road22Signal(x,z,axis){
  const emergencyAxis=road22EmergencyAxis(x,z);
  if(emergencyAxis)return {aspect:emergencyAxis===axis?'verde':'rojo',emergency:true};
  // 8 s de verde, 1,3 s amarillo, 0,7 s rojo integral, por sentido.
- const offset=road48Grand(x,z)?0:((Math.abs(x*11+z*7)%3)*310),p=((sim+offset)%ROAD22_CYCLE+ROAD22_CYCLE)%ROAD22_CYCLE;
+ const group=road53Groups.get(key(x,z));const offset=((Math.abs((group?.x??x)*11+(group?.z??z)*7)%3)*310),p=((sim+offset)%ROAD22_CYCLE+ROAD22_CYCLE)%ROAD22_CYCLE;
  const greenAxis=p<10000?'h':'v',within=p%10000;
  return {aspect:axis!==greenAxis?'rojo':within<8000?'verde':within<9300?'amarillo':'rojo',emergency:false};
 }
@@ -6336,9 +6359,8 @@ function road22DrawSignals3D(arr){
  for(const j of road22Signals()){
   if(Math.abs(j.x-tx)>27||Math.abs(j.z-tz)>27||drawn++>=38)continue;
   const h=qualityTier===0?.90:1.18;
-  const links=road48SignalApproaches(j.x,j.z);
-  for(const [dx,dz] of links){
-   const place=road22SignalPlacement(j.x,j.z,dx,dz),y=streetY34(place.x,place.z),sig=road22Signal(j.x,j.z,place.axis);
+  for(const {x,z,dx,dz} of j.exits){
+   const place=road22SignalPlacement(x,z,dx,dz),y=streetY34(place.x,place.z),sig=road22Signal(j.x,j.z,place.axis);
    cube(arr,place.x-.025,y+.10,place.z-.025,.05,h,.05,'#58646a');
    const armX=Math.cos(place.angle)*.11,armZ=Math.sin(place.angle)*.11;
    cube(arr,place.x-Math.min(.03,Math.abs(armX)*.4),y+h+.04,place.z-Math.min(.03,Math.abs(armZ)*.4),Math.max(.06,Math.abs(armX))+.035,.05,Math.max(.06,Math.abs(armZ))+.035,'#344349');
@@ -6361,18 +6383,19 @@ function road22DrawSignals2D(c,at,sc){
   if(Math.abs(j.x-tx)>26||Math.abs(j.z-tz)>26||count++>42)continue;
   const center=at(j.x+.5,j.z+.5);
   // sendas peatonales en el plano 2D
-  const links=road48SignalApproaches(j.x,j.z);
+  const links=j.exits;
   c.save();
   c.fillStyle='rgba(241,241,235,.95)';
-  for(const [dx,dz] of links){
+  for(const {x,z,dx,dz} of links){
+   const center=at(x+.5,z+.5);
    for(let n=0;n<4;n++){
     const off=(n-1.5)*sc*.11;
     if(dx!==0)c.fillRect(center.x+dx*sc*.30-sc*.032,center.y+off-sc*.04,sc*.064,sc*.08);
     else c.fillRect(center.x+off-sc*.04,center.y+dz*sc*.30-sc*.032,sc*.08,sc*.064);
    }
   }
-  for(const [dx,dz] of links){
-   const place=road22SignalPlacement(j.x,j.z,dx,dz),p=at(place.x,place.z),sig=road22Signal(j.x,j.z,place.axis);
+  for(const {x,z,dx,dz} of links){
+   const place=road22SignalPlacement(x,z,dx,dz),p=at(place.x,place.z),sig=road22Signal(j.x,j.z,place.axis);
    c.fillStyle='#29353a';c.fillRect(p.x-sc*.03,p.y-sc*.03,Math.max(3,sc*.06),Math.max(5,sc*.18));
    c.fillStyle=sig.aspect==='verde'?'#67ed87':sig.aspect==='amarillo'?'#ffe077':'#f45448';
    c.beginPath();c.arc(p.x,p.y-sc*.01,Math.max(2,sc*.04),0,Math.PI*2);c.fill();
@@ -10295,7 +10318,7 @@ function refreshActorSites(){
  const changed=road32ActorRevision!==trackRevision;road32ActorRevision=trackRevision;
  const sites=[];
  for(const [kk,type] of world){
-  if(!HOME_TYPES.has(type)&&!['office','factory','school','university','clinic','hospital','police','fire','park','garden','parkmedium','parklarge','beach','bus','station','central'].includes(type))continue;
+  if(!HOME_TYPES.has(type)&&(!by[type]||INFRASTRUCTURE_TYPES.has(type)||['grandavenue','busstop','beach','water'].includes(type)))continue;
   const [x,z]=parse(kk),a=roadAccessDetails25(x,z,type);if(!a.ok)continue;
   sites.push({x,z,type,access:[a.roadX,a.roadZ],seed:rng(x*27+z*19),role:type==='police'?'police':type==='clinic'||type==='hospital'?'doctor':type==='office'?'office':'neighbor'});
  }
@@ -10308,14 +10331,28 @@ function refreshActorSites(){
   const from=lookup.get(v.destination),home=lookup.get(v.origin);
   if(!from||!home)continue;
   const candidates=sites.filter(d=>d!==from&&key(...d.access)!==key(...from.access)&&Math.abs(d.x-from.x)+Math.abs(d.z-from.z)<28);
-  const ordered=[...candidates.filter(d=>d!==home).sort((a,b)=>rng(a.x*31+a.z*17+Math.floor(sim/60000)+v.seed*97)-rng(b.x*31+b.z*17+Math.floor(sim/60000)+v.seed*97)).slice(0,6),home];
+  const actualHome=lookup.get(v.home49)||home;
+  const ordered=from!==actualHome?[actualHome]:candidates.filter(d=>d!==actualHome).sort((a,b)=>rng(a.x*31+a.z*17+Math.floor(sim/60000)+v.seed*97)-rng(b.x*31+b.z*17+Math.floor(sim/60000)+v.seed*97)).slice(0,8);
   let next=null,dest=null;
   for(const d of ordered){const p=road32Path(from.access,d.access,true);if(p?.length>1){next=p;dest=d;break;}}
   if(!next){v.rest+=8000;continue;}
   v.origin=key(from.x,from.z);v.destination=key(dest.x,dest.z);v.x=from.access[0];v.z=from.access[1];
   v.route=next;v.start=sim;v.end=sim+(next.length-1)*(2500+v.seed*1800);v.rest=12000+v.seed*18000;
  }
- carSites=carSites.filter(v=>keep(v,false)&&(!road22CarState.get(key(v.x,v.z))?.arrivedAt||sim-road22CarState.get(key(v.x,v.z)).arrivedAt< v.rest));
+ carSites=carSites.filter(v=>keep(v,false)&&!road22CarState.get(key(v.x,v.z))?.rc40Wreck);
+ // Keep the same private car and make the return trip after parking.
+ for(const v of carSites){
+  if(ride27?.vehicle===v)continue;
+  const oldKey=key(v.x,v.z),state=road22CarState.get(oldKey);
+  if(!state||state.arrivedAt===undefined||state.rc40Wreck||sim-state.arrivedAt<v.rest)continue;
+  const from=lookup.get(v.destination),home=lookup.get(v.home49||v.origin);
+  if(!from||!home)continue;
+  const target=from===home?lookup.get(v.work53):home;
+  if(!target)continue;
+  const next=road32Path(from.access,target.access,false);
+  if(!next||next.length<2||carSites.some(c=>c!==v&&key(c.x,c.z)===key(...from.access)))continue;
+  road22CarState.delete(oldKey);v.origin=key(from.x,from.z);v.destination=key(target.x,target.z);v.x=from.access[0];v.z=from.access[1];v.route=next;v.start=sim+1000;v.end=v.start+(next.length-1)*6000;
+ }
  const live=new Set(carSites.map(v=>key(v.x,v.z)));
  for(const k of road22CarState.keys())if(!live.has(k))road22CarState.delete(k);
  if(ride27?.kind==='car'&&!carSites.includes(ride27.vehicle)){releaseRide27();msg('El recorrido del auto quedó interrumpido.');}
@@ -10323,14 +10360,14 @@ function refreshActorSites(){
  const destinations=sites.filter(near);
  function fill(list,target,walk){
   const occupied=new Set(list.map(v=>walk?v.home49||v.origin:key(v.x,v.z)));
-  for(const home of homes){if(list.length>=target)break;
-   const k=walk?key(home.x,home.z):key(...home.access);if(occupied.has(k))continue;
-   const choices=destinations.filter(v=>v!==home&&key(...v.access)!==k).sort((a,b)=>Number(HOME_TYPES.has(a.type))-Number(HOME_TYPES.has(b.type))||rng(a.x*11+a.z*17+Math.floor(sim/30000))-rng(b.x*11+b.z*17+Math.floor(sim/30000)));
+  for(const home of (walk?sites.filter(v=>near(v)&&!['bus','busstop','station','central','tramstop','hsrstation','monostation'].includes(v.type)):homes)){if(list.length>=target)break;
+   const k=walk?key(home.x,home.z):key(...home.access);if(occupied.has(k)||!walk&&['bus','busstop'].includes(read(...home.access)))continue;
+   const choices=destinations.filter(v=>v!==home&&key(...v.access)!==key(...home.access)&&(walk||!['bus','busstop','station','central','tramstop','hsrstation','monostation','metrostation'].includes(v.type))).sort((a,b)=>Number(HOME_TYPES.has(a.type))-Number(HOME_TYPES.has(b.type))||rng(a.x*11+a.z*17+Math.floor(sim/30000))-rng(b.x*11+b.z*17+Math.floor(sim/30000)));
    for(const dest of choices.slice(0,12)){
     const route=road32Path(home.access,dest.access,walk);if(!route||route.length<2)continue;
     const seed=home.seed, start=sim+(!walk&&!list.length?0:1000+seed*6000), duration=(route.length-1)*(2500+seed*1800),rest=12000+seed*18000;
     const v={x:home.access[0],z:home.access[1],origin:key(home.x,home.z),destination:key(dest.x,dest.z),route,role:home.role,i:Math.floor(seed*4),kind:'street',seed,phase:seed*6.28,start,end:start+duration,rest};
-    if(walk)v.home49=key(home.x,home.z);list.push(v);occupied.add(k);if(!walk)road22CarState.delete(k);break;
+    v.home49=key(home.x,home.z);v.work53=key(dest.x,dest.z);list.push(v);occupied.add(k);if(!walk)road22CarState.delete(k);break;
    }
   }
  }
