@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.48" />
+</style><meta name="liam-city-build" content="1.0.0-rc.49" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.48';
+const GAME_BUILD='1.0.0-rc.49';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -10241,7 +10241,20 @@ function refreshActorSites(){
  }
  const lookup=new Map(sites.map(v=>[key(v.x,v.z),v]));
  const keep=(v,walk)=>!walk&&ride27?.kind==='car'&&ride27.vehicle===v||lookup.has(v.origin)&&lookup.has(v.destination)&&(!changed||v.route.every(([x,z])=>walk?accessibleRoadCell(x,z):isBusRoad(x,z)));
- actorSites=actorSites.filter(v=>keep(v,true)&&sim<v.end+v.rest);
+ // RC49: retain identities across camera moves, and let each trip end inside a building.
+ actorSites=actorSites.filter(v=>!v.rc44Hit&&keep(v,true));
+ for(const v of actorSites){
+  if(sim<v.end+v.rest)continue;
+  const from=lookup.get(v.destination),home=lookup.get(v.origin);
+  if(!from||!home)continue;
+  const candidates=sites.filter(d=>d!==from&&key(...d.access)!==key(...from.access)&&Math.abs(d.x-from.x)+Math.abs(d.z-from.z)<28);
+  const ordered=[...candidates.filter(d=>d!==home).sort((a,b)=>rng(a.x*31+a.z*17+Math.floor(sim/60000)+v.seed*97)-rng(b.x*31+b.z*17+Math.floor(sim/60000)+v.seed*97)).slice(0,6),home];
+  let next=null,dest=null;
+  for(const d of ordered){const p=road32Path(from.access,d.access,true);if(p?.length>1){next=p;dest=d;break;}}
+  if(!next){v.rest+=8000;continue;}
+  v.origin=key(from.x,from.z);v.destination=key(dest.x,dest.z);v.x=from.access[0];v.z=from.access[1];
+  v.route=next;v.start=sim;v.end=sim+(next.length-1)*(2500+v.seed*1800);v.rest=12000+v.seed*18000;
+ }
  carSites=carSites.filter(v=>keep(v,false)&&(!road22CarState.get(key(v.x,v.z))?.arrivedAt||sim-road22CarState.get(key(v.x,v.z)).arrivedAt< v.rest));
  const live=new Set(carSites.map(v=>key(v.x,v.z)));
  for(const k of road22CarState.keys())if(!live.has(k))road22CarState.delete(k);
@@ -10249,15 +10262,15 @@ function refreshActorSites(){
  const homes=sites.filter(v=>HOME_TYPES.has(v.type)&&near(v));
  const destinations=sites.filter(near);
  function fill(list,target,walk){
-  const occupied=new Set(list.map(v=>key(v.x,v.z)));
+  const occupied=new Set(list.map(v=>walk?v.home49||v.origin:key(v.x,v.z)));
   for(const home of homes){if(list.length>=target)break;
-   const k=key(...home.access);if(occupied.has(k))continue;
+   const k=walk?key(home.x,home.z):key(...home.access);if(occupied.has(k))continue;
    const choices=destinations.filter(v=>v!==home&&key(...v.access)!==k).sort((a,b)=>Number(HOME_TYPES.has(a.type))-Number(HOME_TYPES.has(b.type))||rng(a.x*11+a.z*17+Math.floor(sim/30000))-rng(b.x*11+b.z*17+Math.floor(sim/30000)));
    for(const dest of choices.slice(0,12)){
     const route=road32Path(home.access,dest.access,walk);if(!route||route.length<2)continue;
     const seed=home.seed, start=sim+(!walk&&!list.length?0:1000+seed*6000), duration=(route.length-1)*(2500+seed*1800),rest=12000+seed*18000;
     const v={x:home.access[0],z:home.access[1],origin:key(home.x,home.z),destination:key(dest.x,dest.z),route,role:home.role,i:Math.floor(seed*4),kind:'street',seed,phase:seed*6.28,start,end:start+duration,rest};
-    list.push(v);occupied.add(k);if(!walk)road22CarState.delete(k);break;
+    if(walk)v.home49=key(home.x,home.z);list.push(v);occupied.add(k);if(!walk)road22CarState.delete(k);break;
    }
   }
  }
@@ -10265,7 +10278,7 @@ function refreshActorSites(){
  lastActorsBuild=sim;
 }
 function road32WalkProgress(a){return clamp((sim-a.start)/(a.end-a.start),0,1);}
-function road32WalkVisible(a){return !a.rc44Hit&&sim>=a.start&&sim<a.end;}
+function road32WalkVisible(a){return !a.rc44Hit&&sim>=a.start-1400&&sim<a.end+1400;}
 
 function limbBetween(arr,a,b,width,color){
   const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],length=Math.hypot(dx,dy,dz)||.01;
@@ -10280,7 +10293,11 @@ function walkwayPoint(site,t){
  const route=site.route,n=route.length-1,p=clamp(t,0,1)*n,i=Math.min(n-1,Math.floor(p)),f=p-i;
  // Fixed corner offset at each vertex; continuous at turns.
  const a=route[i],b=route[i+1],side=site.seed>.5?.16:.84;
- return {x:a[0]+side+(b[0]-a[0])*f,z:a[1]+side+(b[1]-a[1])*f};
+ const p0={x:a[0]+side+(b[0]-a[0])*f,z:a[1]+side+(b[1]-a[1])*f};
+ const entrance=k=>{const [x,z]=parse(k),type=world.get(k),[w,h]=footprintAt(type);return {x:x+w*.5,z:z+h*.5};};
+ if(sim<site.start){const q=entrance(site.origin),u=clamp((sim-site.start+1400)/1400,0,1);return{x:q.x+(p0.x-q.x)*u,z:q.z+(p0.z-q.z)*u};}
+ if(sim>=site.end){const q=entrance(site.destination),u=clamp((sim-site.end)/1400,0,1);return{x:p0.x+(q.x-p0.x)*u,z:p0.z+(q.z-p0.z)*u};}
+ return p0;
 }
 
 function makePeopleMeshes(arr){
@@ -10290,7 +10307,7 @@ function makePeopleMeshes(arr){
  for(const a of actorSites){
   if(!road32WalkVisible(a))continue;
    const current=walkwayPoint(a,road32WalkProgress(a));
-   if(Math.abs(current.x-tx)>20||Math.abs(current.z-tz)>20)continue;
+   const bounds=nearbyBounds();if(current.x<bounds.x0-2||current.x>bounds.x1+2||current.z<bounds.z0-2||current.z>bounds.z1+2)continue;
   if(drawn++>44)break;
   const time=sim*.001;
   if(!road32WalkVisible(a))continue;
@@ -13377,9 +13394,9 @@ function render2D(){
   c.fillStyle='#b9dce6';c.fillRect(east?-sc*.10:-sc*.10,east?-sc*.09:-sc*.07,east?sc*.22:sc*.20,east?sc*.17:sc*.16);
   c.fillStyle='#1f252b'; if(east){c.fillRect(-sc*.22,sc*.07,sc*.10,sc*.04);c.fillRect(sc*.12,sc*.07,sc*.10,sc*.04);} else {c.fillRect(-sc*.07,-sc*.22,sc*.04,sc*.10);c.fillRect(-sc*.07,sc*.12,sc*.04,sc*.10);} c.restore();
  }
- if(animatePeople)for(const a of actorSites){if(a.x<minX||a.x>maxX||a.z<minZ||a.z>maxZ)continue;
+ if(animatePeople)for(const a of actorSites){
   if(!road32WalkVisible(a))continue;
-  const t=road32WalkProgress(a),loc=walkwayPoint(a,t),p=at(loc.x,loc.z);
+  const t=road32WalkProgress(a),loc=walkwayPoint(a,t);if(loc.x<minX||loc.x>maxX||loc.z<minZ||loc.z>maxZ)continue;const p=at(loc.x,loc.z);
   c.fillStyle=a.role==='doctor'?'#f0f3e8':a.role==='police'?'#294b78':a.role==='pet'?'#a98863':'#d58659';
   c.beginPath();c.arc(p.x,p.y,Math.max(.7,sc*.032),0,Math.PI*2);c.fill();
  }
