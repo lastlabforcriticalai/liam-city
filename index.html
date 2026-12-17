@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.36" />
+</style><meta name="liam-city-build" content="1.0.0-rc.36.1" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.36';
+const GAME_BUILD='1.0.0-rc.36.1';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -4846,7 +4846,7 @@ function crashTrains(a,b,impact=null){
 }
 // All vehicles sharing the main line occupy physical space, including the tow.
 function onRail27(t){
- return t.route?.length>1 && (['running','paused','dwell','terminalWait','parked','blockedWreck','crashed','rescueReturn','ready'].includes(t.status)||
+ return !t.rc36Pending&&t.route?.length>1 && (['running','paused','dwell','terminalWait','parked','blockedWreck','crashed','rescueReturn','ready'].includes(t.status)||
    t.status==='staging'&&(t.depart27||t.stageProgress>.7));
 }
 function railStopReason27(t){
@@ -4882,13 +4882,14 @@ function refreshQuick27(t){
 function launch27(t,intent){
  if(!t||railStopReason27(t)){msg(railStopReason27(t));return false;}
  if(t.rc36Pending){
-  if(!rc36Start(t,rc36AvailableRoute(t)))return msg('La formación ya está creada; falta una vía compatible.'),false;
+  if(!rc36Start(t,rc36AvailableRoute(t)))return msg('Formación creada; se ubicará automáticamente cuando haya espacio físico.'),true;
  }
  if(intent==='run'){
+  t.rc36Explicit=true;
   if(['depot','staging','ready'].includes(t.status)){
    const route=liam26PresetForTrain(t);
    const plan=route?.length>1?{route,origin:t.origin,dest:t.destination}:rc36AvailableRoute(t);
-   if(!rc36Start(t,plan))return msg('Falta una vía compatible.'),false;
+   if(!rc36Start(t,plan)){t.status='depot';t.rc36Pending=true;return msg('Tren listo; se ubicará automáticamente en una vía compatible.'),true;}
   }else if(t.parkedAtYard){
    // Yard exit is a deliberate reverse movement, not an automatic terminal turn.
    const dir=t.yardExitDirection||-1;stopManualForRouting(t);delete t.parkedAtYard;
@@ -10647,16 +10648,14 @@ function refreshTrainServiceStatus(){
  el.textContent=`${run} en circulación · ${prepared} preparándose · ${trainList.length} formaciones`;
  const n=$('railSafetyNote');if(n){const red=trainList.filter(t=>t.railSignal==='rojo'&&t.status==='running').length;
   const yellow=trainList.filter(t=>t.railSignal==='amarillo'&&t.status==='running').length;
-  n.textContent=`🚦 Señales: ${red} rojas · ${yellow} amarillas · ${railStopSignals} paradas preventivas · ${railTurnoutLocks.size} desvíos enclavados. Circulación libre: las señales informan; los choques físicos siguen activos.`;}
+  n.textContent=`🚦 Señales: ${red} rojas · ${yellow} amarillas · ${railStopSignals} paradas preventivas · ${railTurnoutLocks.size} desvíos enclavados. Salida automática escalonada; circulación libre al ordenar un tren. Choques físicos activos.`;}
 
 }
 function autoLaunchReadyTrain(t){
- if(!t||t.depart27||t.status!=='ready'||t.rc36Pending)return false;
- // Recalculate before departure in case the player edited the line.
- const route=routeFind(parse(t.origin),parse(t.destination),railTypes[t.type]);
- if(!route||route.length<2)return rc36Start(t,rc36AvailableRoute(t));
- t.route=route;t.progress=0;t.status='running';t.slot=null;t.follow=false;t.riskOverride=false;t.railCurrentSpeed=0;t.railSignal='verde';
- initializeTrainStops(t);return true;
+ if(!t||t.depart27||!['depot','staging','ready'].includes(t.status)||t.rc36Pending)return false;
+ const route=liam26PresetForTrain(t)||routeFind(parse(t.origin),parse(t.destination),railTypes[t.type]);
+ if(!route||route.length<2)return false;
+ return rc36Start(t,{route,origin:t.origin,dest:t.destination},true);
 }
 function headPoint(t){
  if(t.status==='depot')return depotHead(t.depotSlot??0);
@@ -11719,8 +11718,8 @@ function connectLocal28(){
     const t={id:nextTrainId++,type:'tram',model:'Tranvía urbano',route:path,origin:from,destination:to,
      autoGenerated:true,autoRoot:from,autoService:true,localShuttle:true,autoPause:0,at:from,progress:0,
      cars:0,speed:.00046,status:'running',roundtrips:0,follow:false,slot:null,stageProgress:0};
-    initializeTrainStops(t);trainList.push(t);
-   }else{
+    initializeTrainStops(t);if(wouldTrainOverlap(t,0))continue;trainList.push(t);
+    }else{
     const id=busLines.reduce((n,l)=>Math.max(n,Number(l.id)||0),0)+1;
     const line={id,name:'Línea '+id,autoGenerated:true,color:BUS_COLORS[(id-1)%BUS_COLORS.length],from,to,path,
       vehicles:[{id:nextBusId++,progress:0,dir:1,speed:.00038,manualSpeed:.00038,mode:'auto',dwell:0}]};
@@ -11795,6 +11794,7 @@ function activateAutoTransit(){
        roundtrips:0,follow:false,slot:null,stageProgress:0};
      initializeTrainStops(vehicle);
      if(loop){while(vehicle.nextStopIndex<vehicle.intermediateStops.length&&vehicle.intermediateStops[vehicle.nextStopIndex].index<=progress)vehicle.nextStopIndex++;}
+     if(wouldTrainOverlap(vehicle,progress)||wouldTrainOverlap(vehicle,Math.min(finalRoute.length-1,progress+.3)))continue;
      trainList.push(vehicle);added++;
    }
    // One service per connected corridor, but multiple formations when two tracks exist.
@@ -11917,21 +11917,27 @@ function rc36AvailableRoute(t,origin=t.origin,dest=t.destination){
  }
  return null;
 }
-function rc36Start(t,plan){
+function rc361SpawnPosition(t,route,scheduled=false){
+ if(!route||route.length<2)return null;
+ const end=route.length-1,preferred=Math.min(Math.max(0,end-.25),t.cars*CAR_SPACING);
+ const probe={...t,route,status:'running',rc36Pending:false};
+ const candidates=[preferred];
+ if(!scheduled)for(let d=1;d<=Math.ceil(end);d++){
+  if(preferred+d<end)candidates.push(preferred+d);
+  if(preferred-d>=0)candidates.push(preferred-d);
+ }
+ for(const p of candidates)if(!wouldTrainOverlap(probe,p)&&!wouldTrainOverlap(probe,Math.min(end,p+.3)))return p;
+ return null;
+}
+function rc36Start(t,plan,scheduled=false){
  if(!plan)return false;
+ const position=rc361SpawnPosition(t,plan.route,scheduled);
+ if(position===null)return false;
  t.route=plan.route;t.origin=plan.origin;t.destination=plan.dest;t.at=t.origin;
- t.status='running';t.rc36Free=true;t.rc36Pending=false;t.rc36LegStart=0;
+ t.status='running';t.rc36Pending=false;t.rc36LegStart=0;
  t.autoService=true;t.cruiseMode=false;t.riskOverride=false;t.terminalReached=false;t.slot=null;t.follow=false;
  t.railCurrentSpeed=t.speed;delete t.depart27;delete t.parkedAtYard;delete t.yardOrder;t.yardBound=false;
- // Prefer enough track for the full consist, and an unoccupied spawn; occupancy is not a creation gate.
- const end=t.route.length-1,preferred=Math.min(Math.max(0,end-1),t.cars*CAR_SPACING);
- t.progress=preferred;
- for(let d=0;d<=end;d+=1){
-  const candidates=d===0?[preferred]:[preferred+d,preferred-d];
-  const free=candidates.find(v=>v>=0&&v<end&&!wouldTrainOverlap(t,v));
-  if(free!==undefined){t.progress=free;break;}
- }
- initializeTrainStops(t);
+ t.progress=position;initializeTrainStops(t);
  t.nextStopIndex=t.intermediateStops.filter(v=>v.index<=t.progress).length;
  t.passengerBoardedThisLeg=false;boardRailPassengers(t,t.origin);t.passengerBoardedThisLeg=true;
  return true;
@@ -11955,7 +11961,7 @@ function rc36Next(t,physicalBefore=null){
   if(physicalBefore)physicalBefore.delete(t.id);
  }
  t.origin=from;t.destination=to;t.at=from;t.status='running';t.terminalReached=false;t.terminalWait=0;
- t.rc36Free=true;t.autoService=true;t.cruiseMode=false;t.cruiseSpeed=null;t.manualDirection=1;t.riskOverride=false;
+ t.autoService=true;t.cruiseMode=false;t.cruiseSpeed=null;t.manualDirection=1;t.riskOverride=false;
  t.railCurrentSpeed=t.speed;
  initializeTrainStops(t);
  // Historical tiles are geometry only, not a second schedule of station stops.
@@ -11972,20 +11978,20 @@ function rc36Next(t,physicalBefore=null){
 function startService(){
  const type=$('type').value,origin=$('origin').value,dest=$('destination').value,cars=clamp(parseInt($('cars').value,10)||4,1,12);$('cars').value=cars;
  const modelLabels={regional:'Regional moderno',roca_toshiba:'Roca Toshiba clásico',roca_csr:'Roca CSR/CRRC',doubledecker:'Doble piso',intercity:'Interurbano estilo Amtrak',tram:'Tranvía',mono:'Monorriel',hsr:'Alta velocidad'};
- const t={id:nextTrainId++,type,model:modelLabels[type]||type,origin:origin||DEPOT_STATION,destination:dest||DEPOT_STATION,at:origin||DEPOT_STATION,route:[[497,501],[498,501]],progress:0,cars,speed:type==='tram'?.00046:type==='mono'?.00065:type==='hsr'?.0015:type==='intercity'?.00085:.00066,status:'depot',autoService:true,rc36Free:true,rc36Pending:true,roundtrips:0,follow:false,depotSlot:depotAvailableSlot()??0,slot:null,stageProgress:0};
+ const t={id:nextTrainId++,type,model:modelLabels[type]||type,origin:origin||DEPOT_STATION,destination:dest||DEPOT_STATION,at:origin||DEPOT_STATION,route:[[497,501],[498,501]],progress:0,cars,speed:type==='tram'?.00046:type==='mono'?.00065:type==='hsr'?.0015:type==='intercity'?.00085:.00066,status:'depot',autoService:true,rc36Free:true,rc36Explicit:true,rc36Pending:true,roundtrips:0,follow:false,depotSlot:depotAvailableSlot()??0,slot:null,stageProgress:0};
  const plan=rc36AvailableRoute(t,origin,dest);
  const started=rc36Start(t,plan);
- if(!started)initializeTrainStops(t);
+ if(!started){t.rc36Pending=true;if(plan){t.route=plan.route;t.origin=plan.origin;t.destination=plan.dest;}initializeTrainStops(t);}
  trainList.push(t);selectedFleetId=t.id;
  const focus=headPoint(t);tx=focus.x;tz=focus.z;distance=15;pitch=.56;meshdirt=true;stats();renderFleet();updateRouteIndicator();
- msg(started?'🚆 Tren #'+t.id+' creado y en circulación directa.':'🚆 Tren #'+t.id+' creado. Saldrá automáticamente cuando exista una vía compatible.');
+ msg(started?'🚆 Tren #'+t.id+' creado y en circulación directa.':'🚆 Tren #'+t.id+' creado. Saldrá al encontrar espacio físico en una vía compatible.');
  return true;
 }
 
 function trainStatusShort(t){
  if(t.parkedAtYard)return 'en playón';if(t.yardOrder)return 'rumbo al playón';
  if(t.yardEntry)return 'entrando al playón';
- const labels={depot:t.rc36Pending?'creado · falta vía':'en depósito',staging:'preparándose',ready:'listo para salir',running:'circulando',paused:'detenido',dwell:'en parada',terminalWait:'en terminal',parked:'estacionado',blockedWreck:'vía bloqueada',crashed:'accidentado',rescueReturn:'siendo remolcado'};
+ const labels={depot:t.rc36Pending?'creado · buscando vía libre':'en depósito',staging:'preparándose',ready:'listo para salir',running:'circulando',paused:'detenido',dwell:'en parada',terminalWait:'en terminal',parked:'estacionado',blockedWreck:'vía bloqueada',crashed:'accidentado',rescueReturn:'siendo remolcado'};
  return labels[t.status]||t.status;
 }
 function selectTrainForDriving(id){
@@ -12046,7 +12052,7 @@ function processPendingManualTrain(){
 function renderFleet(){if($('special24Report'))special24Report();updateDepotCapacity();const host=$('fleet');host.replaceChildren();if(!trainList.length){selectedFleetId=null;host.innerHTML='<div class="small">Todavía no hay formaciones. Configurá una y pulsá «Poner en circulación».</div>';refreshTrainHUD();return}
  if(!trainList.some(t=>t.id===selectedFleetId)){const best=trainList.find(t=>t.status==='running'||t.status==='paused')||trainList.find(t=>t.status==='ready')||trainList.find(t=>t.status==='staging')||trainList[0];selectedFleetId=best.id;}
 
- for(const t of trainList){const b=document.createElement('button');b.className='fleetitem'+(selectedFleetId===t.id?' selected':'');const start=names.get(t.origin)||t.origin,dest=names.get(t.destination)||t.destination;b.innerHTML=`<b>🚆 #${t.id} · ${t.model||t.type}</b><small>${t.cars} vagones · ${t.status==='running'?'En marcha':t.status==='paused'?'Detenido':t.status==='waiting'?'Esperando vía':t.status==='blockedWreck'?'🚨 Vía bloqueada por choque':t.status==='terminalWait'?'En terminal · preparando regreso':t.status==='dwell'?'En parada intermedia':t.status==='crashed'?'💥 Siniestrado / incendiado':t.status==='rescueReturn'?'🏗️ Remolcado al depósito':t.status==='depot'?(t.rc36Pending?'Creado · esperando vías':t.revisionPending?'En revisión · Depósito':'Depósito · vía '+(t.depotSlot+1)):t.status==='staging'?'En cola de salida':t.status==='ready'?'Listo para salir':'Estacionado'}</small><small>${start} → ${dest}</small><small>👥 A bordo: ${t.onboardPassengers||0} / ${(t.cars||2)*64+54} viajeros · ${doorOpenAmount(t,'rail')>.3?'🚪 Puertas abiertas':'🚪 Puertas cerradas'}</small>`;b.onclick=()=>{selectTrainForDriving(t.id);msg('🚆 Seleccionaste '+t.model+'. Destino actual: '+stationName(t.destination)+'. Tocá 🚆 Tren para conducirlo, o cambiá el destino desde la flota.');};host.appendChild(b)}refreshTrainHUD(); }
+ for(const t of trainList){const b=document.createElement('button');b.className='fleetitem'+(selectedFleetId===t.id?' selected':'');const start=names.get(t.origin)||t.origin,dest=names.get(t.destination)||t.destination;b.innerHTML=`<b>🚆 #${t.id} · ${t.model||t.type}</b><small>${t.cars} vagones · ${t.status==='running'?'En marcha':t.status==='paused'?'Detenido':t.status==='waiting'?'Esperando vía':t.status==='blockedWreck'?'🚨 Vía bloqueada por choque':t.status==='terminalWait'?'En terminal · preparando regreso':t.status==='dwell'?'En parada intermedia':t.status==='crashed'?'💥 Siniestrado / incendiado':t.status==='rescueReturn'?'🏗️ Remolcado al depósito':t.status==='depot'?(t.rc36Pending?'Creado · buscando vía libre':t.revisionPending?'En revisión · Depósito':'Depósito · vía '+(t.depotSlot+1)):t.status==='staging'?'En cola de salida':t.status==='ready'?'Listo para salir':'Estacionado'}</small><small>${start} → ${dest}</small><small>👥 A bordo: ${t.onboardPassengers||0} / ${(t.cars||2)*64+54} viajeros · ${doorOpenAmount(t,'rail')>.3?'🚪 Puertas abiertas':'🚪 Puertas cerradas'}</small>`;b.onclick=()=>{selectTrainForDriving(t.id);msg('🚆 Seleccionaste '+t.model+'. Destino actual: '+stationName(t.destination)+'. Tocá 🚆 Tren para conducirlo, o cambiá el destino desde la flota.');};host.appendChild(b)}refreshTrainHUD(); }
 function selectedTrain(){return trainList.find(t=>t.id===selectedFleetId)}
 function parkedIndexAtDestination(t){return trainList.filter(o=>o.id!==t.id && o.at===t.destination && o.status==='parked').length;}
 // Unified terminal controls: trains never teleport back to the playón.
@@ -12369,14 +12375,9 @@ function updateTrain(dt){
   trainDispatchClock=Math.min(targetInterval+20000,trainDispatchClock+dt);
   const fleetAvailable=trainList.some(t=>t.autoService!==false&&['depot','staging','ready'].includes(t.status));
   if(fleetAvailable && trainDispatchClock>targetInterval+Math.max(4500,targetInterval*.5) && !departureWindowReported){operations.missedWindows++;departureWindowReported=true;}
-  // While one train is on its journey, prepare the next. Don't occupy a second
-  // departure-platform slot until the first is released onto the line.
-  if(!queuedForDeparture().length){
-   const next=trainList.find(t=>t.status==='depot'&&t.autoService!==false&&!t.revisionPending&&!t.rc36Pending);
-   if(next){next.status='staging';next.stageProgress=0;changed=true;}
-  }
-  const ready=queuedForDeparture().find(t=>t.status==='ready'&&t.autoService!==false&&!t.depart27&&!t.rc36Pending);
-  if(ready&&trainDispatchClock>=scheduledTrainIntervalMs()&&autoLaunchReadyTrain(ready)){
+  // Scheduled departures never use an overlapping staging animation.
+   const ready=trainList.find(t=>['ready','staging','depot'].includes(t.status)&&t.autoService!==false&&!t.depart27&&!t.rc36Pending&&!t.revisionPending);
+   if(ready&&trainDispatchClock>=scheduledTrainIntervalMs()&&autoLaunchReadyTrain(ready)){
    const tardy=Math.max(0,trainDispatchClock-scheduledTrainIntervalMs());
    operations.plannedDepartures++;
    if(tardy>1800){operations.lateDepartures++;operations.departureDelaySeconds+=tardy/1000;}else operations.onTimeDepartures++;
@@ -12386,7 +12387,7 @@ function updateTrain(dt){
  }
  for(const t of trainList){
   if(t.rc36Pending){
-   if(t.rc36TryRevision!==trackRevision){t.rc36TryRevision=trackRevision;if(rc36Start(t,rc36AvailableRoute(t)))changed=true;}
+   t.rc361Retry=(t.rc361Retry||0)-dt;if(t.rc36TryRevision!==trackRevision||t.rc361Retry<=0){t.rc36TryRevision=trackRevision;t.rc361Retry=1500;if(rc36Start(t,rc36AvailableRoute(t)))changed=true;}
    if(t.rc36Pending)continue;
   }
   if(t.autoService!==false&&!t.yardBound&&!t.parkedAtYard&&!t.yardOrder&&
@@ -12451,6 +12452,7 @@ function updateTrain(dt){
   }
   if(t.status==='staging'){
     if(t.rc36Pending)continue;
+    if(!t.depart27){t.status='depot';t.stageProgress=0;changed=true;continue;}
     t.stageProgress=Math.min(1,(t.stageProgress||0)+dt*.00042);
     if(t.stageProgress>=1&&t.depart27){releaseDeparture27(t);changed=true;continue;}
     if(t.stageProgress>=1){t.status='ready';changed=true;msg(`🟢 ${t.model} está en vía de salida. Hacé clic sobre él para despacharlo.`)}
@@ -12473,7 +12475,7 @@ function updateTrain(dt){
   if(t.yardOrder){const [x,z]=parse(t.yardOrder.key);if(read(x,z)!=='yard'&&overlayAt(x,z)!=='yard'){
    delete t.yardOrder;t.yardBound=false;t.autoService=false;t.status='paused';t.railCurrentSpeed=0;changed=true;continue;
   }}
-  const freeAutomatic=!controlled&&!cruise&&t.autoService!==false&&!t.yardOrder&&!t.yardBound;
+  const freeAutomatic=!controlled&&!cruise&&t.autoService!==false&&t.rc36Explicit===true&&!t.yardOrder&&!t.yardBound;
   const protectedAutomatic=!controlled&&!cruise&&t.autoService!==false&&!freeAutomatic;
   const railControl=protectedAutomatic?updateTrainSignal(t,dt,railFrameOccupants,direction):null;
   if(controlled||cruise||freeAutomatic){
@@ -13858,7 +13860,7 @@ function reset(mode="town",budget="normal",terrainPreset='flat'){
   if(liam26RailFree&&trainList[0]?.route?.length>1){
    const first=trainList[0],scenic=liam26RoutePreset(LIAM26_MAIN,'north',first.type);
    if(scenic){first.route=scenic.route;first.destination=scenic.destination;first.liam26Preset='north';}
-   first.status='running';first.autoService=true;first.railCurrentSpeed=0;first.progress=0;initializeTrainStops(first);
+   first.status='running';first.autoService=true;first.railCurrentSpeed=0;first.progress=Math.min(first.route.length-1,first.cars*CAR_SPACING);initializeTrainStops(first);
   }}
   // Visible bus route at the start of the game.
   if(mode==='town'||mode==='railplay'){world.set(key(499,507),'busstop');world.set(key(509,507),'busstop');names.set(key(499,507),'Plaza Puerto Azul');names.set(key(509,507),'Parque de la Ciudad');
