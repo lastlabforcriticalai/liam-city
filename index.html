@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.40" />
+</style><meta name="liam-city-build" content="1.0.0-rc.41" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.40';
+const GAME_BUILD='1.0.0-rc.41';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -5350,15 +5350,38 @@ function crossingKind(primary,secondary){
  if(isRoad(primary)&&secondary==='yard')return 'railOver';
  return null;
 }
+// RC41: only transverse, same-level networks require a crossing.
+function crossingAxes41(x,z,net,pass,diagonal=true){
+ const axes=[[1,0],[0,1],[1,1],[1,-1]];
+ const linked=(dx,dz)=>pass(x+dx,z+dz)&&(!dx||!dz||diagonal&&surfaceLinked37(net,[x,z],[x+dx,z+dz]));
+ const explicit=axes.slice(2).filter(([dx,dz])=>linked(dx,dz)||linked(-dx,-dz));
+ if(explicit.length)return explicit;
+ const full=axes.slice(0,2).filter(([dx,dz])=>linked(dx,dz)&&linked(-dx,-dz));
+ return full.length?full:axes.slice(0,2).filter(([dx,dz])=>linked(dx,dz)||linked(-dx,-dz));
+}
+function transverseCrossing41(railAxes,roadAxes){
+ return railAxes.some(([a,b])=>roadAxes.some(([c,d])=>a*d-b*c!==0));
+}
+function surfaceRail41(t){return isCrossingTrack(t)&&t!=='tunnel';}
+function crossingRailAxes41(x,z,t){
+ const net=t==='tram'?'tram':'rail';
+ return crossingAxes41(x,z,net,(u,v)=>[read(u,v),overlayAt(u,v)].some(a=>surfaceRail41(a)&&diagonalNetwork37(a)===net));
+}
+function crossingRoadAxes41(x,z){
+ return crossingAxes41(x,z,'street',(u,v)=>[read(u,v),overlayAt(u,v)].some(a=>['road','avenue','grandavenue','busstop','pedestrian'].includes(a))||groundCrossings.has(key(u,v)));
+}
 function autoCrossingsNear(x,z){
  const candidates=[[x,z],[x-1,z],[x+1,z],[x,z-1],[x,z+1]];
  let made=0;
  for(const [rx,rz] of candidates){
   const rtype=read(rx,rz),kk=key(rx,rz);
-  if(!isCrossingTrack(rtype))continue;
+  if(!surfaceRail41(rtype))continue;
+  const railAxes=crossingRailAxes41(rx,rz,rtype);
   const pairs=[[[rx-1,rz],[rx+1,rz]],[[rx,rz-1],[rx,rz+1]]];
   for(const pair of pairs){
    const a=read(...pair[0]),b=read(...pair[1]);
+   const roadAxis=[pair[1][0]-rx,pair[1][1]-rz];
+   if(!transverseCrossing41(railAxes,[roadAxis]))continue;
    const highway=isHighway(a)&&isHighway(b),street=isRoad(a)&&isRoad(b);
    if(highway){
     const before=overlayAt(rx,rz);
@@ -9218,7 +9241,11 @@ function addCrossing(arr,x,y,z,base,top){
 function levelCrossingAt(x,z){
  if(railDeckAt(x,z))return false;
  const base=read(x,z),over=overlayAt(x,z);
- return (isCrossingTrack(base)&&((isRoad(over)&&over!=='roadbridge')||groundCrossings.has(key(x,z))))||(isRoad(base)&&base!=='roadbridge'&&isCrossingTrack(over));
+ const track=surfaceRail41(base)?base:surfaceRail41(over)?over:null;
+ if(!track)return false;
+ const shared=(surfaceRail41(base)&&((isRoad(over)&&over!=='roadbridge')||groundCrossings.has(key(x,z))))||(isRoad(base)&&base!=='roadbridge'&&surfaceRail41(over));
+ if(!shared)return false;
+ return transverseCrossing41(crossingRailAxes41(x,z,track),crossingRoadAxes41(x,z));
 }
 function crossingCloseRequested(x,z){
  // Each train's nose approaches first; reopen only after the rear car clears.
