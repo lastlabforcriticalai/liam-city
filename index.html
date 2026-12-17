@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.47" />
+</style><meta name="liam-city-build" content="1.0.0-rc.48" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.47';
+const GAME_BUILD='1.0.0-rc.48';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -10240,7 +10240,7 @@ function refreshActorSites(){
   sites.push({x,z,type,access:[a.roadX,a.roadZ],seed:rng(x*27+z*19),role:type==='police'?'police':type==='clinic'||type==='hospital'?'doctor':type==='office'?'office':'neighbor'});
  }
  const lookup=new Map(sites.map(v=>[key(v.x,v.z),v]));
- const keep=(v,walk)=>lookup.has(v.origin)&&lookup.has(v.destination)&&(!changed||v.route.every(([x,z])=>walk?accessibleRoadCell(x,z):isBusRoad(x,z)));
+ const keep=(v,walk)=>!walk&&ride27?.kind==='car'&&ride27.vehicle===v||lookup.has(v.origin)&&lookup.has(v.destination)&&(!changed||v.route.every(([x,z])=>walk?accessibleRoadCell(x,z):isBusRoad(x,z)));
  actorSites=actorSites.filter(v=>keep(v,true)&&sim<v.end+v.rest);
  carSites=carSites.filter(v=>keep(v,false)&&(!road22CarState.get(key(v.x,v.z))?.arrivedAt||sim-road22CarState.get(key(v.x,v.z)).arrivedAt< v.rest));
  const live=new Set(carSites.map(v=>key(v.x,v.z)));
@@ -11051,7 +11051,7 @@ function stations(type){let out=[];for(const [kk,t]of world)if(t===type||(type==
 function updateStationMenus(){if($('special24Type'))special24Refresh();let type=$('type').value,stop=stopType[type],all=stations(stop),a=$('origin'),b=$('destination'),oldA=a.value,oldB=b.value;a.replaceChildren();b.replaceChildren();for(const s of all){for(const el of [a,b]){const op=document.createElement('option');op.value=s.key;op.textContent=s.name;el.appendChild(op)}}if(all.some(s=>s.key===oldA))a.value=oldA;if(all.some(s=>s.key===oldB))b.value=oldB;else if(all.length>1)b.selectedIndex=1;let enough=all.length>=2;$('trainHint').textContent=enough?`Estaciones disponibles: ${all.length}. Elegí origen y destino y poné el tren en marcha.`:`Podés crear trenes sin estaciones; saldrán cuando haya vías compatibles.`}
 // Public transport: fixed stop-to-stop routes on the road network.
 const BUS_COLORS=['#ef5b5b','#5b9df0','#efb74e','#a56ee8','#30a9a5','#df74a6','#9fbe38','#ec8d49'];
-function isBusRoad(x,z){const t=read(x,z),o=overlayAt(x,z);return t==='road'||t==='avenue'||t==='grandavenue'||t==='roadbridge'||t==='busstop'||t==='bus'||((o==='road'||o==='avenue'||o==='grandavenue'||o==='roadbridge')&&(!isCrossingTrack(t)||t==='tram'))||groundCrossings.has(key(x,z));}
+function isBusRoad(x,z){const t=read(x,z),o=overlayAt(x,z);const road=v=>['road','avenue','grandavenue','roadbridge','busstop','bus'].includes(v);return road(t)||road(o)||groundCrossings.has(key(x,z));}
 // Paso 23: paradas intermedias, programación y pasajeros de los colectivos.
 function bus23StopsOnRoute(line){
  if(!line?.path?.length)return [];
@@ -11801,7 +11801,8 @@ function turnCar28(choice){
  const path=car?v.route:v.rc45Path||r.line.path,dir=st.dir||1;
  const progress=car?st.pos:st.progress,origin=dir===1?Math.floor(progress):Math.ceil(progress);
  const pass=(x,z)=>valid(x,z)&&isBusRoad(x,z);
- for(let i=origin+dir;i>=0&&i<path.length;i+=dir){
+ const first=dir>0&&progress>=path.length-1-.0001?path.length-1:dir<0&&progress<=.0001?0:origin+dir;
+ for(let i=first;i>=0&&i<path.length;i+=dir){
   const [x,z]=path[i],last=path[i-dir],dx=x-last[0],dz=z-last[1],heading=Math.atan2(dz,dx);
   const options=surfaceRoadDirs37(x,z,pass).map(([u,w])=>({u,w,angle:Math.atan2(Math.sin(Math.atan2(w,u)-heading),Math.cos(Math.atan2(w,u)-heading))})).filter(o=>Math.abs(o.angle)<2.6&&(choice===0?Math.abs(o.angle)<.4:Math.sign(o.angle)===choice&&Math.abs(o.angle)>.3));
   options.sort((a,b)=>Math.abs(a.angle-choice*Math.PI/2)-Math.abs(b.angle-choice*Math.PI/2));
@@ -11814,6 +11815,7 @@ function turnCar28(choice){
   let route,newProgress=progress;
   if(dir<0){newProgress+=branch.length-i;route=[...branch.reverse(),...path.slice(i)];}else route=[...path.slice(0,i+1),...branch];
   if(car){v.route=route;st.pos=newProgress;delete st.arrivedAt;}else{v.rc45Path=route;v.progress=newProgress;v.dwell=0;v.terminalAt=null;v.readyAt=0;v.scheduleWaiting=false;}
+  if(ride27?.vehicle===v&&ride27.power===0)msg('Ruta disponible. Acelerá para continuar.');
   msg(choice?'Giro seleccionado en la próxima intersección.':'Continuar recto.');return;
  }
  msg('No hay una calle conectada en esa dirección.');
