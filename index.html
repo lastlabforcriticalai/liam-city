@@ -10293,14 +10293,14 @@ function wouldTrainOverlap(t,candidate){
  const mine=Array.from({length:(t.cars||0)+1},(_,i)=>projectedCarPoint(t,i,candidate));
  const head=mine[0];
  for(const other of trainList){
-  if(other.id===t.id||railNetworkClass(other)!==railNetworkClass(t)||!Array.isArray(other.route)||other.route.length<2)continue;
+  if(other.id===t.id||!Array.isArray(other.route)||other.route.length<2)continue;
   if(!onRail27(other))continue;
   const q=headPoint(other);
   if(Math.hypot(head.x-q.x,head.z-q.z)>14+(other.cars||0)*1.6)continue;
   for(const mp of mine){
    for(let k=0;k<=other.cars;k++){
     const op=other.status==='crashed'?derailedCarPose(other,k):carPoint(other,k);
-    if(bodiesMeet(mp,.68,.25,op,.68,.25))return true;
+    if(Math.abs(trainBaseY(t.type,mp.x,mp.z)-trainBaseY(other.type,op.x,op.z))<.7&&bodiesMeet(mp,.68,.25,op,.68,.25))return true;
    }
   }
  }
@@ -10422,7 +10422,7 @@ function railInterlockingLookahead(t,direction=1){
   const physical=railPhysicalCells.get(tile),blocker=physical&&[...physical].find(id=>id!==t.id);
   const reservation=railReservations.get(tile),locked=railTurnoutLocks.get(tile);
   let reason=null,other=null;
-  if(blocker!==undefined){reason='tramo ocupado';other=blocker;}
+  if(blocker!=null){reason='tramo ocupado';other=blocker;}
   else if(reservation&&reservation!==t.id){reason='tramo reservado';other=reservation;}
   else if(locked&&locked!==t.id){reason='aguja enclavada';other=locked;}
   else if(i>0&&i<route.length-1&&!railSwitchPermits(route,i,net))reason='aguja desalineada';
@@ -11948,7 +11948,7 @@ function rc36Graph(start, target, pass, blocked=new Set(), linked=()=>true){
  const path=[];for(let p=last;p;p=parent.get(id(p)))path.push(p);
  return path.reverse();
 }
-function rc36Alternative(leg,pass,linked=()=>true){
+function rc36Alternative(leg,pass,linked=()=>true,tailLength=0,history=leg){
  const edge=(a,b)=>[a.join(','),b.join(',')].sort().join('|');
  const end=leg.at(-1),start=leg[0];
  if(end.join(',')===start.join(','))return leg.slice();
@@ -11959,7 +11959,8 @@ function rc36Alternative(leg,pass,linked=()=>true){
  const alternate=rc36Graph(end,start,pass,blocked,linked);
  if(alternate?.length>1)return alternate;
  // Also allow shared track later, but never immediately turn back over the arrival platform.
- const partial=rc36Graph(end,start,pass,new Set([edge(end,leg.at(-2))]),linked);
+ const tail=new Set(history.slice(-Math.ceil(tailLength)-2,-1).map(p=>p.join(',')));
+ const partial=rc36Graph(end,start,(x,z)=>pass(x,z)&&(!tail.has([x,z].join(','))||[x,z].join(',')===start.join(',')),new Set([edge(end,leg.at(-2))]),linked);
  return partial?.length>1?partial:null;
 }
 function rc36Pass(t,x,z){
@@ -11973,7 +11974,7 @@ function rc36AvailableRoute(t,origin=t.origin,dest=t.destination){
  const pass=(x,z)=>rc36Pass(t,x,z), compatible=railTypes[t.type]||railTypes.regional;
  if(origin&&dest&&origin!==dest){
   const proposed=routeFind(parse(origin),parse(dest),compatible);
-  if(proposed?.length>1)return {route:proposed,origin,dest};
+  if(proposed?.length>1&&rc361SpawnPosition(t,proposed)!==null)return {route:proposed,origin,dest};
  }
  const seeds=[], seen=new Set();
  const add=p=>{if(p&&pass(...p)&&!seen.has(key(...p))){seen.add(key(...p));seeds.push(p);}};
@@ -11984,24 +11985,27 @@ function rc36AvailableRoute(t,origin=t.origin,dest=t.destination){
  }
  other.sort((a,b)=>Math.hypot(a[0]-tx,a[1]-tz)-Math.hypot(b[0]-tx,b[1]-tz));
  for(const p of other)add(p);
+ const examined=new Set();
  for(const seed of seeds){
+  if(examined.has(key(...seed)))continue;
   const linked=(a,b)=>surfaceLinked37(railNetworkClass(t),a,b);const first=rc36Graph(seed,null,pass,new Set(),linked);
   if(first?.length<2)continue;
   const route=rc36Graph(first.at(-1),null,pass,new Set(),linked);
-  if(route?.length>1)return {route,origin:key(...route[0]),dest:key(...route.at(-1))};
+  if(route?.length>1){for(const p of route)examined.add(key(...p));if(rc361SpawnPosition(t,route)!==null)return {route,origin:key(...route[0]),dest:key(...route.at(-1))};const reverse=route.slice().reverse();if(rc361SpawnPosition(t,reverse)!==null)return {route:reverse,origin:key(...reverse[0]),dest:key(...reverse.at(-1))};}
  }
  return null;
 }
 function rc361SpawnPosition(t,route,scheduled=false){
- if(!route||route.length<2)return null;
- const end=route.length-1,preferred=Math.min(Math.max(0,end-.25),t.cars*CAR_SPACING);
+ if(!route||route.length<2||route.length-1<t.cars*CAR_SPACING)return null;
+ const end=route.length-1,preferred=t.cars*CAR_SPACING;
  const probe={...t,route,status:'running',rc36Pending:false};
  const candidates=[preferred];
  if(!scheduled)for(let d=1;d<=Math.ceil(end);d++){
   if(preferred+d<end)candidates.push(preferred+d);
-  if(preferred-d>=0)candidates.push(preferred-d);
+  if(preferred-d>=t.cars*CAR_SPACING)candidates.push(preferred-d);
  }
- for(const p of candidates)if(!wouldTrainOverlap(probe,p)&&!wouldTrainOverlap(probe,Math.min(end,p+.3)))return p;
+ if(!scheduled&&end>preferred)candidates.push(end);
+ for(const p of candidates)if(p>=t.cars*CAR_SPACING&&!wouldTrainOverlap(probe,p)&&!wouldTrainOverlap(probe,Math.min(end,p+.3)))return p;
  return null;
 }
 function rc36Start(t,plan,scheduled=false){
@@ -12021,7 +12025,7 @@ function rc36Next(t,physicalBefore=null){
  const full=t.route,leg=full.slice(Math.max(0,t.rc36LegStart||0));
  if(leg.length<2)return false;
  const from=t.destination,to=t.origin,pass=(x,z)=>rc36Pass(t,x,z);
- const next=rc36Alternative(leg,pass,(a,b)=>surfaceLinked37(railNetworkClass(t),a,b));
+ const next=rc36Alternative(leg,pass,(a,b)=>surfaceLinked37(railNetworkClass(t),a,b),t.cars*CAR_SPACING,full);
  if(next){
   // Keep the approach under every wagon. The head continues onto the return line,
   // instead of teleporting to the other end of the consist or reversing the array.
@@ -12031,8 +12035,13 @@ function rc36Next(t,physicalBefore=null){
  }else{
   // Only a true dead end/single line has no distinct exit. Reverse the physical
   // consist at the existing rear position, without sweeping through its own wagons.
-  const reverse=leg.slice().reverse();
-  t.route=reverse;t.progress=Math.min(reverse.length-1,t.cars*CAR_SPACING);t.rc36LegStart=0;
+  const reverse=full.slice().reverse();
+  t.route=reverse;t.progress=t.cars*CAR_SPACING;t.rc36LegStart=0;
+  t.rc39Reversed=!t.rc39Reversed;
+  // Preserve the exact occupied route, including earlier approach history.
+  if(reverse.length-1<t.progress){t.route=full;t.progress=full.length-1;t.rc39Reversed=!t.rc39Reversed;return false;}
+  const destinationIndex=reverse.findIndex((p,i)=>i>=t.progress&&p[0]===leg[0][0]&&p[1]===leg[0][1]);
+  if(destinationIndex>=0)t.route=reverse.slice(0,destinationIndex+1);
   if(physicalBefore)physicalBefore.delete(t.id);
  }
  t.origin=from;t.destination=to;t.at=from;t.status='running';t.terminalReached=false;t.terminalWait=0;
@@ -12565,7 +12574,7 @@ function updateTrain(dt){
   if(t.yardOrder){const [x,z]=parse(t.yardOrder.key);if(read(x,z)!=='yard'&&overlayAt(x,z)!=='yard'){
    delete t.yardOrder;t.yardBound=false;t.autoService=false;t.status='paused';t.railCurrentSpeed=0;changed=true;continue;
   }}
-  const freeAutomatic=!controlled&&!cruise&&t.autoService!==false&&t.rc36Explicit===true&&!t.yardOrder&&!t.yardBound;
+  const freeAutomatic=!controlled&&!cruise&&t.autoService!==false&&(t.rc36Explicit===true||t.rc36Free===true)&&!t.yardOrder&&!t.yardBound;
   const protectedAutomatic=!controlled&&!cruise&&t.autoService!==false&&!freeAutomatic;
   const railControl=protectedAutomatic?updateTrainSignal(t,dt,railFrameOccupants,direction):null;
   if(controlled||cruise||freeAutomatic){
