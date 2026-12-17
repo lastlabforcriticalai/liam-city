@@ -1,11 +1,11 @@
 (() => {
   'use strict';
-  const version = '1.0.0-rc.40';
+  const version = '1.0.0-rc.50';
   const panel = document.createElement('div');
   panel.className = 'pwa-tools';
   panel.innerHTML = '<span id="pwaStatus" role="status">Preparando juego sin conexión…</span>' +
     '<button type="button" id="pwaInstall" hidden>Instalar Liam City</button>' +
-    '<button type="button" id="pwaUpdate" hidden>Actualizar y reiniciar</button>';
+    '<button type="button" id="pwaUpdate">Buscar actualización</button>';
   const footer = document.querySelector('#startScreen .liam-brand-credit');
   (footer?.parentNode || document.body).append(panel);
   const status = panel.querySelector('#pwaStatus');
@@ -38,7 +38,8 @@
   }
   function showUpdate() {
     // During the first installation the worker may briefly be "waiting".
-    update.hidden = !registration?.active || registration.waiting?.state !== 'installed';
+    update.hidden = false;
+    update.textContent = registration?.waiting?.state === 'installed' ? 'Actualizar y reiniciar' : 'Buscar actualización';
   }
   async function confirmOfflineReady() {
     const current = await navigator.serviceWorker.ready;
@@ -50,9 +51,18 @@
     });
     ready = true; refresh(); showUpdate();
   }
-  update.addEventListener('click', () => {
-    const candidate = registration?.waiting;
-    if (!candidate || update.disabled) return;
+  update.addEventListener('click', async () => {
+    if (update.disabled) return;
+    if (!registration) {status.textContent = buildLabel + ' · Preparando actualizador…'; return;}
+    if (!registration.waiting) {
+      update.disabled = true;
+      try {await registration.update(); const worker=registration.installing; if(worker && !['installed','activated','redundant'].includes(worker.state)) await new Promise(resolve=>{const done=()=>{if(['installed','activated','redundant'].includes(worker.state)){worker.removeEventListener('statechange',done);resolve();}};worker.addEventListener('statechange',done);done();});}
+      catch(error){status.textContent=buildLabel+' · No se pudo buscar la actualización. Revisá tu conexión.';return;}
+      finally {update.disabled=false;showUpdate();}
+      if(!registration.waiting){status.textContent=buildLabel+' · No hay una actualización pendiente.';return;}
+    }
+    const candidate = registration.waiting;
+    if (!candidate) return;
     if (!confirm('La nueva versión está lista. Se reiniciará esta pestaña de Liam City. Guardá o exportá tu ciudad antes de continuar. ¿Actualizar ahora?')) return;
     // This control is on the start screen. Existing game saves remain untouched.
     // Follow the specific worker we approved. controllerchange can arrive
