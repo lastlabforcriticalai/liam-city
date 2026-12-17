@@ -5283,7 +5283,7 @@ function crossingKind(primary,secondary){
  if((primary==='mono'&&['road','highway'].includes(secondary))||(['road','highway'].includes(primary)&&secondary==='mono'))return 'monorailOver';
  if(['central','station','hsrstation','monostation','tramstop'].includes(primary))return ['highway','highwaybridge','roadbridge'].includes(secondary)?'over':null;
  // Street/road vs tram shares the same level-crossing logic as street vs rail.
- if(isCrossingTrack(primary)&&secondary==='road')return 'level';
+ if(isCrossingTrack(primary)&&['road','avenue','grandavenue'].includes(secondary))return 'level';
  if(isRoad(primary)&&isCrossingTrack(secondary))return 'level';
  if(isCrossingTrack(primary)&&['highway','highwaybridge'].includes(secondary))return 'over';
  if(isHighway(primary)&&isCrossingTrack(secondary))return 'railOver';
@@ -5588,6 +5588,7 @@ else{
  // surface railway as a bridge retains the alignment and any existing road.
  const street=v=>['road','avenue','grandavenue','highway','pedestrian','busstop'].includes(v);
  const top=overlayAt(x,z);
+ if(['roadbridge','highwaybridge'].includes(old)&&!top&&(isCrossingTrack(t)||['hsr','mono'].includes(t))){remember();money-=by[t].price;world.set(kk,t);overpasses.set(kk,old);setBuilt(x,z);return true;}
  // A tram platform may be part of a street. Keep the stop when tracing through it.
  const road28=v=>['road','avenue','grandavenue'].includes(v);
  if(t==='tram'&&old==='tramstop'||road28(t)&&old==='busstop')return true;
@@ -8892,7 +8893,7 @@ function railDeckProfile(){
    if(bracket(1)&&bracket(-1)){add(k,true);break;}
   }
  }
- const links=p=>CARDINAL.map(([dx,dz])=>nodes.get(key(p.x+dx,p.z+dz))).filter(Boolean);
+ const links=p=>surfaceDirs37(p.x,p.z,'rail',(x,z)=>nodes.has(key(x,z))).map(([dx,dz])=>nodes.get(key(p.x+dx,p.z+dz)));
  for(const p of nodes.values()){
   if(p.under)crossings.push(p);
   if(links(p).length<2){p.depth=0;ends.push(p);}
@@ -8907,10 +8908,11 @@ function railDeckProfile(){
  // extend onto contiguous plain rail, never across an unrelated level crossing.
  for(const p of crossings){
   p.rise=RAIL_DECK_HEIGHT;
-  for(const [dx,dz] of CARDINAL){
+  for(const [dx,dz] of surfaceDirs37(p.x,p.z,'rail',(x,z)=>hasTrack(x,z,'rail'))){
    const run=[];
    for(let i=1;i<=RAIL_RAMP_LENGTH;i++){
     const k=key(p.x+dx*i,p.z+dz*i);
+    if(!surfaceLinked37('rail',[p.x+dx*(i-1),p.z+dz*(i-1)],[p.x+dx*i,p.z+dz*i]))break;
     if(!nodes.has(k)&&(world.get(k)!=='rail'||overpasses.has(k)))break;
     run.push(add(k));
    }
@@ -8925,7 +8927,7 @@ function railDeckProfile(){
  for(const p of [...nodes.values()].sort((a,b)=>a.x-b.x||a.z-b.z)){
   p.eastWest=nodes.has(key(p.x-1,p.z))||nodes.has(key(p.x+1,p.z));
   p.northSouth=nodes.has(key(p.x,p.z-1))||nodes.has(key(p.x,p.z+1));
-  if(p.under||p.rise<.68)continue;
+  if(p.under||p.rise<.68||plots.has(p.k)||['tram','hsr','mono','station','central','tramstop','hsrstation','monostation'].includes(read(p.x,p.z)))continue;
   let free=true;
   for(let dx=-3;dx<=3&&free;dx++)for(let dz=-3;dz<=3;dz++)
    if(dx*dx+dz*dz<16&&piers.has(key(p.x+dx,p.z+dz))){free=false;break;}
@@ -8944,6 +8946,8 @@ function railDeckY(p,dx,dz){
   return p.under?0:-p.rise;
  };
  const ax=Math.min(.5,Math.abs(dx)),az=Math.min(.5,Math.abs(dz));
+ const diagonal=surfaceDirs37(cx,cz,'rail',(x,z)=>hasTrack(x,z,'rail')).filter(([u,v])=>u&&v);
+ if(diagonal.length){const d=diagonal.map(([u,v])=>({u,v,f:dx*u+dz*v})).sort((a,b)=>b.f-a.f)[0];if(d.f>0)return center+Math.min(1,d.f)*adjacent(d.u,d.v);}
  const ex=Math.sign(dx),ez=Math.sign(dz);
  // A straight deck is level across its width, even at a ramp end.
  if(p.eastWest&&!p.northSouth)return center+2*ax*adjacent(ex,0);
@@ -8958,7 +8962,7 @@ function railSurfaceY(x,z){
  return p?railDeckY(p,x-i-.5,z-j-.5):tileHeight(i,j);
 }
 function trainBaseY(type,x,z){
- if(type==='mono')return 3.27;
+ if(type==='mono')return tileHeight(Math.floor(x),Math.floor(z))+3.27;
  return (railTypes[type]?.includes('bridge')?railSurfaceY(x,z):tileHeight(Math.floor(x),Math.floor(z)))+.19;
 }
 function trainGrade(type,q){
@@ -8982,7 +8986,9 @@ function addBridgeRail(arr,x,y,z){
  const alongX=!!(hasTrack(x-1,z,'rail')||hasTrack(x+1,z,'rail'));
  const alongZ=!!(hasTrack(x,z-1,'rail')||hasTrack(x,z+1,'rail'));
  const start=arr.length;
- for(const axis of alongX&&alongZ?[true,false]:[alongX]){
+ const diagonals=railDirs37(x,z,'rail').filter(([dx,dz])=>dx&&dz);
+ for(const [dx,dz] of diagonals){const cx=x+.5,cz=z+.5,px=-dz/Math.SQRT2,pz=dx/Math.SQRT2;for(const [w,h,col] of [[.41,-.12,'#a2afb2'],[.38,.025,'#bac4c5']])quad(arr,[cx+px*w,y+h,cz+pz*w],[cx+dx*.52+px*w,y+h,cz+dz*.52+pz*w],[cx+dx*.52-px*w,y+h,cz+dz*.52-pz*w],[cx-px*w,y+h,cz-pz*w],rgb(col));}
+ for(const axis of alongX&&alongZ?[true,false]:alongX||alongZ||!diagonals.length?[alongX]:[]){
   const beam=(across,width,rise,height,color)=>axis?
    cube(arr,x,y+rise,z+across,1,height,width,color):
    cube(arr,x+across,y+rise,z,width,height,1,color);
@@ -9004,6 +9010,7 @@ function addBridgeRail(arr,x,y,z){
 
 function railwayTunnelPortal(arr,x,y,z){
  if(!isDiorama())return;
+ const diag=railDirs37(x,z,'rail').find(([dx,dz])=>dx&&dz);if(diag){const start=arr.length;for(const side of [-1,1])cube(arr,x+.5+side*.40-.04,y,z+.06,.08,.94,.88,'#8c928d');cube(arr,x+.05,y+.93,z+.04,.90,.15,.92,'#c0bdb1');const a=Math.atan2(diag[0],diag[1]),c=Math.cos(a),v=Math.sin(a);for(let i=start;i<arr.length;i+=6){const dx=arr[i]-x-.5,dz=arr[i+2]-z-.5;arr[i]=x+.5+dx*c+dz*v;arr[i+2]=z+.5-dx*v+dz*c;}return;}
  const axis=axisAt(x,z,'rail'),stone='#8c928d',trim='#c0bdb1';
  // Laterales del túnel y portal abierto: la vía y el tren permanecen visibles.
  if(axis==='east'){
@@ -9043,7 +9050,7 @@ function bridgeKindAt(x,z){
  return null;
 }
 function bridgeHeight(kind){return kind==='highway'?2.1:1.7;}
-function bridgeHasRailUnder(x,z){const low=read(x,z);return ['rail','yard','station','central','bridge','tunnel','tram'].includes(low);}
+function bridgeHasRailUnder(x,z){const low=read(x,z);return ['rail','yard','station','central','bridge','tunnel','tram','tramstop','hsr','hsrstation','mono','monostation'].includes(low);}
 function bridgePierAllowed(x,z){const low=read(x,z);return !bridgeHasRailUnder(x,z)&&!plots.has(key(x,z))&&(!low||['roadbridge','highwaybridge','water','beach'].includes(low));}
 function roadConnects(x,z,kind){
  const a=read(x,z),b=overlayAt(x,z);
@@ -9059,9 +9066,10 @@ function nearbyBridgeForApproach(x,z,kind){
  // 3 tiles before the bridge. Turns only occur at level/elevated flat portions.
  if(bridgeKindAt(x,z)||!roadConnects(x,z,kind))return null;
  let best=null;
- for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+ for(const [dx,dz] of bridgeLinksAt(x,z,kind)){
   for(let d=1;d<=3;d++){
    const nx=x+dx*d,nz=z+dz*d;
+   if(!surfaceLinked37(kind==='road'?'street':'highway',[nx-dx,nz-dz],[nx,nz]))break;
    if(bridgeKindAt(nx,nz)===kind){if(!best||d<best.d)best={dx,dz,d,kind};break;}
    if(!roadConnects(nx,nz,kind)||bridgeKindAt(nx,nz))break;
   }
@@ -9071,7 +9079,7 @@ function nearbyBridgeForApproach(x,z,kind){
 function elevRampAt(x,z,kind){
  const r=nearbyBridgeForApproach(x,z,kind);if(!r)return null;
  const h=bridgeHeight(kind),levels=[0,.18*h,.57*h,h];
- return {...r,axis:r.dx?'east':'north',from:levels[3-r.d],to:levels[4-r.d]};
+ return {...r,axis:r.dx&&r.dz?'diagonal':r.dx?'east':'north',from:levels[3-r.d],to:levels[4-r.d]};
 }
 function slab(arr,x,z,y0,y1,axis,width,color){
  const side=(1-width)/2;
@@ -9082,6 +9090,7 @@ function elevatedRoadApproach(arr,x,y,z,kind){
  const r=elevRampAt(x,z,kind);if(!r)return false;
  const start=arr.length,forward=r.dx+r.dz>0;
  const a=y+(forward?r.from:r.to),b=y+(forward?r.to:r.from);
+ if(r.axis==='diagonal'){const cx=x+.5,cz=z+.5,px=-r.dz/Math.SQRT2,pz=r.dx/Math.SQRT2;for(const [w,h,col] of [[.46,.025,'#b4c0c5'],[kind==='highway'?.40:.31,.085,'#707c80']])quad(arr,[cx-r.dx*.5+px*w,y+r.from+h,cz-r.dz*.5+pz*w],[cx+r.dx*.5+px*w,y+r.to+h,cz+r.dz*.5+pz*w],[cx+r.dx*.5-px*w,y+r.to+h,cz+r.dz*.5-pz*w],[cx-r.dx*.5-px*w,y+r.from+h,cz-r.dz*.5-pz*w],rgb(col));fitPavement34(arr,start,streetGrade34(x,z),y);return true;}
  slab(arr,x,z,a+.025,b+.025,r.axis,.94,'#b4c0c5');
  slab(arr,x,z,a+.085,b+.085,r.axis,kind==='highway'?.80:.61,kind==='highway'?'#536672':'#707c80');
  // Guard rails follow slope, without giant slanted walls.
@@ -9121,7 +9130,7 @@ function addViaduct(arr,x,y,z,type,base){
    cube(arr,x+.10,deck-.28,z+.10,.80,.11,.80,'#c2ccd1');
  }
 }
-function drawRoadRamps(arr,x,y,z,type){return elevatedRoadApproach(arr,x,y,z,type);}
+function drawRoadRamps(arr,x,y,z,type){return elevatedRoadApproach(arr,x,y,z,type==='highway'?'highway':'road');}
 function addCrossing(arr,x,y,z,base,top){
  // Explicit viaducts must be rendered before generic street/rail crossings.
  if(top==='roadbridge'||top==='highwaybridge'){if(isCrossingTrack(base)&&groundCrossings.has(key(x,z))){addRoad(arr,x,y+.025,z,'road');}addViaduct(arr,x,y,z,top,base);return;}
@@ -9138,7 +9147,7 @@ function addCrossing(arr,x,y,z,base,top){
  if((trackBelow&&topRoad)||(isRoad(base)&&topTrack)){
    addRoad(arr,x,y+.025,z,'road');
    // Preserve the original network type and render tram track on the road crossing.
-   addRail(arr,x,y+.100,z,base==='tram'||top==='tram'?'tram':'rail');
+   addRail(arr,x,y+.100,z,base==='tram'||top==='tram'?'tram':base==='hsr'||top==='hsr'?'hsr':'rail');
    if(isDiorama()){
     for(const off of [.17,.76])tileTop(arr,x+off,y+.145,z+.09,.045,.82,'#f4e3ac');
     for(const off of [.12,.80])tileTop(arr,x+.07,y+.148,z+off,.86,.04,'#f4e3ac');
@@ -9259,7 +9268,7 @@ function streetPlan34(){
  // of a through street so the work does not depend on the order of drawing.
  for(const p of cells.values()){
   const {x,z}=p;
-  for(const [dx,dz] of CARDINAL){
+  for(const [dx,dz] of surfaceRoadDirs37(x,z,(a,b)=>cells.has(key(a,b)))){
    const n=cells.get(key(x+dx,z+dz));if(n)p.adj.push(n);
   }
   p.next=p.h;
@@ -9309,7 +9318,7 @@ function streetPlan34(){
   p.a=a;p.b=b;p.c=c;p.d=d;p.twist=a+c-b-d;
   p.center=(a+c)*.5;
   p.flat=Math.max(a,b,c,d)-Math.min(a,b,c,d)<1e-8;
-  p.ramp=(p.type==='highway'||p.type==='road')&&!p.fixed?elevRampAt(x,z,p.type):null;
+  p.ramp=['highway','road','avenue','grandavenue'].includes(p.type)&&!p.fixed?elevRampAt(x,z,p.type==='highway'?'highway':'road'):null;
   p.adj=null;
  }
  return gradeCache34={world,top:overpasses,size:world.size,elev,rev:trackRevision,style:visualMode,cells,corners};
@@ -9321,10 +9330,11 @@ function gradeY34(p,x,z){
 }
 function rampY34(p,x,z){
  const r=p.ramp;
- return r?mixValue(r.from,r.to,.5+r.dx*(x-p.x-.5)+r.dz*(z-p.z-.5)):0;
+ return r?mixValue(r.from,r.to,clamp(.5+(r.dx*(x-p.x-.5)+r.dz*(z-p.z-.5))/(r.dx*r.dx+r.dz*r.dz),0,1)):0;
 }
 function streetY34(x,z){
- const i=Math.floor(x),j=Math.floor(z),p=streetGrade34(i,j);
+ const i=Math.floor(x),j=Math.floor(z),kind=bridgeKindAt(i,j),p=streetGrade34(i,j);
+ if(kind)return tileHeight(i,j)+bridgeHeight(kind);
  if(p)return gradeY34(p,x,z)+rampY34(p,x,z);
  const t=read(i,j);
  return tileHeight(i,j)+(t==='roadbridge'||t==='highwaybridge'?bridgeHeight(t==='roadbridge'?'road':'highway'):0);
@@ -9772,7 +9782,7 @@ let h=tileHeight(x,z),c=(x+z)%2===0?'#a2ca93':'#9bc58b',v=rng(x*11+z*17),base=re
   }
   addBridgeRail(arr,x,h,z);continue;
  }
-if(t==='road'||t==='avenue'||t==='grandavenue'||t==='pedestrian'||t==='highway'){if(t==='avenue'||t==='grandavenue'){addRoad(arr,x,h,z,'road');roadCenterMark3D(arr,x,h,z,t);}else if(t==='pedestrian'){
+if(t==='road'||t==='avenue'||t==='grandavenue'||t==='pedestrian'||t==='highway'){if(t==='avenue'||t==='grandavenue'){if(!drawRoadRamps(arr,x,h,z,t)){addRoad(arr,x,h,z,'road');roadCenterMark3D(arr,x,h,z,t);}}else if(t==='pedestrian'){
  const walk=arr.length;tileTop(arr,x+.04,h+.054,z+.04,.92,.92,'#c5b5a0');
  for(let i=0;i<3;i++)tileTop(arr,x+.09+i*.28,h+.057,z+.09,.014,.82,'#e3d7c6');
  fitPavement34(arr,walk,road,h);
@@ -14413,7 +14423,7 @@ function setupMobileUI(){
 function rc17CameraStatus(){const e=$('rc17Engine');if(e)e.textContent=fallback2D?'Motor 2D · respaldo':'Motor 3D';}
 function rc17Camera(p){freeTrainCamera();if(fallback2D){msg('Motor 2D activo. Guardá la ciudad y reabrí el juego para intentar recuperar WebGL.');return;}pitch=p;meshdirt=true;}
 $('rc17Iso').onclick=()=>rc17Camera(.72);$('rc17Top').onclick=()=>rc17Camera(1.54);
-$('rc17Trace').onclick=()=>{rc17TraceMode=rc17TraceMode==='straight'?'free':rc17TraceMode==='free'?'diagonal':'straight';const b=$('rc17Trace');b.textContent=rc17TraceMode==='free'?'Trazado libre':rc17TraceMode==='diagonal'?'Trazado diagonal':'Trazado recto';b.setAttribute('aria-pressed',String(rc17TraceMode!=='straight'));msg(rc17TraceMode==='diagonal'?'Arrastrá para construir vías, subte y calles en diagonal. Puentes y túneles conservan trazado recto.':rc17TraceMode==='free'?'Elegí una vía o calle y arrastrá siguiendo el recorrido, doblando sin levantar el dedo.':'Trazado recto activado.');};rc17CameraStatus();
+$('rc17Trace').onclick=()=>{rc17TraceMode=rc17TraceMode==='straight'?'free':rc17TraceMode==='free'?'diagonal':'straight';const b=$('rc17Trace');b.textContent=rc17TraceMode==='free'?'Trazado libre':rc17TraceMode==='diagonal'?'Trazado diagonal':'Trazado recto';b.setAttribute('aria-pressed',String(rc17TraceMode!=='straight'));msg(rc17TraceMode==='diagonal'?'Arrastrá para construir vías, subte y calles en diagonal. También podés trazar puentes y túneles en diagonal.':rc17TraceMode==='free'?'Elegí una vía o calle y arrastrá siguiendo el recorrido, doblando sin levantar el dedo.':'Trazado recto activado.');};rc17CameraStatus();
 function activateEmergency2D(reason='error gráfico'){
  if(fallback2D)return true;
  try{
