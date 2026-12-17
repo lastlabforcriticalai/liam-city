@@ -6158,12 +6158,35 @@ function road22SignalPlacement(x,z,dx,dz){
   axis:dx!==0?'h':'v'
  };
 }
+// Double-width avenues are one corridor, not a junction at every lane connection.
+function road48Grand(x,z){return read(x,z)==='grandavenue'||overlayAt(x,z)==='grandavenue';}
+function road48GrandSpan(x,z,dx,dz){
+ let n=1;for(const sign of [-1,1])for(let k=1;k<=2;k++){if(!road48Grand(x+dx*k*sign,z+dz*k*sign))break;n++;}
+ return n;
+}
+function road48Approaches(x,z){
+ const links=roadLinksAt(x,z,'street').filter(([dx,dz])=>isBusRoad(x+dx,z+dz));
+ if(!road48Grand(x,z))return links;
+ const h=road48GrandSpan(x,z,1,0),v=road48GrandSpan(x,z,0,1);
+ const diagonal=links.some(([dx,dz])=>dx&&dz&&road48Grand(x+dx,z+dz));
+ return links.filter(([dx,dz])=>{
+  if(!road48Grand(x+dx,z+dz)||dx&&dz)return true;
+  if(diagonal&&h<=2&&v<=2)return false;
+  if(dx&&h===2&&v>=2)return false;
+  if(dz&&v===2&&h>=2)return false;
+  return true;
+ });
+}
 function road22Junction(x,z){
  const t=read(x,z),o=overlayAt(x,z);
  if(!['road','avenue','grandavenue','busstop'].includes(t)&&!['road','avenue','grandavenue'].includes(o))return false;
- const links=roadLinksAt(x,z,'street').filter(([dx,dz])=>isBusRoad(x+dx,z+dz));
+ const links=road48Approaches(x,z);
+ const axes=new Set(links.map(([dx,dz])=>dx===0?'v':dz===0?'h':dx===dz?'d1':'d2'));
  const major=(xx,zz)=>['avenue','grandavenue'].includes(read(xx,zz))||['avenue','grandavenue'].includes(overlayAt(xx,zz));
- return isBusRoad(x,z)&&links.length>=3&&links.some(([dx])=>dx!==0)&&links.some(([,dz])=>dz!==0)&&(major(x,z)||links.length===4||links.some(([dx,dz])=>major(x+dx,z+dz)));
+ return isBusRoad(x,z)&&links.length>=3&&axes.size>=2&&(major(x,z)||links.length>=4||links.some(([dx,dz])=>major(x+dx,z+dz)));
+}
+function road48SignalApproaches(x,z){
+ return road48Approaches(x,z).filter(([dx,dz])=>!(road48Grand(x,z)&&road48Grand(x+dx,z+dz)&&road22Junction(x+dx,z+dz)));
 }
 function road22Signals(force=false){
  if(!force&&road22CacheAt>=0&&road32SignalRevision===trackRevision&&road22CacheSize===world.size)return road22SignalCache;
@@ -6250,7 +6273,7 @@ function road22Signal(x,z,axis){
  const emergencyAxis=road22EmergencyAxis(x,z);
  if(emergencyAxis)return {aspect:emergencyAxis===axis?'verde':'rojo',emergency:true};
  // 8 s de verde, 1,3 s amarillo, 0,7 s rojo integral, por sentido.
- const offset=((Math.abs(x*11+z*7)%3)*310),p=((sim+offset)%ROAD22_CYCLE+ROAD22_CYCLE)%ROAD22_CYCLE;
+ const offset=road48Grand(x,z)?0:((Math.abs(x*11+z*7)%3)*310),p=((sim+offset)%ROAD22_CYCLE+ROAD22_CYCLE)%ROAD22_CYCLE;
  const greenAxis=p<10000?'h':'v',within=p%10000;
  return {aspect:axis!==greenAxis?'rojo':within<8000?'verde':within<9300?'amarillo':'rojo',emergency:false};
 }
@@ -6262,7 +6285,7 @@ function road22ApproachBlocked(toX,toZ,fromX,fromZ){
 function road22Paint3D(arr,x,y,z){
  if(!isDiorama()||qualityTier===0||distance>57||!road22Junction(x,z))return;
  // Sendas peatonales visibles en cada acceso semaforizado.
- const links=roadLinksAt(x,z,'street');
+ const links=road48SignalApproaches(x,z);
  for(const [dx,dz] of links){
   for(let n=0;n<4;n++){
    const off=(n-1.5)*.11;
@@ -6276,7 +6299,7 @@ function road22DrawSignals3D(arr){
  for(const j of road22Signals()){
   if(Math.abs(j.x-tx)>27||Math.abs(j.z-tz)>27||drawn++>=38)continue;
   const h=qualityTier===0?.90:1.18;
-  const links=roadLinksAt(j.x,j.z,'street');
+  const links=road48SignalApproaches(j.x,j.z);
   for(const [dx,dz] of links){
    const place=road22SignalPlacement(j.x,j.z,dx,dz),y=streetY34(place.x,place.z),sig=road22Signal(j.x,j.z,place.axis);
    cube(arr,place.x-.025,y+.10,place.z-.025,.05,h,.05,'#58646a');
@@ -6301,7 +6324,7 @@ function road22DrawSignals2D(c,at,sc){
   if(Math.abs(j.x-tx)>26||Math.abs(j.z-tz)>26||count++>42)continue;
   const center=at(j.x+.5,j.z+.5);
   // sendas peatonales en el plano 2D
-  const links=roadLinksAt(j.x,j.z,'street');
+  const links=road48SignalApproaches(j.x,j.z);
   c.save();
   c.fillStyle='rgba(241,241,235,.95)';
   for(const [dx,dz] of links){
