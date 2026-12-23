@@ -15,7 +15,7 @@ module.exports=async function({scene,fixture}){
    const t=b.exportSource().value.vehicles[0];
    const route=Array.from({length:45},(_,i)=>[497+i,501]);
    function sample(progress,status,dir=1){
-    q.setTrains([{...t,route,cars:2,progress,status,manualDirection:dir,cruiseMode:false}]);
+    q.setTrains([{...t,route,cars:2,progress,status,cruiseDirection:dir,cruiseMode:true}]);
     return q.gate56(517,501,1500);
    }
    const states=[sample(8,'running'),sample(16,'running'),sample(22,'paused'),sample(26,'running'),sample(26,'running',-1)];
@@ -32,6 +32,25 @@ module.exports=async function({scene,fixture}){
   assert(!out.parallel[0]);assert.equal(out.before.sim,out.after.sim);assert.equal(out.after.rate,4);
   assert.equal(out.after.renderFailures,0);assert(!out.after.fatalRenderFailure);
   return out;
+ });
+ await scene('rc56/portable-roundtrip',async p=>{
+  const result=await p.evaluate(()=>{
+   const q=window.__liamQA,b=window.__liam31Bridge,u=window.__liam31UI;
+   const old=b.exportSource().value;delete old.clock56;
+   const lot=old.world.find(([,v])=>v==='house')[0];
+   old.names.push([lot,'Casa de prueba RC56']);
+   old.construction31=[[lot,{type:'house',target:2,total:1080000,remaining:947200}]];
+   b.importPayload(old);
+   const select=s=>({names:[...new Map(s.names)],money:s.money,works:s.construction31,
+    trains:s.vehicles.map(t=>[t.id,t.type,t.cars,t.status,t.progress,t.route]),
+    buses:s.busLines.map(l=>[l.id,l.path,l.vehicles.map(v=>v.progress)])});
+   const file=JSON.parse(u.exportJson());
+   u.importGame(file);
+   return {before:select(old),after:select(b.exportSource().value),version:file.gameVersion,build:q.buildVersion};
+  });
+  assert.equal(result.version,result.build);
+  assert.deepEqual(result.after,result.before);
+  return {trains:result.after.trains.length,lines:result.after.buses.length,works:result.after.works.length};
  });
  await scene('rc56/reconnect-and-release',async p=>{
   await fixture(p,'emergency');
