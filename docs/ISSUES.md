@@ -1,5 +1,11 @@
 # Pendientes y límites
 
+## RC56 · Límites de medición
+
+- Las pruebas automatizadas de pantalla y las simulaciones de reloj no acreditan rendimiento en Android físico. Queda medir la mediana de 30 FPS y el porcentaje de intervalos de hasta 50 ms durante sesiones sostenidas.
+- Ante una suspensión o una demora extrema se limita la recuperación para evitar que el juego quede ocupado procesando el pasado. Se aceptan hasta 500 ms por pulso con una deuda máxima de 4 s de simulación.
+- El remolque requiere una conexión ferroviaria válida y espacio en el depósito. El aviso localiza el primer corte de la ruta original si existe, o lleva al tren cuando no hay un enlace directo.
+
 ## RC55 · Playas
 
 El vóley es decorativo. La vista de respaldo 2D muestra símbolos simplificados. La revisión local de la geometría no verifica controles táctiles ni rendimiento en dispositivos físicos.

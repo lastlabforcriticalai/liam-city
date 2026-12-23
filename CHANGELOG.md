@@ -1,5 +1,13 @@
 # Historial
 
+## RC56 · Estabilidad de la simulación
+
+- El reloj, los trenes y los autos avanzan en pasos de simulación independientes del dibujo. La pausa y el regreso desde otra pestaña no acumulan tiempo de juego.
+- El guardado conserva la hora y la velocidad. Las partidas anteriores sin reloj comienzan a las 08:00 del día 1 a 1×. La exportación indica la versión real.
+- Las barreras toman en cuenta la marcha atrás y los vagones detenidos. Los autos y colectivos automáticos esperan más lejos del riel.
+- Si falta vía al depósito, la grúa vuelve, deja libre el acceso a otros pedidos y el remolque se reintenta cuando se restablece la conexión.
+- Al borrar vía inmediatamente después de importar una ciudad, se distingue el corte en juego de los problemas de una partida anterior.
+
 ## RC55 · Playas
 
 Turismo y ocio suma Parador La Ola, Playa de vóley y Cala con pérgolas. Los cinco módulos de 4 × 4 se combinan desde el nivel 1. Se renovaron las sombrillas, la vegetación y la orilla.

@@ -1,5 +1,15 @@
 # Verificación de Liam City
 
+## RC56 · Verificación de estabilidad
+
+[Resultados por navegador y plataforma](https://github.com/lastlabforcriticalai/liam-city/actions/runs/51344745507).
+
+- El control del reloj ejecuta la función de producción con 60, 90 y 120 pulsos por segundo a 1×, 2×, 4× y 8×. La simulación local en Node de una mini ciudad, con interfaz simulada y sin GPU, completó 360.000 ms de juego en las cuatro velocidades con pulsos de 60 Hz, sin accidentes en esas corridas.
+- En Node se repitieron 20 veces los casos de corte delantero y trasero, restitución, remolque, puente, paso a nivel, vía paralela y segunda emergencia con desconexión y posterior reparación. Un auto de prueba esperó a 0,75 casillas del eje de la vía durante el paso y la detención de una formación. Reanudó la marcha al liberarse la barrera.
+- Para cada versión RC54 y RC55 se generó una mini ciudad de prueba con nueve trenes, una línea de colectivos, una obra y un nombre personalizado. Veinte ciclos por versión de guardado, recarga, exportación e importación conservaron el mapa, nombres, dinero, obras, líneas y campos previos de los trenes. El cargador inicializa campos opcionales de señalización.
+- En navegador, tests/stability56.cjs verifica apertura, cierre, reversa, restauración del reloj, obra en curso, importación sin reloj y retorno al servicio tras reconectar la vía. La prueba de puente en tests/changes25.cjs usa una vía transversal con calle a ambos lados. La aserción de barrera permanece activa.
+- Las matrices de Chromium, Firefox y WebKit pasaron 22 casos cada una. Firefox pasó los 46 controles y Chromium los 47. Edge en Windows pasó los cuatro casos de escritorio. Las pruebas capturan excepciones de página y mensajes de error del motor.
+
 ## RC55 · Playas
 
 Pasaron npm run check y la prueba aislada de las funciones de geometría, orientación en cuatro direcciones, reserva y liberación de parcelas contiguas. Se revisó una proyección de los triángulos de los cinco módulos. El entorno local carecía del binario de Chromium.
