@@ -70,7 +70,9 @@ module.exports=async function verify25({scene,fixture,browserName,output}){
    for(let i=493;i<=507;i++)q.build('avenue',505,i);
    for(let i=492;i<=508;i++)q.build('bridge',516,i);
    for(let x=513;x<=519;x++)q.build('road',x,500);
-   q.build('rail',519,501);q.build('road',519,501);
+   // RC52 requires a transverse street on both sides of a real rail segment.
+   for(let x=518;x<=520;x++)q.build('rail',x,501);
+   for(let z=501;z<=503;z++)q.build('road',519,z);
    q.setLightPreset('day');q.step23SetCamera({tx:500.5,tz:500.5,yaw:-.32,pitch:.34,distance:18});q.forceDraw();
    const profile=Array.from({length:29},(_,i)=>q.bridge25(486+i,500));
    const r={profile,verticalRamp:Array.from({length:19},(_,i)=>q.bridge25(516,491+i)),normal:q.bridge25(519,501),vertical:q.bridge25(516,500),picks:q.scene23().picks.length};
@@ -156,4 +158,3 @@ module.exports=async function verify25({scene,fixture,browserName,output}){
   return {renderer,...result};
  },{viewport:fallback?{width:768,height:1024}:{width:1024,height:768},hasTouch:true});
 };
-

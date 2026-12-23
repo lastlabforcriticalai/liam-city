@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.55" />
+</style><meta name="liam-city-build" content="1.0.0-rc.56" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.55';
+const GAME_BUILD='1.0.0-rc.56';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -3416,7 +3416,7 @@ function updateFiscal(dt){
 let tx=505,tz=505,distance=31,yaw=.78,pitch=.72,panMode=true,orbitMode=false,paused=false,rate=1,drag=null,pressed=new Set(),space=false,selected=null,undo=[];
 const GAME_DAY_MS=360000,GAME_DAY_MINUTES=24*60,GAME_START_MINUTE=8*60,GAME_MINUTE_MS=GAME_DAY_MS/GAME_DAY_MINUTES,GAME_SPEED_STEPS=[1,2,4,8];
 let crashFlash=0, crashFlashAt=null, lastCrashUpdate=0; let nextTrainId=1, selectedFleetId=null, actorSites=[], carSites=[], carPhase=new Map(), lastCarTime=0, lastActorsBuild=0, animatePeople=true, demolitionFX=[], crossingsDirty=false, hoveredTrain=null, gateState=new Map();
-let last=0,sim=0,meshdirt=true,builtCenter={x:NaN,z:NaN},meshVerts=[],worldCount=0,cameraVP=null,cameraInv=null,camPos=null;
+let pending56=0,last=0,sim=0,meshdirt=true,builtCenter={x:NaN,z:NaN},meshVerts=[],worldCount=0,cameraVP=null,cameraInv=null,camPos=null;
 const explicitTile=(x,z)=>world.get(key(x,z))||null;
 function biomeTile(x,z){
  if(activeTerrainPreset!=='coast'||!valid(x,z))return null;
@@ -4221,11 +4221,22 @@ function refreshIncidents(){
  rescueSummary();
  el.replaceChildren();const active=incidents.filter(a=>a.stage!=='resolved');
  if(!active.length&&!incidents.length){el.textContent='Sin emergencias activas.';return;}
- const stage21={burning:'🚨 A la espera de autobombas',enroute:'🚒 Autobombas en camino',noAccess:'🚧 Falta acceso vial',assessing:'🛡️ Evaluación y seguridad del lugar',deploying:'👨‍🚒 Despliegue por parejas',extinguish:'💦 Extinción, rescate y asistencia',regroup:'👨‍🚒 Recuento y reunión de dotación',craneEnroute:'🏗️ Grúa en camino',crane:'🏗️ Retiro de vagones y despeje',craneReturning:'🏗️ Grúa regresando',returning:'🚒 Retorno al cuartel',resolved:'✅ Operativo terminado'};
+ const stage21={burning:'🚨 A la espera de autobombas',enroute:'🚒 Autobombas en camino',noAccess:'🚧 Falta acceso vial',assessing:'🛡️ Evaluación y seguridad del lugar',deploying:'👨‍🚒 Despliegue por parejas',extinguish:'💦 Extinción, rescate y asistencia',regroup:'👨‍🚒 Recuento y reunión de dotación',craneEnroute:'🏗️ Grúa en camino',crane:'🏗️ Retiro de vagones y despeje',railWait56:'🚧 Falta conectar la vía al taller',craneReturning:'🏗️ Grúa regresando',returning:'🚒 Retorno al cuartel',resolved:'✅ Operativo terminado'};
  for(const a of [...active,...incidents.filter(v=>v.stage==='resolved').slice(-3)]){
   const line=document.createElement('div');line.style.cssText='padding:7px 0;border-bottom:1px solid #3b565d';
   const name=document.createElement('div');name.textContent=`${a.kind==='train'?'🚆':a.kind==='car'?'🚗':'🏢'} #${a.id} · ${a.label} · ${stage21[a.stage]||a.stage}${a.fireActive===true?' · 🔥 Incendio':''}`;line.appendChild(name);
   const detail=document.createElement('small');detail.textContent=`${a.severity||'leve'}${a.kindImpact?' · '+a.kindImpact:''}${a.impactKmh!=null?' · '+a.impactKmh+' km/h estimados':''}${a.origin?' · '+fireTruckCount(a)+' autobomba(s) del cuartel de origen':''}${a.assistedPeople?' · '+a.assistedPeople+' personas asistidas':''}`;line.appendChild(detail);
+  if(a.waitingForRail){
+   const t=trainList.find(v=>a.trainIds?.includes(v.id)&&v.status==='crashed');
+   if(t){
+    const from=headPoint(t),at=(p)=>p.map(v=>Math.floor(v)+1).join(', ');
+    const link=document.createElement('button');link.className='btn';
+    const gap=t.route?.find(([x,z])=>!hasTrack(x,z,railNetworkClass(t)));
+    link.textContent=gap?'Ver corte de vía en '+at(gap):'Ver tren #'+t.id+' en '+at([from.x,from.z])+' · conectar al taller '+at(parse(DEPOT_STATION));
+    link.onclick=()=>{freeTrainCamera();tx=gap?gap[0]+.5:from.x;tz=gap?gap[1]+.5:from.z;distance=16;meshdirt=true;};
+    line.appendChild(link);
+   }
+  }
   if(a.stage==='burning'){const b=document.createElement('button');b.className='btn active';b.disabled=!!a.dispatchRequested;
    b.textContent=!a.dispatchRequested?'🚒 Despachar bomberos':a.waitReason==='station'?'Conectá un cuartel a una calle':a.waitReason==='access'?'Se necesita una calle libre cerca del lugar':'Pedido anotado · esperamos que vuelva la dotación';
    b.onclick=()=>requestFireResponse(a.id);line.appendChild(b);}
@@ -4253,7 +4264,7 @@ function rescueSummary(){
  }
  if(active.length&&!parts.length&&!pending.length){
   if(active.some(a=>a.stage==='extinguish'))parts.push('Apagando el fuego');
-  else if(active.some(a=>a.stage==='crane'&&a.waitingForRail))parts.push('Falta vía al taller');
+  else if(active.some(a=>a.waitingForRail))parts.push('Falta vía al taller');
   else if(active.some(a=>a.stage.startsWith('crane')))parts.push('Grúa en servicio');
   else if(active.some(a=>a.stage==='returning'))parts.push('Regreso al cuartel');
   else if(active.some(a=>a.stage==='noAccess'))parts.push('Falta acceso vial');
@@ -4554,6 +4565,17 @@ function updateEmergencies(dt){
     x:a.x+(Math.random()-.5)*.55,z:a.z+(Math.random()-.5)*.55,dx:(Math.random()-.5)*.0003,dz:(Math.random()-.5)*.0003,
     y:.18+Math.random()*.42,dy:.00028+Math.random()*.00040,life:0,max:900+Math.random()*850,size:.09+Math.random()*.14,shade:Math.floor(Math.random()*4)});trimFX();
   }
+  if(a.stage==='railWait56'){
+   a.elapsed+=dt;
+   if(a.elapsed<2000&&a.railRevision56===trackRevision)continue;
+   a.elapsed=0;a.railRevision56=trackRevision;
+   repairAccidentTrains(a);
+   if(!needsRail56(a)){
+    a.waitingForRail=false;a.stage='resolved';rescue21Stats.operationsClosed++;dirty=true;
+    msg('🚆 Conexión reparada. Remolque al taller en marcha.');
+   }
+   continue;
+  }
   if(a.stage==='burning'||a.stage==='resolved')continue;
   if(a.stage==='noAccess'){
    a.routeRevision=(a.routeRevision||0)+dt;
@@ -4611,14 +4633,14 @@ function updateEmergencies(dt){
   }else if(a.stage==='craneEnroute'&&a.elapsed>=Math.max(1,a.craneTravelTime||9000)){
    a.stage='crane';a.elapsed=0;dirty=true;msg('🏗️ Grúa en el acceso vial: comienza el despeje ferroviario.');
   }else if(a.stage==='crane'&&a.elapsed>=Math.max(14000,a.severity==='grave'?44000:22000)){
-   repairAccidentTrains(a);if(trainList.some(t=>(a.trainIds||[]).includes(t.id)&&t.status==='crashed')){a.elapsed=Math.max(14000,a.severity==='grave'?44000:22000)-5000;
-    if(!a.waitingForRail){a.waitingForRail=true;dirty=true;}
-    continue;
-   }
+   repairAccidentTrains(a);
+   a.waitingForRail=needsRail56(a);
    if(a.waitingForRail&&!a.crewsReleased)continue;
    a.stage='craneReturning';a.elapsed=0;dirty=true;
-   msg('✅ Los vagones se retiran hacia el depósito para inspección. La grúa regresa a su base.');
+   msg(a.waitingForRail?'🚧 Falta vía al taller. La grúa despeja el acceso.':'✅ Vagones retirados. La grúa vuelve a su base.');
   }else if(a.stage==='craneReturning'&&a.elapsed>=Math.max(1,a.craneTravelTime||9000)){
+   // Release the road only after the crane has actually returned.
+   if(a.waitingForRail&&a.crewsReleased){a.stage='railWait56';a.elapsed=0;dirty=true;continue;}
    a.stage=a.crewsReleased?'resolved':'returning';a.elapsed=0;dirty=true;
    if(a.crewsReleased){rescue21Stats.operationsClosed++;pruneIncidentHistory21();}
    msg(a.crewsReleased?'🏗️ La grúa volvió. Operativo terminado.':'🏗️ Grúa de vuelta. Los bomberos regresan a su cuartel.');
@@ -4641,6 +4663,7 @@ function updateEmergencies(dt){
   refreshIncidents();progressionCache=null;stats();
  }
 }
+function needsRail56(a){return trainList.some(t=>a.trainIds?.includes(t.id)&&t.status==='crashed');}
 function repairAccidentTrains(a){
  let moved=0;
  for(const t of trainList)if((a.trainIds||[]).includes(t.id)&&t.status==='crashed'){
@@ -5710,6 +5733,8 @@ if(t==='name'){selected={x,z};if(!silent)openName29(x,z,false);return false}if(t
 if(t==='central'&&old!=='central'){const size=3;let blocked=[];for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){let xx=x+dx,zz=z+dz,v=read(xx,zz);if(!valid(xx,zz)||v&&!['rail','yard'].includes(v))blocked.push([xx,zz,v]);}if(blocked.length){if(!silent)msg(`🏛️ La estación central requiere un espacio libre de ${size} × ${size} casillas (9 en total), con vías permitidas pero sin edificios ni calles. Hay ${blocked.length} casilla(s) ocupadas.`);return false;}}
 if(t==='upgradeRoad'){if(old!=='road')return !silent?(msg('🚙 La mejora se aplica sobre una calle común, no sobre autopistas ni vías.'),false):false; const lv=roadUpgrades.get(kk)||0;if(lv>=2)return !silent?(msg('🚙 Esta calle ya tiene el máximo de dos mejoras.'),false):false;const cost=45*(lv+1);if(money<cost)return !silent?(msg('Fondos insuficientes para mejorar la calle.'),false):false;remember();money-=cost;roadUpgrades.set(kk,lv+1);setBuilt(x,z);if(!silent){stats();msg(`✅ Calle mejorada al nivel ${lv+2}. Mayor capacidad de tránsito, con veredas conservadas.`)}return true}
 if(t==='erase'){
+  // A player edit after import is a live cut, even before the first train tick.
+  normalizeLoaded56();
   if(overlayAt(x,z)){remember();const overlayType=overlayAt(x,z);overpasses.delete(kk);forgetSurface37(x,z);if(!isCrossingTrack(read(x,z)))groundCrossings.delete(kk);spawnDust(x,z,demolitionScaleFor(overlayType));burnOnDemolition(overlayType,x,z);setBuilt(x,z);if(!silent){stats();msg('🧹 Capa superior demolida; permanece la infraestructura inferior.')}return true;}
   // A central terminal visually spans several tiles, so every tile beneath its building is a valid demolition target.
   let targetX=x,targetZ=z,targetType=old;
@@ -6289,7 +6314,7 @@ function road22CarAdvance(c,delta,trafficFactor){
  if(st.pos<=0){if(ride27?.vehicle===c&&st.dir<0){ride27.power=0;return carPose27(c);}st.dir=1;st.pos=.001;}
  const dir=st.dir,origin=dir>0?Math.floor(st.pos):Math.ceil(st.pos),targetIdx=origin+dir;
  const src=route[Math.max(0,Math.min(limit,origin))],dst=route[Math.max(0,Math.min(limit,targetIdx))];
- const gate=levelCrossingAt(dst[0],dst[1])&&gateCloseAmount(dst[0],dst[1])>.17;
+ const gate=roadGateStop56(dst[0],dst[1]);
  const red=road22ApproachBlocked(dst[0],dst[1],src[0],src[1]);
  const player=ride27?.kind==='car'&&ride27.vehicle===c;
  const blocked=(!player&&(gate||red))||!isBusRoad(dst[0],dst[1]);
@@ -9505,19 +9530,22 @@ function levelCrossingAt(x,z){
  return crossingRoadAxes41(x,z,crossingRailAxes41(x,z,track)).length>0;
 }
 function crossingCloseRequested(x,z){
- // Each train's nose approaches first; reopen only after the rear car clears.
  for(const tr of trainList){
-  if(!['running','dwell'].includes(tr.status)||!Array.isArray(tr.route))continue;
-  const tail=(tr.cars+1)*CAR_SPACING;
-  for(let i=0;i<tr.route.length;i++){
-   if(tr.route[i][0]!==x||tr.route[i][1]!==z)continue;
-   const ahead=i-tr.progress;
-   if(ahead<=5.5 && ahead>=-(tail+1.1))return true;
-  }
+  if(!onRail27(tr))continue;
+  const moving=tr.status==='running'||tr.status==='rescueReturn';
+  const reverse=tr.status==='running'&&(tr.cruiseMode?tr.cruiseDirection:tr.manualDirection)===-1;
+  const front=tr.progress,back=front-tr.cars*CAR_SPACING;
+  const lo=Math.max(0,Math.ceil(back-(moving&&reverse?5.5:1.25)));
+  const hi=Math.min(tr.route.length-1,Math.floor(front+(moving&&!reverse?5.5:1.25)));
+  for(let i=lo;i<=hi;i++)if(tr.route[i][0]===x&&tr.route[i][1]===z)return true;
  }
  return false;
 }
+function roadGateStop56(x,z){
+ return levelCrossingAt(x,z)&&(gateCloseAmount(x,z)>.03||crossingCloseRequested(x,z));
+}
 function updateCrossingGates(dt){
+ for(const k of gateState.keys())if(!levelCrossingAt(...parse(k)))gateState.delete(k);
  // 0 = fully vertical/open; 1 = horizontal/closed.
  for(const kk of new Set([...overpasses.keys(),...groundCrossings])){
   const [x,z]=parse(kk);
@@ -9830,7 +9858,8 @@ let perfDrawAverage=0,perfSimAverage=0,perfFPS=0,perfFrames=0,perfPeriod=perform
 let perfDrawMax=0,perfFrameWarnings=0,perfStaticBuilds=0,perfStaticLastMs=0,perfStaticBytes=0;
 let perfHiddenResumes=0,perfRealFrames=0;
 const qualityRadius=()=>qualityTier===0?(rc21Mobile?25:36):qualityTier===1?47:56;
-function renderMinInterval(){return isSmallDevice()?(qualityTier===0?55:qualityTier===1?40:33):(qualityTier===0?48:qualityTier===1?36:32);}
+// Limit GPU work independently of simulation time. Allow minor rAF timestamp jitter.
+function renderMinInterval(){return 32;}
 function setRenderQuality(choice){
  if(!['auto','low','balanced','high'].includes(choice))return false;
  qualityChoice=choice;const next=choice==='low'?0:choice==='balanced'?1:choice==='high'?2:(isSmallDevice()?0:2);
@@ -11409,7 +11438,7 @@ function updateBuses(dt){for(const original of busLines){if(!original.path||orig
  let hold=false,reason='';
  if(target && targetIndex>=0&&targetIndex<line.path.length){
   if(!isBusRoad(target[0],target[1])){hold=true;reason='corte';}
-  else if(!player&&levelCrossingAt(target[0],target[1])&&gateCloseAmount(target[0],target[1])>.20){hold=true;reason='barrera';}
+  else if(!player&&roadGateStop56(target[0],target[1])){hold=true;reason='barrera';}
   else if(!player&&before&&road22ApproachBlocked(target[0],target[1],before[0],before[1])){hold=true;reason='semaforo';}
  }
  const stopping=dir>0?origin+.66:origin-.66;
@@ -12765,7 +12794,7 @@ function sendTrainToDepotAfterRescue(t,delayMs=0){
  const home=parse(DEPOT_STATION);
  const route=(start&&initialDoubleTrackReturn(start,home,railTypes[t.type])) || (start&&routeFind(start,home,railTypes[t.type]));
  if(!route||route.length<2){
-   t.revisionPending=true;t.burning=false;msg(`🚧 Tren #${t.id}: sin conexión ferroviaria al depósito. Permanece en el lugar hasta que exista una vía de regreso.`);return false;
+   t.burning=false;if(!t.revisionPending)msg(`🚧 Tren #${t.id}: sin conexión ferroviaria al depósito. Permanece en el lugar hasta que exista una vía de regreso.`);t.revisionPending=true;return false;
  }
  delete t.contactPose27;t.status='rescueReturn';
  t.repairRun=true;
@@ -12835,6 +12864,11 @@ function derailOnMisalignedSwitch(t,crossing,speed,gap=null){
 }
 
 let rc39InitializedWorld=null;
+function normalizeLoaded56(){
+ if(rc39InitializedWorld===world)return;
+ rc39InitializedWorld=world;
+ rc39NormalizeFleet();rc39NormalizeEmergencies();
+}
 function rc39NormalizeFleet(){
  const occupied=trainList.filter(t=>onRail27(t)&&t.status==='crashed');
  let moved=0;
@@ -12915,7 +12949,7 @@ function tram42Refresh(){
 }
 function updateTrain(dt){
  tram42Refresh();
- if(rc39InitializedWorld!==world){rc39InitializedWorld=world;rc39NormalizeFleet();rc39NormalizeEmergencies();}
+ normalizeLoaded56();
  if(pendingLocal28){pendingLocal28=false;connectLocal28();}
  const physicalBefore=new Map();
  for(const t of trainList)if(onRail27(t)){
@@ -14083,7 +14117,7 @@ function controls(dt){
   if(pressed.has(' ')&&!drag)ride27.power=0;
  }
  if(manualDrive?.kind==='train'&&(pressed.has('q')||pressed.has('e')||pressed.has('r')||pressed.has('f')||pressed.has('arrowleft')||pressed.has('arrowright')||pressed.has('a')||pressed.has('d')))freeTrainCamera();if(manualDrive){const v=selectedVehicle();if(v){if(pressed.has('w'))updateManualThrottle(.00000035*dt);if(pressed.has('s'))updateManualThrottle(-.00000035*dt);if(pressed.has(' ')&&!drag)v.manualSpeed=0;}}if(pressed.has('q'))yaw+=dt*.0014;if(pressed.has('e'))yaw-=dt*.0014;if(pressed.has('r'))pitch=clamp(pitch+dt*.0011,.08,1.54);if(pressed.has('f'))pitch=clamp(pitch-dt*.0011,.08,1.54);let h=Number(pressed.has('d')||pressed.has('arrowright'))-Number(pressed.has('a')||pressed.has('arrowleft'));let v=Number(pressed.has('s')||pressed.has('arrowdown'))-Number(pressed.has('w')||pressed.has('arrowup'));if(manualDrive||ride27){v=Number(pressed.has('arrowdown'))-Number(pressed.has('arrowup'));}if(h||v){freeTrainCamera();for(const tr of trainList)tr.follow=false;let s=dt*.018*Math.max(.5,distance/35)/Math.hypot(h,v);const angle=fallback2D?0:yaw;tx=clamp(tx+(h*Math.cos(angle)+v*Math.sin(angle))*s,0,SIZE-1);tz=clamp(tz+(-h*Math.sin(angle)+v*Math.cos(angle))*s,0,SIZE-1)}}
-function gameSavePayload(){return {flights28:flightsSave28(),progression29:{...step29State},liam26RailFree,liam26AccidentsEnabled,liam26NeighborhoodMetrics,labelsVisible,trainFrequency:Number($('trainFrequency').value),boats,nextBoatId,activeTerrainPreset,sand35:[...sand35],buildingFronts:[...buildingFronts],metroTiles:[...metroTiles],metroEdges30:[...metroEdges30],surfaceDiagonal37:[...surfaceDiagonal37],metroEntrances:[...metroEntrances],metroNames29:[...metroNames29],metroLabels29,metroAuto29,metroBlocked29:[...metroBlocked29],metroLines,metroVisible,nextMetroId,labelsVisible,world:[...world],plots:[...plots],leveled27:[...leveled27],elev:[...elev],overpasses:[...overpasses],roadUpgrades:[...roadUpgrades],upgradeLevels:[...upgradeLevels],construction31:[...construction31].map(([k,j])=>[k,{type:j.type,target:j.target,total:j.total,remaining:j.remaining}]),names:[...names],stationTrackTiles:[...stationTrackTiles],groundCrossings:[...groundCrossings],money,lastBuild,tx,tz,distance,yaw,pitch,vehicles:trainList,nextTrainId,selectedFleetId,busLines,nextBusId,selectedBusId,showTransitLines,rideCount,government,fiscalElapsed,incidents,nextIncidentId,accidentClock,damagedSites,rescue21Stats,railSafetyEvents,railStopSignals,railHoldSeconds,railSwitches:[...railSwitches],operations,cityLife,neighborhoodOccupancy:[...neighborhoodOccupancy],passengerQueues:[...passengerQueues],marine25Waiting:[...marine25Waiting]};}
+function gameSavePayload(){return {clock56:{ms:sim,rate},flights28:flightsSave28(),progression29:{...step29State},liam26RailFree,liam26AccidentsEnabled,liam26NeighborhoodMetrics,labelsVisible,trainFrequency:Number($('trainFrequency').value),boats,nextBoatId,activeTerrainPreset,sand35:[...sand35],buildingFronts:[...buildingFronts],metroTiles:[...metroTiles],metroEdges30:[...metroEdges30],surfaceDiagonal37:[...surfaceDiagonal37],metroEntrances:[...metroEntrances],metroNames29:[...metroNames29],metroLabels29,metroAuto29,metroBlocked29:[...metroBlocked29],metroLines,metroVisible,nextMetroId,labelsVisible,world:[...world],plots:[...plots],leveled27:[...leveled27],elev:[...elev],overpasses:[...overpasses],roadUpgrades:[...roadUpgrades],upgradeLevels:[...upgradeLevels],construction31:[...construction31].map(([k,j])=>[k,{type:j.type,target:j.target,total:j.total,remaining:j.remaining}]),names:[...names],stationTrackTiles:[...stationTrackTiles],groundCrossings:[...groundCrossings],money,lastBuild,tx,tz,distance,yaw,pitch,vehicles:trainList,nextTrainId,selectedFleetId,busLines,nextBusId,selectedBusId,showTransitLines,rideCount,government,fiscalElapsed,incidents,nextIncidentId,accidentClock,damagedSites,rescue21Stats,railSafetyEvents,railStopSignals,railHoldSeconds,railSwitches:[...railSwitches],operations,cityLife,neighborhoodOccupancy:[...neighborhoodOccupancy],passengerQueues:[...passengerQueues],marine25Waiting:[...marine25Waiting]};}
 const LIAM31_SLOT_COUNT=5;
 const LIAM31_SLOT_PREFIX=STORAGE+'_ciudad_espacio31_';
 const LIAM31_ACTIVE_KEY=STORAGE+'_espacio_activo31';
@@ -14135,7 +14169,7 @@ function verifySavePayload(s){
  if(s.rescue21Stats!==undefined&&(!s.rescue21Stats||typeof s.rescue21Stats!=='object'||Array.isArray(s.rescue21Stats)))throw Error('Indicadores de rescate inválidos');
  return s;
 }
-function load(slot=STORAGE){closeTrainActions();try{const loadKey=typeof slot==='string'?slot:STORAGE;let r=typeof slot==='object'&&slot!==null?JSON.stringify(slot):localStorage.getItem(loadKey);if(!r)return msg('Todavía no hay una partida guardada.');let s=verifySavePayload(JSON.parse(r));service27Invalidate();liam26RailFree=!!s.liam26RailFree;step29State={...DEFAULT_STEP29(),...(s.progression29||{})};liam26AccidentsEnabled=!!s.liam26AccidentsEnabled;liam26NeighborhoodMetrics=s.liam26NeighborhoodMetrics||{walk:0,transit:0,road:0,homes:0,localService:0};labelsVisible=s.labelsVisible===undefined?!liam26RailFree:!!s.labelsVisible;if(typeof updateLabelsButton==='function')updateLabelsButton();liam26SyncModeUI();$('trainFrequency').value=String(s.trainFrequency||12);trainDispatchClock=trainIntervalMs();activeTerrainPreset=s.activeTerrainPreset||'flat';boats=s.boats||[];nextBoatId=s.nextBoatId||Math.max(1,...boats.map(b=>b.id+1));world=new Map(s.world||[]);railSwitches=new Map(s.railSwitches||[]);railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();metroTiles=new Map(s.metroTiles||[]);metroEntrances=new Set(s.metroEntrances||[]);metroLines=s.metroLines||[];surfaceDiagonal37=new Set(s.surfaceDiagonal37||[]);metroEdges30=Array.isArray(s.metroEdges30)?new Set(s.metroEdges30.filter(e=>e.split('|').every(k=>metroTiles.has(k)))):metroLegacyEdges30(metroTiles,metroLines);metroPick30=null;metroVisible=!!s.metroVisible;nextMetroId=s.nextMetroId||1;labelsVisible=s.labelsVisible!==false;updateLabelsButton();setMetroView(metroVisible);plots=new Map(s.plots||[]);gateState=new Map();carPhase=new Map();resetTrips33();lastCarTime=0;elev=new Map(s.elev||[]);leveled27=new Set(s.leveled27||[]);overpasses=new Map(s.overpasses||[]);roadUpgrades=new Map(s.roadUpgrades||[]);upgradeLevels=new Map(s.upgradeLevels||[]);construction31=construction31Restore(s.construction31);names=new Map(s.names||[]);metroNames29=new Map(s.metroNames29||[...metroTiles].filter(([k,t])=>t==='station'&&names.has(k)).map(([k])=>[k,names.get(k)]));metroLabels29=s.metroLabels29!==false;metroAuto29=s.metroAuto29!==false;metroBlocked29=new Set(Array.isArray(s.metroBlocked29)?s.metroBlocked29:[]);metroAutoRevision29=trackRevision;metroCancelEdit29();$('metroAuto29').checked=metroAuto29;updateLabelsButton();for(const [k,t] of world)if(SURFACE_NAMES29[t])surfaceName29(k,t);stationTrackTiles=new Set(s.stationTrackTiles||[key(497,501),key(541,501)]);groundCrossings=new Set(s.groundCrossings||[]);repairParallelCrossings52();sand35=new Set(Array.isArray(s.sand35)?s.sand35:[]);buildingFronts=new Map((s.buildingFronts||[]).filter(([k,v])=>world.has(k)&&[1,2,3].includes(v)));money=s.money;lastBuild=s.lastBuild||{x:500,z:500};tx=s.tx;tz=s.tz;distance=s.distance;yaw=s.yaw;pitch=s.pitch;syncFlights28(s.flights28);ride27=null;rideRefresh27=-Infinity;trainList=(s.vehicles||[]).map(t=>({...t,railCurrentSpeed:Number.isFinite(t.railCurrentSpeed)?t.railCurrentSpeed:0,railSignal:t.railSignal||'verde',origin:(t.origin||'').replace('|',','),destination:(t.destination||'').replace('|',','),at:(t.at||'').replace('|',','),status:t.status||'parked',model:t.model||t.type}));nextTrainId=s.nextTrainId||Math.max(1,...trainList.map(t=>t.id+1));incidents=s.incidents||[];damagedSites=s.damagedSites||[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0,...(s.rescue21Stats||{})};railSafetyEvents=s.railSafetyEvents||0;railStopSignals=s.railStopSignals||0;railHoldSeconds=s.railHoldSeconds||0;nextIncidentId=incidents.reduce((n,a)=>Math.max(n,Number(a.id)+1||1),s.nextIncidentId||1);rescueRetryMs=0;accidentClock=s.accidentClock||0;for(const t of trainList){if(t.status==='crashed'&&!incidents.some(a=>a.trainIds?.includes(t.id))){const p=headPoint(t);incidentAt(p.x,p.z,'train',[t.id],`Tren #${t.id} siniestrado`);}}refreshIncidents();for(const tr of trainList){
+function load(slot=STORAGE){closeTrainActions();try{const loadKey=typeof slot==='string'?slot:STORAGE;let r=typeof slot==='object'&&slot!==null?JSON.stringify(slot):localStorage.getItem(loadKey);if(!r)return msg('Todavía no hay una partida guardada.');let s=verifySavePayload(JSON.parse(r));resetClock56(s.clock56);service27Invalidate();liam26RailFree=!!s.liam26RailFree;step29State={...DEFAULT_STEP29(),...(s.progression29||{})};liam26AccidentsEnabled=!!s.liam26AccidentsEnabled;liam26NeighborhoodMetrics=s.liam26NeighborhoodMetrics||{walk:0,transit:0,road:0,homes:0,localService:0};labelsVisible=s.labelsVisible===undefined?!liam26RailFree:!!s.labelsVisible;if(typeof updateLabelsButton==='function')updateLabelsButton();liam26SyncModeUI();$('trainFrequency').value=String(s.trainFrequency||12);trainDispatchClock=trainIntervalMs();activeTerrainPreset=s.activeTerrainPreset||'flat';boats=s.boats||[];nextBoatId=s.nextBoatId||Math.max(1,...boats.map(b=>b.id+1));world=new Map(s.world||[]);railSwitches=new Map(s.railSwitches||[]);railReservations=new Map();railPhysicalCells=new Map();railTurnoutLocks=new Map();metroTiles=new Map(s.metroTiles||[]);metroEntrances=new Set(s.metroEntrances||[]);metroLines=s.metroLines||[];surfaceDiagonal37=new Set(s.surfaceDiagonal37||[]);metroEdges30=Array.isArray(s.metroEdges30)?new Set(s.metroEdges30.filter(e=>e.split('|').every(k=>metroTiles.has(k)))):metroLegacyEdges30(metroTiles,metroLines);metroPick30=null;metroVisible=!!s.metroVisible;nextMetroId=s.nextMetroId||1;labelsVisible=s.labelsVisible!==false;updateLabelsButton();setMetroView(metroVisible);plots=new Map(s.plots||[]);gateState=new Map();carPhase=new Map();resetTrips33();lastCarTime=0;elev=new Map(s.elev||[]);leveled27=new Set(s.leveled27||[]);overpasses=new Map(s.overpasses||[]);roadUpgrades=new Map(s.roadUpgrades||[]);upgradeLevels=new Map(s.upgradeLevels||[]);construction31=construction31Restore(s.construction31);names=new Map(s.names||[]);metroNames29=new Map(s.metroNames29||[...metroTiles].filter(([k,t])=>t==='station'&&names.has(k)).map(([k])=>[k,names.get(k)]));metroLabels29=s.metroLabels29!==false;metroAuto29=s.metroAuto29!==false;metroBlocked29=new Set(Array.isArray(s.metroBlocked29)?s.metroBlocked29:[]);metroAutoRevision29=trackRevision;metroCancelEdit29();$('metroAuto29').checked=metroAuto29;updateLabelsButton();for(const [k,t] of world)if(SURFACE_NAMES29[t])surfaceName29(k,t);stationTrackTiles=new Set(s.stationTrackTiles||[key(497,501),key(541,501)]);groundCrossings=new Set(s.groundCrossings||[]);repairParallelCrossings52();sand35=new Set(Array.isArray(s.sand35)?s.sand35:[]);buildingFronts=new Map((s.buildingFronts||[]).filter(([k,v])=>world.has(k)&&[1,2,3].includes(v)));money=s.money;lastBuild=s.lastBuild||{x:500,z:500};tx=s.tx;tz=s.tz;distance=s.distance;yaw=s.yaw;pitch=s.pitch;syncFlights28(s.flights28);ride27=null;rideRefresh27=-Infinity;trainList=(s.vehicles||[]).map(t=>({...t,railCurrentSpeed:Number.isFinite(t.railCurrentSpeed)?t.railCurrentSpeed:0,railSignal:t.railSignal||'verde',origin:(t.origin||'').replace('|',','),destination:(t.destination||'').replace('|',','),at:(t.at||'').replace('|',','),status:t.status||'parked',model:t.model||t.type}));nextTrainId=s.nextTrainId||Math.max(1,...trainList.map(t=>t.id+1));incidents=s.incidents||[];damagedSites=s.damagedSites||[];rescue21Stats={operationsClosed:0,assisted:0,reconstructed:0,spentReconstruction:0,...(s.rescue21Stats||{})};railSafetyEvents=s.railSafetyEvents||0;railStopSignals=s.railStopSignals||0;railHoldSeconds=s.railHoldSeconds||0;nextIncidentId=incidents.reduce((n,a)=>Math.max(n,Number(a.id)+1||1),s.nextIncidentId||1);rescueRetryMs=0;accidentClock=s.accidentClock||0;for(const t of trainList){if(t.status==='crashed'&&!incidents.some(a=>a.trainIds?.includes(t.id))){const p=headPoint(t);incidentAt(p.x,p.z,'train',[t.id],`Tren #${t.id} siniestrado`);}}refreshIncidents();for(const tr of trainList){
   if(tr.status==='parked'&&tr.autoService!==false&&tr.at!==DEPOT_STATION){tr.status='terminalWait';tr.terminalWait=2500;}
   if(!Array.isArray(tr.intermediateStops)){
     initializeTrainStops(tr);
@@ -14401,6 +14435,7 @@ function liam26SelectRailTour(mode){
 }
 function liam26TourPanel(){const el=$('liam26RailTours');if(el)el.hidden=!(liam26RailFree&&world.get(LIAM26_NORTH)==='station');}
 function reset(mode="town",budget="normal",terrainPreset='flat'){
+ resetClock56();
  flights28.clear();
  clearTimeout(autoTransitTimer);pendingLocal28=false;
  ride27=null;rideRefresh27=-Infinity;
@@ -14659,7 +14694,13 @@ function updateSimulationTimeUI(){
  if($('timeClockSub'))$('timeClockSub').textContent=`1 hora del juego = ${realSecondsPerGameHour%1?realSecondsPerGameHour.toFixed(1):realSecondsPerGameHour.toFixed(0)} s reales · cada día dura ${dayMinutes} min reales a ${rate}×`;
  syncSimulationButtons();
 }
-function setSimulationPaused(next){paused=!!next;updateSimulationTimeUI();rescueSummary();}
+function resetClock56(saved){
+ sim=Number.isFinite(saved?.ms)&&saved.ms>=0&&saved.ms<1e12?saved.ms:0;
+ rate=GAME_SPEED_STEPS.includes(saved?.rate)?saved.rate:1;
+ pending56=0;last=performance.now();lastRenderTime=-1000;
+ updateSimulationTimeUI();
+}
+function setSimulationPaused(next){if(paused!==!!next)last=performance.now();paused=!!next;updateSimulationTimeUI();rescueSummary();}
 function toggleSimulationPause(){setSimulationPaused(!paused);}
 function setSimulationRate(next){const n=Number(next)||1;rate=GAME_SPEED_STEPS.includes(n)?n:1;updateSimulationTimeUI();}
 function cycleSimulationRate(step=1){const i=Math.max(0,GAME_SPEED_STEPS.indexOf(rate));const ni=(i+step+GAME_SPEED_STEPS.length)%GAME_SPEED_STEPS.length;setSimulationRate(GAME_SPEED_STEPS[ni]);}
@@ -14940,15 +14981,43 @@ let frame=0;let lastRenderTime=-1000,performanceWarningShown=false,renderFailure
 window.addEventListener('pagehide',()=>saveRecovery('salida de página'));
 let criticalSlowFrames=0,largestFrameTime=0;
 let quickHudLastRefresh=-1000;
+// Fixed 40 ms game steps. Retain the fraction and bounded catch-up work.
+function pump56(rest,elapsed,speed,tick){
+ let debt=Math.min(rest+Math.min(elapsed,500)*speed,4000);
+ for(let n=0;n<16&&debt>=40-1e-7;n++){tick(40);debt-=40;}
+ return Math.max(0,debt);
+}
+function simulateStep56(step){
+ sim+=step;
+ construction31Tick(step);
+ updateFiscal(step);
+ updateTrain(step);
+ updateBuses(step);
+ updateTouristBoats(step);
+ updateMetro(step);
+ updatePassengerQueues(step);
+ updateOperations(step);
+ updateCrossingGates(step);
+ tickRide27(step);
+
+}
 function loop(t){
  requestAnimationFrame(loop);
  if(document.hidden||glContextLost||fatalRenderFailure||!$('startScreen')?.hidden){last=t;return;}
  if(!paused&&$('startScreen')?.hidden&&t-recoverySavedAt>45000)saveRecovery('cada 45 segundos');
- // Frame cap limits geometric allocations and GPU uploads; simulation still advances at real time.
- if(t-lastRenderTime<renderMinInterval())return;
- lastRenderTime=t;
- try{if(t-quickHudLastRefresh>2500){quickHudLastRefresh=t;progressionCache=null;refreshQuickHUD(progressionSnapshot(true));}
- const frameStart=performance.now();let dt=Math.min(50,t-last||16);last=t;controls(dt);if(!paused){sim+=dt*rate;construction31Tick(dt*rate);updateFiscal(dt*rate);updateTrain(dt*rate);updateBuses(dt*rate);updateTouristBoats(dt*rate);updateMetro(dt*rate);updatePassengerQueues(dt*rate);updateOperations(dt*rate);updateCrossingGates(dt*rate);tickRide27(dt*rate);if(manualDrive?.kind==='bus'&&!manualDrive.cameraFree){const rec=busRecord(manualDrive.id);if(rec){const p=busPosition(rec.bus,rec.line);tx+=(p.x-tx)*.12;tz+=(p.z-tz)*.12;}}else if(manualDrive?.kind==='train'&&trainCameraFollow){const t=trainList.find(v=>v.id===manualDrive.id);if(t){const p=headPoint(t);tx+=(p.x-tx)*.12;tz+=(p.z-tz)*.12;}}for(const tr of trainList)if(tr.follow&&tr.status==='running'&&!manualDrive){const p=headPoint(tr);tx+=(p.x-tx)*.13;tz+=(p.z-tz)*.13}}if(frame++%30===0){refreshTrainHUD();refreshTrainServiceStatus();if(metroVisible)updateMetroGuide();updateSimulationTimeUI();}if(frame%45===0){renderGovernment();const mm=mobilityCount();if($('mobilityStatus'))$('mobilityStatus').textContent=`Población: ${mm.p} · Autos estimados visibles: ${mm.carTarget} · Peatones: ${mm.walkerTarget} · Cruces con señal: ${trafficSnapshot().signals||0} · Hora ${String(cityHour()).padStart(2,'0')}:${String(cityMinute()).padStart(2,'0')}`;}$('camera').textContent=`Centro ${Math.round(tx)},${Math.round(tz)} · Zoom ${Math.round(60/distance*10)/10}×`;const simSpent=performance.now()-frameStart;render();const elapsed=performance.now()-frameStart;
+ const frameStart=performance.now();
+ const elapsed56=Math.max(0,t-last);last=Math.max(last,t);
+ const due=t-lastRenderTime>=renderMinInterval();
+ try{
+  controls(Math.min(50,elapsed56));
+  if(!paused){
+   pending56=pump56(pending56,elapsed56,rate,simulateStep56);
+  }
+  if(!due)return;
+  lastRenderTime=t;
+  if(t-quickHudLastRefresh>2500){quickHudLastRefresh=t;progressionCache=null;refreshQuickHUD(progressionSnapshot(true));}
+  if(!paused){if(manualDrive?.kind==='bus'&&!manualDrive.cameraFree){const rec=busRecord(manualDrive.id);if(rec){const p=busPosition(rec.bus,rec.line);tx+=(p.x-tx)*.12;tz+=(p.z-tz)*.12;}}else if(manualDrive?.kind==='train'&&trainCameraFollow){const t=trainList.find(v=>v.id===manualDrive.id);if(t){const p=headPoint(t);tx+=(p.x-tx)*.12;tz+=(p.z-tz)*.12;}}for(const tr of trainList)if(tr.follow&&tr.status==='running'&&!manualDrive){const p=headPoint(tr);tx+=(p.x-tx)*.13;tz+=(p.z-tz)*.13}}
+ if(frame++%30===0){refreshTrainHUD();refreshTrainServiceStatus();if(metroVisible)updateMetroGuide();updateSimulationTimeUI();}if(frame%45===0){renderGovernment();const mm=mobilityCount();if($('mobilityStatus'))$('mobilityStatus').textContent=`Población: ${mm.p} · Autos estimados visibles: ${mm.carTarget} · Peatones: ${mm.walkerTarget} · Cruces con señal: ${trafficSnapshot().signals||0} · Hora ${String(cityHour()).padStart(2,'0')}:${String(cityMinute()).padStart(2,'0')}`;}$('camera').textContent=`Centro ${Math.round(tx)},${Math.round(tz)} · Zoom ${Math.round(60/distance*10)/10}×`;const simSpent=performance.now()-frameStart;render();const elapsed=performance.now()-frameStart;
  largestFrameTime=Math.max(largestFrameTime,elapsed);
  // En sesiones largas, una escena que tarda demasiado aumenta el riesgo de cierre de la pestaña.
  if(elapsed>125){criticalSlowFrames++;if(criticalSlowFrames>=2&&qualityChoice==='auto'&&qualityTier>0){qualityTier=0;meshdirt=true;resizeMobileCanvas();msg('⚙️ Bajé el detalle para evitar otro congelamiento.');}}
@@ -15099,6 +15168,8 @@ if(new URLSearchParams(location.search).has('liam_qa')||window.__LIAM_TEST_MODE_
   step29Scenario:(kind='empty')=>{reset(kind==='free'?'railplay':'town','normal','flat');return{mode:liam26RailFree,stats:progressionSnapshot(true).step29,level:level(),unlock:$('unlock').textContent};},
   step29Save:()=>{const s=gameSavePayload();return{progression29:s.progression29,valid:verifySavePayload(s).progression29,tool,canSave:!!s.world.length};},
   buildVersion:GAME_BUILD,
+  timing56:()=>({sim,rate,paused,pending56,renderFailures,fatalRenderFailure}),
+  gate56:(x,z,dt)=>{updateCrossingGates(dt);return [levelCrossingAt(x,z),gateCloseAmount(x,z),roadGateStop56(x,z)];},
   trainSelectionQA:(mode)=>{reset(mode,'creative','flat');paused=true;if(mode==='empty')return {mode,count:trainList.length};
    const route=routeFind([497,501],[541,501],railTypes.roca_csr);if(!route?.length)return {mode,error:'no route'};
    const a=trainList[0],b=trainList[1];trainList=[a,b];for(const [i,t] of trainList.entries()){t.status='running';t.route=route;t.progress=8+i*12;t.cars=2;t.autoService=false;}

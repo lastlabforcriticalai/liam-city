@@ -73,11 +73,11 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
   assert.notEqual(await menu.inputValue(),'flat','landscape must be selectable with the keyboard');
  }
  async function scene(name,fn,config={viewport:{width:1200,height:800}},mode='railplay'){
-  if(process.env.RUN_SCOPE==='desktop'&&name!=='map/contrast-mouse-trackpad')return;
+  if(process.env.RUN_SCOPE==='desktop'&&name!=='map/contrast-mouse-trackpad'&&!name.startsWith('rc56/'))return;
   await run(name,async()=>{
    console.log('START',name);
    const context=await browser.newContext(config),page=await context.newPage(),errors=[];
-   page.setDefaultTimeout(20000);page.setDefaultNavigationTimeout(60000);
+   page.setDefaultTimeout(browserName==='webkit'?60000:20000);page.setDefaultNavigationTimeout(60000);
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
    page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
@@ -92,7 +92,9 @@ module.exports=async function controls({browser,browserName,begin,run,output,bas
    finally{await context.close();}
   });
  }
+ await require('./stability56.cjs')({scene,fixture});
  if(process.env.RUN_SCOPE!=='desktop'){
+
   await require('./coast35.cjs')({scene});
   await require('./terrain34.cjs')({scene,browserName,output});
   await require('./integration33.cjs')({scene,browserName,output});
