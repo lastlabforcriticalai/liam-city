@@ -1,5 +1,9 @@
 # Verificación de Liam City
 
+## RC55 · Playas
+
+Pasaron npm run check y la prueba aislada de las funciones de geometría, orientación en cuatro direcciones, reserva y liberación de parcelas contiguas. Se revisó una proyección de los triángulos de los cinco módulos. El entorno local carecía del binario de Chromium.
+
 ## RC35 · Costa
 
 [Resultados de las siete pruebas](qa/rc35-summary.json). En Chromium para Linux pasaron los cuatro casos de costa y los tres de terreno de RC34. Se revisaron los errores de consola y de página, las imágenes de las playas y el muelle en 3D y el panel de salidas en la vista de respaldo.

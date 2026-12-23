@@ -694,7 +694,7 @@ body.visual-diorama .viewport{box-shadow:inset 0 0 0 1px rgba(89,153,121,.18)}
 #nameError33{color:#ffcf91;font-size:14px}
 .name-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .name-actions button{min-height:44px;touch-action:manipulation;user-select:none}
-</style><meta name="liam-city-build" content="1.0.0-rc.54" />
+</style><meta name="liam-city-build" content="1.0.0-rc.55" />
 <style>body.visual-diorama #scene{filter:saturate(1.025) contrast(1.02)}body.visual-diorama .viewport{background:linear-gradient(#b7d6cd,#d3e4d2)}
 /* Emergency call: compact and touch accessible, without covering the city stats */
 #rescueBar{position:absolute;z-index:38;top:calc(var(--rc13-height,120px) + 8px);left:8px;display:grid;justify-items:start;gap:4px;max-width:min(230px,47vw);pointer-events:none}
@@ -1797,7 +1797,7 @@ body.mobile-hud-open #liam30Tip,body:has(#trainActions:not([hidden]),#grade27:no
 // A) catálogo y configuración; B) mundo y construcción; C) transporte y emergencias;
 // D) gobierno y progresión; E) renderizado WebGL/2D; F) interfaz y persistencia.
 // Los cambios están delimitados; los pasos siguientes modularizarán sin romper el offline.
-const GAME_BUILD='1.0.0-rc.54';
+const GAME_BUILD='1.0.0-rc.55';
 
 const $=id=>document.getElementById(id),canvas=$('scene'),over=$('labels'),g=over.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
 const rc21Mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1903,6 +1903,9 @@ const tools=[
 {id:'vancouverlookout',name:'Vancouver Lookout · Vancouver',ic:'🇨🇦',price:2350,lv:4,group:'terrain'},
 {id:'palmBeach',name:'Playa de palmeras',ic:'🏝️',price:160,lv:1,group:'tourism'},
 {id:'lido',name:'Balneario con casetas',ic:'🏖️',price:240,lv:1,group:'tourism'},
+{id:'beachClub',name:'Parador La Ola',ic:'🍹',price:320,lv:1,group:'tourism'},
+{id:'beachSport',name:'Playa de vóley',ic:'🏐',price:190,lv:1,group:'tourism'},
+{id:'beachCove',name:'Cala con pérgolas',ic:'🐚',price:280,lv:1,group:'tourism'},
 {id:'marina',name:'Puerto deportivo',ic:'⚓',price:1750,lv:1,group:'tourism'},
 {id:'hostel',name:'Hostel / albergue',ic:'🛌',price:230,lv:1,group:'tourism'},
 {id:'hotelbudget',name:'Hotel económico',ic:'🏨',price:440,lv:2,group:'tourism'},
@@ -1962,7 +1965,7 @@ const FOOTPRINTS={
  empire:[5,4],chrysler:[4,4],burj:[7,7],makkah:[8,7],shanghai:[9,9],canton:[5,5],pingan:[7,6],petronas:[8,6],taipei:[6,6],oneworld:[6,6],shard:[4,4],ypf:[5,4],alvear:[4,4],costanera:[11,11],
  guangzhouctf:[7,6],tianjinctf:[7,6],citic:[7,6],swfc:[6,6],centralpark:[4,4],willis:[6,5],steinway:[3,3],vanderbilt:[5,5],park432:[4,4],bishop22:[5,5],canadasquare:[5,5],landmarkpinnacle:[4,4],newfoundland:[4,4],leadenhall:[5,5],lotte:[7,6],merdeka:[7,6],etihad:[9,7],
  garden:[2,2],parkmedium:[4,4],parklarge:[7,7],
- hostel:[2,2], hotelbudget:[3,3], hotelmid:[4,4], hotellux:[6,5], resort:[8,7], camping:[5,4], campinglarge:[7,5], restaurant:[2,2], restaurantfine:[3,3], foodmarket:[5,4], cafe:[2,2], theatre:[4,3], cinema:[4,4], museum:[5,4], concert:[5,5], amusement:[8,7], aquapark:[7,6], palmBeach:[4,4], lido:[4,4], marina:[6,4], stadiumfootball:[10,8], stadiumbasket:[7,6], stadiumtennis:[7,6], stadiumathletics:[11,8], stadiumbaseball:[9,9], sportscomplex:[6,5]
+ hostel:[2,2], hotelbudget:[3,3], hotelmid:[4,4], hotellux:[6,5], resort:[8,7], camping:[5,4], campinglarge:[7,5], restaurant:[2,2], restaurantfine:[3,3], foodmarket:[5,4], cafe:[2,2], theatre:[4,3], cinema:[4,4], museum:[5,4], concert:[5,5], amusement:[8,7], aquapark:[7,6], palmBeach:[4,4], lido:[4,4], beachClub:[4,4], beachSport:[4,4], beachCove:[4,4], marina:[6,4], stadiumfootball:[10,8], stadiumbasket:[7,6], stadiumtennis:[7,6], stadiumathletics:[11,8], stadiumbaseball:[9,9], sportscomplex:[6,5]
 };
 
 let metroTiles=new Map(),metroLines=[],metroVisible=false,nextMetroId=1,metroEntrances=new Set(),labelsVisible=true;
@@ -2339,7 +2342,7 @@ function metroPosition(l,v){const i=Math.min(l.path.length-2,Math.max(0,Math.flo
 const BOAT_TYPES={boatlaunch:{length:1.4,width:.55,speed:.00052,attract:12},boatsail:{length:2.4,width:.70,speed:.00030,attract:22},boatcat:{length:3.1,width:1.20,speed:.00037,attract:34},boatferry:{length:4.3,width:1.25,speed:.00027,attract:52},boatcruise:{length:6.1,width:1.85,speed:.00021,attract:90}};
 let boats=[],nextBoatId=1;
 // RC35 · La costa usa las parcelas y los servicios marítimos de la ciudad.
-function playa35(t){return t==='palmBeach'||t==='lido';}
+function playa35(t){return t==='palmBeach'||t==='lido'||t==='beachClub'||t==='beachSport'||t==='beachCove';}
 function costa35(t){return playa35(t)||t==='marina';}
 // El frente mira al agua. Las coordenadas locales u,v avanzan de izquierda
 // a derecha y de tierra a mar, respectivamente, en las cuatro orientaciones.
@@ -2771,10 +2774,10 @@ Object.assign(jobs,{"newfoundland": 12, "landmarkpinnacle": 16, "kavanagh": 15, 
 Object.assign(jobs,{firelarge:55,policelarge:60,schoollarge:45,eiffel:18,cristo:24,liberty:28,spaceneedle:26,vancouverlookout:22,officebank:60,officefintech:105,officecorporate:170,officeconsult:52,centralbank:100,stockexchange:130,tradepalace:90});
 Object.assign(jobs,{careCenter:14,communityKitchen:9,popularLibrary:12,bikeStation:3,transferHub:14,railWorkshop:18,communityGarden:5,nativeNursery:10,repairCoop:14});
 const tourism={"eiffel":125,"cristo":135,"liberty":120,"spaceneedle":110,"vancouverlookout":95,"obelisco": 90, "canton": 120, "empire": 75, "chrysler": 35, "flatiron": 30, "burj": 110, "makkah": 130, "shanghai": 80, "petronas": 95, "taipei": 65, "oneworld": 70, "shard": 65, "kavanagh": 35, "torrelatino": 55, "costanera": 35, "lotte": 65, "merdeka": 50, "etihad": 40, "alvear": 12, "centralpark": 20};
-Object.assign(jobs,{palmBeach:2,lido:5,hostel:12,hotelbudget:24,hotelmid:55,hotellux:130,resort:180,camping:8,campinglarge:20,restaurant:15,restaurantfine:32,foodmarket:78,cafe:9,theatre:48,cinema:35,museum:42,concert:76,amusement:95,aquapark:78,marina:35,stadiumfootball:150,stadiumbasket:92,stadiumtennis:55,stadiumathletics:115,stadiumbaseball:120,sportscomplex:40});
+Object.assign(jobs,{palmBeach:2,lido:5,beachClub:7,beachSport:3,beachCove:4,hostel:12,hotelbudget:24,hotelmid:55,hotellux:130,resort:180,camping:8,campinglarge:20,restaurant:15,restaurantfine:32,foodmarket:78,cafe:9,theatre:48,cinema:35,museum:42,concert:76,amusement:95,aquapark:78,marina:35,stadiumfootball:150,stadiumbasket:92,stadiumtennis:55,stadiumathletics:115,stadiumbaseball:120,sportscomplex:40});
 Object.assign(tourism,{stockexchange:92,tradepalace:85,centralbank:46});
-Object.assign(tourism,{palmBeach:24,lido:35,hostel:25,hotelbudget:38,hotelmid:65,hotellux:130,resort:175,camping:20,campinglarge:62,restaurant:22,restaurantfine:58,foodmarket:65,cafe:16,theatre:105,cinema:85,museum:120,concert:140,amusement:145,aquapark:125,marina:86,stadiumfootball:180,stadiumbasket:115,stadiumtennis:92,stadiumathletics:150,stadiumbaseball:145,sportscomplex:75});
-const TOURISM_TYPES=new Set(['palmBeach','lido','hostel', 'hotelbudget', 'hotelmid', 'hotellux', 'resort', 'camping', 'campinglarge', 'restaurant', 'restaurantfine', 'foodmarket', 'cafe', 'theatre', 'cinema', 'museum', 'concert', 'amusement', 'aquapark', 'marina', 'stadiumfootball', 'stadiumbasket', 'stadiumtennis', 'stadiumathletics', 'stadiumbaseball', 'sportscomplex']);
+Object.assign(tourism,{palmBeach:24,lido:35,beachClub:43,beachSport:28,beachCove:38,hostel:25,hotelbudget:38,hotelmid:65,hotellux:130,resort:175,camping:20,campinglarge:62,restaurant:22,restaurantfine:58,foodmarket:65,cafe:16,theatre:105,cinema:85,museum:120,concert:140,amusement:145,aquapark:125,marina:86,stadiumfootball:180,stadiumbasket:115,stadiumtennis:92,stadiumathletics:150,stadiumbaseball:145,sportscomplex:75});
+const TOURISM_TYPES=new Set(['palmBeach','lido','beachClub','beachSport','beachCove','hostel', 'hotelbudget', 'hotelmid', 'hotellux', 'resort', 'camping', 'campinglarge', 'restaurant', 'restaurantfine', 'foodmarket', 'cafe', 'theatre', 'cinema', 'museum', 'concert', 'amusement', 'aquapark', 'marina', 'stadiumfootball', 'stadiumbasket', 'stadiumtennis', 'stadiumathletics', 'stadiumbaseball', 'sportscomplex']);
 const TOURISM_BEDS={hostel:24,hotelbudget:55,hotelmid:105,hotellux:220,resort:300,camping:36,campinglarge:90};
 const STEP29_BUILDING_PATHS=Object.freeze({
  community:['careCenter','communityKitchen','popularLibrary'],
@@ -8558,14 +8561,37 @@ function drawCoast35(a,t,x,y,z){
  const panel=(p,q,r,k,c)=>quad(a,p,q,r,k,rgb(c));
  const pole=(p,q,r,c)=>limbBetween(a,p,q,r,c);
  const cream='#fff1d0',blue='#246081',red='#ed604a',teal='#159993',wood='#ba8354';
- const sand='#f4d59a',white='#fff8e9',navy='#23475c';
+ const sand='#f9dfaf',white='#fff8e9',navy='#23475c';
  function flag(u,v,b,c){
   box(u,v,.03,.026,.026,b,'#f9eee0');
   triangle(a,[u,y+b,v],[u+.38,y+b-.08,v+.05],[u,y+b-.18,v],rgb(c));
  }
+ function oval(u,v,b,rx,rz,c){
+  const pt=i=>[u+rx*Math.cos(i*Math.PI/6),y+b,v+rz*Math.sin(i*Math.PI/6)];
+  for(let i=0;i<12;i++)triangle(a,[u,y+b,v],pt(i),pt(i+1),rgb(c));
+ }
+ function garden(u,v){
+  oval(u,v,.041,.3,.22,'#cbb680');
+  for(let i=0;i<11;i++){
+   const r=i*2.4,dx=Math.sin(r),dz=Math.cos(r);
+   triangle(a,[u-.09*dz,y+.045,v+.09*dx],[u+.09*dz,y+.045,v-.09*dx],
+    [u+.26*dx,y+.16+i%3*.09,v+.21*dz],rgb(['#227758','#62a442','#98bf45'][i%3]));
+  }
+  for(const k of [-1,1])box(u+k*.13,v+.06,.19,.065,.07,.07,k<0?'#fc6174':'#ffbe33');
+ }
+ function deck(u,v,w,n){
+  for(let i=0;i<n;i++)box(u,v+i*.14,.037,w,.136,.052,['#ce925d','#e4b580','#dca46b'][i%3]);
+ }
+ function lantern(u,v){
+  box(u-.04,v-.04,.05,.08,.08,.47,navy);
+  box(u-.07,v-.07,.51,.14,.14,.16,'#ffdc89');
+  box(u-.09,v-.09,.67,.18,.18,.04,navy);
+ }
  function palm(u,v,h,lean){
+  garden(u,v);
   const crown=[u+lean,y+h,v];
-  pole([u,y+.02,v],crown,.082,'#a57048');
+  const trunk=(i,k)=>[u+lean*k/6+(.075-.005*k)*Math.cos(i*Math.PI/3),y+.02+(h-.02)*k/6,v+(.075-.005*k)*Math.sin(i*Math.PI/3)];
+  for(let k=0;k<6;k++)for(let i=0;i<6;i++)panel(trunk(i,k),trunk(i+1,k),trunk(i+1,k+1),trunk(i,k+1),['#9b623e','#bf8754','#875339'][(i+k%2)%3]);
   for(let i=0;i<9;i++){
    const angle=i*2.4+u,dx=Math.cos(angle),dz=Math.sin(angle),L=h*(i%2?.45:.56);
    const [cx,cy,cz]=crown,my=cy+.16+(i%3)*.06;
@@ -8576,13 +8602,17 @@ function drawCoast35(a,t,x,y,z){
   }
  }
  function umbrella(u,v,r,c){
+  oval(u+.045,v+.085,.039,r*.99,r*.84,"#dfbd88");
   box(u-.016,v-.016,.025,.032,.032,.76,cream);
   for(let i=0;i<12;i++){
    const edge=(j,b)=>[u+r*Math.cos(j*Math.PI/6),y+b,v+r*Math.sin(j*Math.PI/6)],color=i%2?white:c;
-   triangle(a,[u,y+.84,v],edge(i,.63),edge(i+1,.63),rgb(color));
+   const mid=j=>[u+r*.62*Math.cos(j*Math.PI/6),y+.765,v+r*.62*Math.sin(j*Math.PI/6)];
+   triangle(a,[u,y+.89,v],mid(i),mid(i+1),rgb(color));
+   panel(mid(i),mid(i+1),edge(i+1,.63),edge(i,.63),color);
+   triangle(a,edge(i,.565),edge(i+.5,.52),edge(i+1,.565),rgb(color));
    panel(edge(i,.63),edge(i+1,.63),edge(i+1,.565),edge(i,.565),color);
   }
-  box(u-.033,v-.033,.83,.066,.066,.05,c);
+  box(u-.033,v-.033,.88,.066,.066,.05,c);
   for(const sign of [-1,1]){
    const l=u+.21*sign-.12;
    box(l,v+.15,.047,.24,.68,.044,white);
@@ -8612,27 +8642,92 @@ function drawCoast35(a,t,x,y,z){
    // Orilla curva de arena húmeda y una línea de espuma junto al agua.
    for(let j=0;j<24;j++){
     const shore=k=>{
-     const u=W*k/24,b=.5-.5*Math.cos(u*Math.PI/2),v=D+.02+b*.29;
+     const u=W*k/24,b=.5-.5*Math.cos(u*Math.PI/2),v=D+.07+b*.26+.045*Math.sin(u*Math.PI*2);
      return [[u,y+.033,D-.045],[u,y-.04,v],[u,y-.036,v+.062],[u,-.5,v+.21]];
     };
     const l=shore(j),r=shore(j+1),[i,k]=s.at((j+.5)*W/24,D+.3).map(Math.floor);
     if(!marine25Water(i,k)||overlayAt(i,k))continue;
-    for(let f=0;f<3;f++)panel(l[f],r[f],r[f+1],l[f+1],['#d9bf8a','#fff7d2','#82c6c6'][f]);
+    for(let f=0;f<3;f++)panel(l[f],r[f],r[f+1],l[f+1],['#e3c391','#fffef1','#68d9ca'][f]);
    }
   }
-  if(t==='palmBeach'){
+  if(t==='beachClub'){
+   deck(.25,.12,3.5,16);
+   palm(.42,2.52,1.56,.2);palm(3.55,2.46,1.32,-.13);
+   box(.65,.33,.09,2.7,1.21,1.24,teal);
+   box(.76,1.54,.61,2.48,.04,.67,navy);
+   for(let i=0;i<10;i++)box(.87+i*.23,1.59,.63,.08,.08,.12+.06*(i%3),[red,cream,'#70c789'][i%3]);
+   box(.62,1.55,.53,2.76,.29,.09,wood);
+   for(const k of [0,1]){
+    const u=.44+3.12*k;
+    for(const v of [.28,1.78])box(u,v,.09,.08,.08,1.16,white);
+    panel([u-.17,y+1.28,.12],[u-.17,y+1.28,1.91],[2,y+1.94,1.91],[2,y+1.94,.12],k?blue:navy);
+   }
+   triangle(a,[.27,y+1.28,1.91],[2,y+1.94,1.91],[3.73,y+1.28,1.91],rgb(blue));
+   for(let i=0;i<12;i++){
+    const u=.44+i*.26;
+    panel([u,y+1.31,1.89],[u+.26,y+1.31,1.89],[u+.26,y+1.08,2.23],[u,y+1.08,2.23],i%2?white:teal);
+    box(u,2.22,.99,.26,.02,.09,i%2?white:teal);
+   }
+   for(let i=0;i<5;i++){
+    const u=.95+i*.52;
+    box(u-.04,1.98,.09,.08,.08,.29,navy);oval(u,2.02,.39,.14,.14,red);
+    box(u-.04,1.92,1.45+.2*Math.sin(i*.785),.08,.05,.08,cream);
+   }
+   for(const u of [1.05,2.95]){
+    box(u-.04,3.09,.04,.08,.08,.38,wood);oval(u,3.13,.43,.31,.31,white);
+    for(const k of [-1,1])box(u+k*.45-.11,3.02,.04,.22,.22,.21,teal);
+   }
+   passengerHuman(a,2,y+.04,2.72,3);lantern(.38,.28);lantern(3.62,.28);
+  }else if(t==='beachSport'){
+   palm(.4,.42,1.25,.12);palm(3.57,.44,1.55,-.19);
+   for(const u of [.42,3.54])box(u,1.08,.044,.04,2.16,.01,white);
+   for(const v of [1.08,3.2])box(.42,v,.044,3.16,.04,.01,white);
+   for(const v of [.94,3.35])box(1.97,v,.04,.06,.06,.51,blue);
+   for(let i=0;i<5;i++)box(1.99,.96,.27+i*.06,.012,2.43,i===4?.033:.009,i===4?white:navy);
+   for(let i=1;i<16;i++)box(1.99,.96+i*.15,.27,.009,.009,.24,navy);
+   for(const [u,v,k] of [[.9,1.73,3],[1.54,2.56,2],[2.6,1.62,6],[3,2.64,4]])passengerHuman(a,u,y+.04,v,k);
+   for(let i=0;i<8;i++){
+    const pt=j=>[1.59+.065*Math.sin(j*.7854),y+.68,2.5+.065*Math.cos(j*.7854)];
+    for(const h of [.615,.745])triangle(a,[1.59,y+h,2.5],pt(i),pt(i+1),rgb(i%2?white:'#ffae12'));
+   }
+   for(let i=0;i<3;i++)box(1.03,.29+i*.16,.06+i*.07,1.9,.15,.15,wood);
+   flag(.84,.71,1.04,red);flag(3,.69,1.04,teal);
+  }else if(t==='beachCove'){
+   deck(1.72,.02,.56,26);
+   for(const u of [.21,2.39]){
+    deck(u,.41,1.4,10);
+    for(const i of [0,1])for(const j of [0,1]){
+     box(u+.06+i*1.21,.52+j*1.17,.09,.07,.07,.88,wood);
+     box(u+.13+i*1.06,.54+j*1.11,.1,.09,.1,.84,cream);
+    }
+    box(u+.2,.65,.1,1,1.06,.16,white);
+    box(u+.2,1.08,.26,1,.51,.023,teal);
+    for(const k of [.26,.76])box(u+k,.74,.26,.38,.24,.095,cream);
+    for(let i=0;i<3;i++){
+     const d=i*.16;
+     box(u+d,.41+d,.95+i*.13,1.4-2*d,1.4-2*d,.14,['#a76937','#d99948','#f4bb64'][i]);
+    }
+    garden(u+.24,2.04);lantern(u+1.22,2.04);
+   }
+   palm(2.98,2.71,1.63,-.12);umbrella(.92,2.83,.54,teal);
+   passengerHuman(a,2,y+.09,2.55,5);
+  }else if(t==='palmBeach'){
+   garden(2.32,.38);garden(2.77,.56);
+   for(let i=0;i<4;i++)box(1.08+(i%2)*.29,3.56+Math.floor(i/2)*.23,.04,.16,.16,.19,'#d5974a');
+   box(1.14,3.61,.04,.32,.26,.13,'#e6b15b');flag(1.3,3.72,.57,red);
    palm(.55,.71,1.51,.14);palm(1.27,.51,1.24,.22);palm(3.36,.83,1.64,-.11);
    umbrella(.8,2.68,.57,teal);umbrella(2,1.64,.57,'#ed7951');umbrella(3.13,2.61,.56,'#247fa4');
    for(const [u,v,c] of [[.36,1.58,'#ed987b'],[2.1,2.99,'#50b5ae']]){
     box(u,v,.036,.33,.69,.012,c);
     for(const dv of [.05,.58])box(u,v+dv,.05,.33,.03,.008,white);
    }
-   passengerHuman(a,1.56,y,3.31,3);passengerHuman(a,2.63,y,1.03,4);
+   passengerHuman(a,1.56,y+.04,3.31,3);passengerHuman(a,2.63,y+.04,1.03,4);
   }else{
    passengerHuman(a,2.1,y+.06,2.27,2);
    for(let i=0;i<20;i++)box(1.67,i*.184,.04,.66,.174,.045,i%3?wood:'#d6a477');
    for(let i=0;i<3;i++)hut(.23+i*.81,.21,.057,[teal,red,'#edac33'][i]);
    palm(3.26,.64,1.32,-.04);
+   lantern(1.52,1.62);lantern(2.46,1.62);garden(.35,1.4);
    umbrella(.81,2.57,.57,red);
    // Puesto elevado de guardavidas con escalera, galería y bandera.
    for(const u of [2.66,3.49])for(const v of [1.97,2.7])box(u,v,.03,.073,.073,.58,wood);
@@ -8707,6 +8802,19 @@ function drawCoastMap35(c,t,x,z,at,sc){
   disc(W-.87,1.26,.5,'#da523e');disc(W-.87,1.26,.28,'white');
   if(s)rect(s.u+(s.u>=W/2?-1.34:1.34)-.3,D,.6,s.gap+Math.min(3.65,s.depth-.25),'#966446');
  }else{
+  if(t==='beachClub'){
+   rect(.25,.12,3.5,2.24,'#d19968');rect(.27,.12,3.46,1.79,'#23557a');
+   for(let i=0;i<12;i++)rect(.44+i*.26,1.89,.26,.34,i%2?'white':'#159993');
+   for(const u of [1.05,2.95])disc(u,3.13,.31,'white');
+  }else if(t==='beachSport'){
+   rect(.42,1.08,3.16,2.16,'white');rect(.49,1.15,3.02,2.02,'#edc680');rect(1.96,.94,.08,2.46,'#225075');
+   for(const u of [.44,3.56])disc(u,.46,.43,'#438657');
+   for(const u of [1.1,2.9])for(const v of [1.65,2.63])disc(u,v,.14,u<2?'#e85445':'#268aad');
+  }else if(t==='beachCove'){
+   rect(1.72,.02,.56,3.64,'#b67843');
+   for(const u of [.21,2.39]){rect(u,.41,1.4,1.4,'#af6936');rect(u+.2,.61,1,1,'#efb561');}
+   disc(.92,2.83,.54,'#159993');disc(2.98,2.71,.57,'#438657');
+  }else{
   if(t==='lido'){
    rect(1.71,0,.57,3.77,'#b67843');
    for(let i=0;i<3;i++)rect(.21+i*.88,.19,.75,.75,['#149285','#e67642','#edb643'][i]);
@@ -8717,6 +8825,7 @@ function drawCoastMap35(c,t,x,z,at,sc){
    rect(u-.29,v+.16,.59,.62,'#fffbdf');disc(u,v,.55,'#fffaf1');
    for(let i=0;i<5;i++){c.beginPath();c.moveTo(u,v);c.arc(u,v,.55,i*1.257,i*1.257+.629);c.fillStyle=col;c.fill();}
   }
+ }
  }
  c.restore();
 }
@@ -9791,7 +9900,7 @@ const SHORE_PALETTE=[
  [-55,[.39,.54,.34]],[-32,[.45,.61,.38]],[-22,[.52,.64,.42]],
  [-16,[.64,.66,.43]],[-10,[.78,.72,.50]],[-7,[.88,.78,.57]],
  [-3,[.94,.84,.64]],[.7,[.91,.79,.61]],[2.0,[.79,.78,.64]],
- [3.7,[.57,.80,.77]],[7,[.40,.73,.76]],[14,[.27,.63,.70]],
+ [3.7,[.56,.88,.82]],[7,[.22,.78,.77]],[14,[.09,.62,.72]],
  [30,[.22,.52,.65]],[80,[.15,.37,.52]],[160,[.13,.32,.49]]
 ];
 const smooth01=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};

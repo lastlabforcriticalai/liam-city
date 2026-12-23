@@ -1,5 +1,9 @@
 # Historial
 
+## RC55 · Playas
+
+Turismo y ocio suma Parador La Ola, Playa de vóley y Cala con pérgolas. Los cinco módulos de 4 × 4 se combinan desde el nivel 1. Se renovaron las sombrillas, la vegetación y la orilla.
+
 ## RC35 · Costa
 
 - Dos playas combinables, con vegetación, sombrillas, reposeras, casetas, pasarela y puesto de guardavidas. Tanto el puerto como las playas están disponibles desde el nivel 1.

@@ -1,5 +1,9 @@
 # Pendientes y límites
 
+## RC55 · Playas
+
+El vóley es decorativo. La vista de respaldo 2D muestra símbolos simplificados. La revisión local de la geometría no verifica controles táctiles ni rendimiento en dispositivos físicos.
+
 ## RC35
 
 - Los puertos nuevos requieren una franja libre hasta el agua. Los de partidas anteriores conservan la búsqueda de agua a distancia si ya no hay espacio para el muelle.
