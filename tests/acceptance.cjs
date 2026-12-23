@@ -83,6 +83,24 @@ async function run(name,fn){
    const before=await page.evaluate(()=>({snapshot:window.__liamQA.snapshot(),camera:window.__liamQA.step23Touch(),perf:window.__liamQA.performance()}));
    if(mode!=='empty')assert(before.snapshot.world.length>0);
    if(mode==='railplay')assert(before.snapshot.trainCount>0);
+   if(mode==='empty'){
+    const coast=['palmBeach','lido','beachClub','beachSport','beachCove'];
+    assert.deepEqual(await page.evaluate(ids=>{
+     const q=window.__liamQA;
+     for(let i=0;i<20;i++)q.build('water',490+i,504);
+     ids.forEach((id,i)=>q.build(id,490+4*i,500));
+     q.step23SetCamera({tx:500,tz:502,distance:16,pitch:.72,yaw:.18});
+     q.forceDraw();
+     return ids.map((_,i)=>q.inspect(490+4*i,500).cell);
+    },coast),coast);
+    await page.screenshot({path:path.join(output,browserName+'-'+profile.name+'-coast.png')});
+    assert(await page.evaluate(()=>{
+     const q=window.__liamQA;
+     q.build('erase',499,501);
+     return !q.inspect(498,500).cell && q.inspect(494,500).cell==='lido' &&
+      q.inspect(502,500).cell==='beachSport' && q.build('beachClub',498,500);
+    }),'Coastal lots must be independently replaceable');
+   }
    const built=await page.evaluate(()=>{
     const q=window.__liamQA;const before=q.step23Touch();
     const road=q.build('road',550,530),rail=q.build('rail',550,535);q.forceDraw();
@@ -171,6 +189,8 @@ async function run(name,fn){
    await reopened.waitForFunction(()=>!!window.__liamQA);
    await reopened.locator('#startHeroToSaves').click();
    await reopened.locator('#continueSaved').click();
+   await reopened.locator('#liamStartCitySelect').selectOption('quick');
+   await reopened.locator('#liamStartCityPicker button').click();
    await reopened.waitForFunction(()=>document.querySelector('#startScreen').hidden);
    const state=await reopened.evaluate(()=>window.__liamQA.snapshot());assert(state.trainCount>0);
    await reopened.screenshot({path:path.join(output,`${browserName}-offline.png`)});
@@ -183,7 +203,8 @@ async function run(name,fn){
   try{
    await page.goto(base+'?liam_qa=1');await page.waitForFunction(()=>window.__liamPWA?.getState().ready);
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
-   assert(await page.locator('#pwaUpdate').isHidden(),'initial installation offered as an update');
+   assert.equal(await page.evaluate(()=>window.__liamPWA.getState().waiting),false,'initial installation offered as an update');
+   assert.equal(await page.locator('#pwaUpdate').textContent(),'Buscar actualización');
    await page.evaluate(()=>localStorage.setItem('liam-qa-update-sentinel','preserve-me'));
    nextVersion=true;failUpdate=true;
    await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});

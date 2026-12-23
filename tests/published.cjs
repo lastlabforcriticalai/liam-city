@@ -61,6 +61,8 @@ async function play(page){
  await context.setOffline(true);await online.page.close();
  const offline=await launch(cdp);
  await offline.page.locator('#startHeroToSaves').click();await offline.page.locator('#continueSaved').click();
+   await offline.page.locator('#liamStartCitySelect').selectOption('quick');
+   await offline.page.locator('#liamStartCityPicker button').click();
  await offline.page.waitForFunction(()=>document.querySelector('#startScreen').hidden);
  report.offline=await offline.page.evaluate(()=>({trains:window.__liamQA.snapshot().trainCount,online:navigator.onLine,standalone:matchMedia('(display-mode: standalone)').matches}));
  assert.equal(report.offline.online,false);assert(report.offline.trains>0);assert(report.offline.standalone);
