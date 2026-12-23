@@ -1,3 +1,4 @@
+// RC54 · Control de referencia sin cambios funcionales para comparar RC55.
 'use strict';
 const assert=require('node:assert/strict');
 const path=require('node:path');
